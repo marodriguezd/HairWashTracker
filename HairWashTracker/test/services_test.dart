@@ -54,6 +54,41 @@ void main() {
       expect(loadedEvents, isEmpty);
     });
 
+    test('loadWashEvents quarantines a store that does not decode', () async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('wash_events', 'invalid_json_format');
+
+      final loadedEvents = await repository.loadWashEvents();
+
+      expect(loadedEvents, isEmpty);
+      // The raw payload survives under the quarantine key, so the next save
+      // overwriting 'wash_events' does not destroy the only copy.
+      expect(prefs.getString('wash_events_quarantine'), 'invalid_json_format');
+    });
+
+    test('loadWashEvents quarantines JSON that is not a list', () async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('wash_events', '{"unexpected": "shape"}');
+
+      final loadedEvents = await repository.loadWashEvents();
+
+      expect(loadedEvents, isEmpty);
+      expect(prefs.getString('wash_events_quarantine'),
+          '{"unexpected": "shape"}');
+    });
+
+    test('quarantine keeps the first corrupt payload, not a later one',
+        () async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('wash_events', 'first_corruption');
+      await repository.loadWashEvents();
+
+      await prefs.setString('wash_events', 'second_corruption');
+      await repository.loadWashEvents();
+
+      expect(prefs.getString('wash_events_quarantine'), 'first_corruption');
+    });
+
     test('loadWashEvents keeps valid rows when one entry is corrupt', () async {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('wash_events',

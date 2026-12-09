@@ -39,6 +39,8 @@ class StatsPage extends StatelessWidget {
                       Localizations.localeOf(context).toLanguageTag())
                   .format(nextWash)
               : controller.tr('statsKeepLogging');
+          final dueLabel =
+              nextWash != null ? _dueLabel(controller, nextWash) : null;
           final confidenceStr = switch (controller.predictionConfidence) {
             PredictionConfidence.low => controller.tr('confLow'),
             PredictionConfidence.medium => controller.tr('confMedium'),
@@ -128,6 +130,16 @@ class StatsPage extends StatelessWidget {
                               fontWeight: FontWeight.w700,
                             ),
                           ),
+                          if (dueLabel != null) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              dueLabel,
+                              style: textTheme.titleSmall?.copyWith(
+                                color: colorScheme.onPrimaryContainer,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
                           const SizedBox(height: 8),
                           Text(
                             controller.tr('statsCalcDesc'),
@@ -280,6 +292,18 @@ class StatsPage extends StatelessWidget {
   /// washing, so the tiles stay blank until a second wash exists.
   static String _formatInterval(double days, int washCount) =>
       washCount < 2 ? '—' : '${days.toStringAsFixed(1)} d';
+
+  /// Relative phrasing for the next-wash date, counted in civil days so a
+  /// DST switch cannot make tomorrow read as today (or the reverse).
+  static String _dueLabel(AppController controller, DateTime nextWash) {
+    final now = DateTime.now();
+    final days = DateTime.utc(nextWash.year, nextWash.month, nextWash.day)
+        .difference(DateTime.utc(now.year, now.month, now.day))
+        .inDays;
+    if (days <= 0) return controller.tr('statsDueToday');
+    if (days == 1) return controller.tr('statsDueTomorrow');
+    return controller.tr('statsDueInDays').replaceAll('{days}', '$days');
+  }
 
   Widget _buildMetricTile(
     BuildContext context, {
