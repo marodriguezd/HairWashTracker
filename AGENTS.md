@@ -47,7 +47,7 @@ import so a 1.0.x copy can be restored).
   - `test/` — `app_controller_test.dart`, `services_test.dart`,
     `localization_test.dart`, `theme_test.dart`, `ui_test.dart`,
     `statistics_calculator_test.dart`, `wash_predictive_model_test.dart`
-    (111 tests total).
+    (118 tests total).
   - `android/` — Kotlin DSL Gradle (`app/build.gradle.kts`,
     `settings.gradle.kts`), `MainActivity` (plain `FlutterActivity`;
     edge-to-edge is driven from Dart), manifest with
@@ -84,12 +84,18 @@ import so a 1.0.x copy can be restored).
 Preserve these (tests pin the prediction/statistics side):
 
 - One `WashEvent` per day; toggling a wash day adds/removes it and persists
-  immediately; `focusedDay` drives the visible month.
+  immediately; `focusedDay` drives the visible month. Toggling a future day
+  is ignored: a wash cannot be logged before it happens.
 - Prediction (`WashPredictiveModel.predict`): EWMA (`alpha = 0.3`,
   `prior = 3.0`) over day-intervals + trend slope over the last ≤5
   intervals + weekday affinity (≥30% of washes on one weekday and ≥5
-  events); interval clamped to 1–90 days; at most 12 predicted dates
-  within 90 days after the last wash.
+  events; the affinity may shift a date by at most half the interval, at
+  most 2 days, and never for intervals under 2 days); interval clamped to
+  1–90 days; intervals count calendar days (UTC civil-date arithmetic,
+  same as the statistics); predicted dates stay anchored to local noon;
+  the chain rolls forward in adaptive steps until the next wash is today
+  or later, and at most 12 predicted dates are returned within 90 days
+  after that next wash.
 - Statistics: week counts run Monday–Sunday; month counts match the
   focused month; average/median return `0.0` with fewer than 2 events and
   count calendar days (UTC civil-date arithmetic), so a DST shift cannot turn
@@ -101,6 +107,12 @@ Preserve these (tests pin the prediction/statistics side):
   missing or whose `version` is newer than this build are refused; an import
   that yields no dates fails instead of erasing history; importing replaces
   the current event list; `clearAllData` wipes store + state.
+- Local store: if the persisted `wash_events` payload no longer decodes as
+  a list, the raw content is quarantined under `wash_events_quarantine`
+  (first corrupt payload only) before the load falls back to empty, so the
+  next save cannot silently destroy the only copy of the history.
+- Android: `android:allowBackup="false"` in the manifest — data leaves the
+  device only through the manual JSON backup, never through Auto Backup.
 - Theme: `useMaterial3: true` always; `ColorScheme.fromSeed` per preset,
   overridden by system dynamic color on Android 12+ when available;
   `ThemeMode.system/light/dark` + 4 seed presets persisted.
@@ -148,7 +160,7 @@ Preserve these (tests pin the prediction/statistics side):
 cd HairWashTracker
 flutter pub get
 flutter analyze              # must be clean
-flutter test                 # 111 tests, must pass
+flutter test                 # 118 tests, must pass
 flutter build apk --debug    # before declaring device-visible changes done
 flutter build apk --release  # for changes that can differ under R8
 ```
@@ -176,7 +188,7 @@ flutter build apk --release  # for changes that can differ under R8
 ## 10. CI coverage and manual checks
 
 Automated on every push/PR to `main` (`test.yml`, `build-debug.yml`) and on
-every `v*` tag (`build-release.yml`): analyze, 111 tests, debug build, signed
+every `v*` tag (`build-release.yml`): analyze, 118 tests, debug build, signed
 release build, signature and checksum verification, install and launch of the
 release APK on an API 34 emulator, and a log assertion that persistence did
 not fail at startup. The GitHub Release is only published after that smoke

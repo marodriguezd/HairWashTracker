@@ -11,6 +11,7 @@ abstract class IDataRepository {
 
 class SharedPreferencesRepository implements IDataRepository {
   static const String _key = 'wash_events';
+  static const String _quarantineKey = 'wash_events_quarantine';
 
   @override
   Future<void> saveWashEvents(List<WashEvent> events) async {
@@ -27,11 +28,27 @@ class SharedPreferencesRepository implements IDataRepository {
 
     try {
       final decoded = jsonDecode(jsonString);
-      if (decoded is! List) return [];
+      if (decoded is! List) {
+        await _quarantine(prefs, jsonString);
+        return [];
+      }
       return _parseEvents(decoded);
     } catch (e) {
       debugPrint('Error loading wash events: $e');
+      await _quarantine(prefs, jsonString);
       return [];
+    }
+  }
+
+  /// Preserves a store that no longer decodes as a list of events before the
+  /// empty fallback takes over: the next save would otherwise overwrite the
+  /// only copy of the history with no trace of what was lost. Only the first
+  /// corrupt payload is kept, because it is the closest evidence of what the
+  /// store originally held; later corruption adds nothing.
+  static Future<void> _quarantine(
+      SharedPreferences prefs, String rawContent) async {
+    if (prefs.getString(_quarantineKey) == null) {
+      await prefs.setString(_quarantineKey, rawContent);
     }
   }
 

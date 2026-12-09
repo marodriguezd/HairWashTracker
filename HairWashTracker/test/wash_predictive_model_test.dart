@@ -28,7 +28,10 @@ void main() {
 
     test('2. Single event returns prediction at +3 days (prior), confidence low', () {
       final baseDate = DateTime(2023, 1, 1, 12);
-      final result = WashPredictiveModel.predict([createEvent(baseDate)]);
+      // Pin "today" at the wash day: predictions now roll forward to the
+      // current day, so an unpinned call would land near the real today.
+      final result =
+          WashPredictiveModel.predict([createEvent(baseDate)], today: baseDate);
       
       expect(result.adaptiveIntervalDays, 3.0);
       expect(result.confidence, PredictionConfidence.low);
@@ -146,11 +149,12 @@ void main() {
     test('14. Predictions within 90 days', () {
       final baseDate = DateTime(2023, 1, 1, 12);
       final events = generateEvents(baseDate, [10, 10, 10]);
-      final result = WashPredictiveModel.predict(events);
-      
-      final lastWash = events.last.date;
-      final maxDate = lastWash.add(const Duration(days: 90));
-      
+      final result = WashPredictiveModel.predict(events, today: baseDate);
+
+      // The horizon now starts at the next wash (which may have rolled
+      // forward), not at the last wash as before the audit fix.
+      final maxDate = result.nextWashDate.add(const Duration(days: 90));
+
       for (final date in result.predictedDates) {
         expect(date.isBefore(maxDate) || date.isAtSameMomentAs(maxDate), isTrue);
       }
@@ -272,7 +276,10 @@ void main() {
       for (int i = 2; i <= events.length; i++) {
         final train = events.sublist(0, i - 1);
         final actual = events[i - 1].date;
-        final pred = WashPredictiveModel.predict(train).nextWashDate;
+        // A backtest predicts as of the last training wash; without pinning
+        // "today" the roll-forward would aim at the real current day.
+        final pred = WashPredictiveModel.predict(train, today: train.last.date)
+            .nextWashDate;
         errSum += (pred.difference(actual).inHours / 24.0).abs();
         n++;
       }
@@ -291,12 +298,15 @@ void main() {
     test('24. Vacation gap is clipped: estimate stays near the rhythm', () {
       final baseDate = DateTime(2026, 1, 1, 12);
       final intervals = [4, 4, 4, 4, 4, 4, 4, 4, 4, 45, 4, 4, 4, 4, 4];
-      final result =
-          WashPredictiveModel.predict(generateEvents(baseDate, intervals));
+      final lastWash = baseDate
+          .add(Duration(days: intervals.reduce((a, b) => a + b)));
+      // Pin "today" at the last wash so the roll-forward leaves the raw
+      // next-wash estimate untouched.
+      final result = WashPredictiveModel.predict(
+          generateEvents(baseDate, intervals),
+          today: lastWash);
       // Without clipping a 45-day gap would drag the EWMA above ~15 days.
       expect(result.adaptiveIntervalDays, lessThan(8.0));
-      final lastWash = baseDate.add(
-          Duration(days: intervals.reduce((a, b) => a + b)));
       final nextInDays =
           result.nextWashDate.difference(lastWash).inHours / 24.0;
       expect(nextInDays, inInclusiveRange(2.0, 7.0));
@@ -369,6 +379,77 @@ void main() {
       final result = WashPredictiveModel.predict(events);
 
       expect(result.preferredWeekday, DateTime.monday);
+    });
+  });
+
+  group('WashPredictiveModel audit fixes', () {
+    WashEvent createEvent(DateTime date) {
+      return WashEvent(date: date);
+    }
+
+    test('31. A stale history rolls the next wash forward to today', () {
+      // A steady 3-day rhythm whose last wash was 30 days before "today".
+      final events = [
+        for (var day = 1; day <= 19; day += 3)
+          createEvent(DateTime(2026, 1, day, 12)),
+      ];
+      final today = DateTime(2026, 2, 18, 12);
+
+      final result = WashPredictiveModel.predict(events, today: today);
+
+      // Stepping 3 days at a time from Jan 19 lands exactly on Feb 18,
+      // instead of leaving the recommendation at Jan 22, in the past.
+      expect(result.nextWashDate, DateTime(2026, 2, 18, 12));
+      expect(result.predictedDates.first, result.nextWashDate);
+      expect(result.predictedDates.length, lessThanOrEqualTo(12));
+      final horizon = result.nextWashDate.add(const Duration(days: 90));
+      for (final date in result.predictedDates) {
+        expect(date.isBefore(today), isFalse);
+        expect(date.isAfter(horizon), isFalse);
+      }
+    });
+
+    test('32. Weekday affinity shifts a 3-day rhythm by one day', () {
+      // Saturdays hold 2 of 6 washes (33%), the only weekday above the 30%
+      // threshold. The raw step lands on Friday Jan 23; the old 30% cap
+      // rejected a one-day shift at this interval (1 > 3.06 * 0.3), while
+      // the half-interval cap (1 day) accepts it.
+      final events = [
+        createEvent(DateTime(2026, 1, 5, 12)), // Mon
+        createEvent(DateTime(2026, 1, 7, 12)), // Wed
+        createEvent(DateTime(2026, 1, 10, 12)), // Sat
+        createEvent(DateTime(2026, 1, 15, 12)), // Thu
+        createEvent(DateTime(2026, 1, 17, 12)), // Sat
+        createEvent(DateTime(2026, 1, 20, 12)), // Tue
+      ];
+
+      final result = WashPredictiveModel.predict(events,
+          today: DateTime(2026, 1, 20, 12));
+
+      expect(result.preferredWeekday, DateTime.saturday);
+      expect(result.adaptiveIntervalDays, closeTo(3.06, 0.01));
+      expect(result.nextWashDate, DateTime(2026, 1, 24, 12)); // Saturday
+    });
+
+    test('33. Intervals count civil days across a DST switch', () {
+      // In DST-observing timezones 2026-03-29 is the spring-forward day:
+      // absolute-hour arithmetic valued these 3-day intervals at 2.96 days
+      // and the adaptive interval came out at 2.991. Civil-day arithmetic
+      // keeps both intervals at exactly 3, so the EWMA stays on the prior.
+      final events = [
+        createEvent(DateTime(2026, 3, 26, 12)),
+        createEvent(DateTime(2026, 3, 29, 12)),
+        createEvent(DateTime(2026, 4, 1, 12)),
+      ];
+
+      final result = WashPredictiveModel.predict(events,
+          today: DateTime(2026, 4, 1, 12));
+
+      // The EWMA blend of exact 3.0 intervals lands within float epsilon of
+      // the prior (0.3 * 3 + 0.7 * 3 = 2.9999999999999996 in binary).
+      expect(result.adaptiveIntervalDays, closeTo(3.0, 1e-9));
+      // The predicted date keeps the local-noon anchor across the switch.
+      expect(result.nextWashDate, DateTime(2026, 4, 4, 12));
     });
   });
 }
