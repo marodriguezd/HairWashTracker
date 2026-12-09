@@ -70,9 +70,10 @@ import so a 1.0.x copy can be restored).
 - Local JDK override (dev machines only): 
   `flutter config --jdk-dir <jdk-21-path>`.
 - Pub dependencies (`HairWashTracker/pubspec.yaml`): `provider`,
-  `shared_preferences` (with `shared_preferences_android` pinned below 2.5.0:
-  its Pigeon JNI lookups break under R8 and every preference read/write fails
-  in release builds),  `table_calendar`, `intl`, `file_picker`, `share_plus`,
+  `shared_preferences` (with `shared_preferences_android` floored at 2.5.2:
+  2.5.0's Pigeon JNI lookups broke under R8 and every preference read/write
+  failed in release builds until 2.5.2 shipped consumer R8 rules keeping the
+  JNI-resolved Kotlin classes),  `table_calendar`, `intl`, `file_picker`, `share_plus`,
   `dynamic_color`, `flutter_localizations` (SDK; supplies Material/Cupertino
   localizations for the six UI languages). `pubspec.lock` is versioned: it is
   what makes a release build reproducible, including the pin below.
