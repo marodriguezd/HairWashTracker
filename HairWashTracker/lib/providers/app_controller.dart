@@ -5,9 +5,11 @@ import 'package:file_picker/file_picker.dart';
 import '../models/wash_event.dart';
 import '../models/theme_preference.dart';
 import '../models/language_preference.dart';
+import '../models/reminder_preference.dart';
 import '../l10n/app_localizations.dart';
 import '../services/data_repository.dart';
 import '../services/file_operations_service.dart';
+import '../services/reminder_service.dart';
 import '../utils/statistics_calculator.dart';
 import '../models/prediction_result.dart';
 
@@ -19,6 +21,7 @@ typedef FilePickerCallback = Future<String?> Function();
 class AppController extends ChangeNotifier {
   final IDataRepository _repository;
   final IFileOperations _fileOperations;
+  final IReminderService? _reminders;
   final FilePickerCallback? _pickFile;
 
   List<WashEvent> _selectedEvents = [];
@@ -27,6 +30,8 @@ class AppController extends ChangeNotifier {
   AppPresetTheme _themePreset = AppPresetTheme.warmCoral;
   String _languageCode = LanguagePreference.auto;
   bool _useDynamicColor = true;
+  bool _remindersEnabled = false;
+  int _reminderTimeMinutes = ReminderPreference.defaultTimeMinutes;
   bool _disposed = false;
 
   // The calendar renders ~42 cells per frame and the stats page reads the
@@ -40,9 +45,11 @@ class AppController extends ChangeNotifier {
   AppController({
     required IDataRepository repository,
     required IFileOperations fileOperations,
+    IReminderService? reminderService,
     FilePickerCallback? pickFile,
   })  : _repository = repository,
         _fileOperations = fileOperations,
+        _reminders = reminderService,
         _pickFile = pickFile {
     _initialize();
   }
@@ -88,6 +95,15 @@ class AppController extends ChangeNotifier {
   }
 
   bool get useDynamicColor => _useDynamicColor;
+
+  bool get remindersEnabled => _remindersEnabled;
+
+  /// Chosen reminder time of day; the persisted form is minutes after
+  /// midnight (see [ReminderPreference]).
+  TimeOfDay get reminderTime => TimeOfDay(
+        hour: _reminderTimeMinutes ~/ 60,
+        minute: _reminderTimeMinutes % 60,
+      );
 
   int get totalWashes => StatisticsCalculator.getTotalWashes(_selectedEvents);
   int get currentWeekWashes =>
@@ -144,6 +160,7 @@ class AppController extends ChangeNotifier {
     }
     _invalidateDerived();
     _saveEvents();
+    _syncReminder();
     notifyListeners();
   }
 
@@ -221,6 +238,8 @@ class AppController extends ChangeNotifier {
         ThemePreference.getThemePreset(),
         ThemePreference.getUseDynamicColor(),
         LanguagePreference.getLanguageCode(),
+        ReminderPreference.getEnabled(),
+        ReminderPreference.getTimeMinutes(),
       ]);
       if (_disposed) return;
       _setEvents(results[0] as List<WashEvent>);
@@ -228,10 +247,73 @@ class AppController extends ChangeNotifier {
       _themePreset = results[2] as AppPresetTheme;
       _useDynamicColor = results[3] as bool;
       _languageCode = _normalizeLanguage(results[4] as String);
+      _remindersEnabled = results[5] as bool;
+      _reminderTimeMinutes = results[6] as int;
       notifyListeners();
+      // The scheduled reminder (if any) was computed before this launch, so
+      // re-derive it from the state just loaded: prediction, time and
+      // language may all have moved since it was programmed. This runs
+      // after the state is published so a slow or failing notification
+      // plugin can never hold up the first frame.
+      await _syncReminder();
     } catch (e) {
       debugPrint('Error loading persisted state: $e');
     }
+  }
+
+  /// Re-derives the single scheduled reminder from the current state.
+  ///
+  /// Called after every change that feeds it — events, the reminder
+  /// preference — so the notification can never point at a stale prediction.
+  /// The notification text is localized here, at programming time, in the
+  /// language currently in effect.
+  Future<void> _syncReminder() async {
+    final service = _reminders;
+    if (service == null) return;
+    try {
+      await service.syncReminder(
+        enabled: _remindersEnabled,
+        timeMinutes: _reminderTimeMinutes,
+        nextWashDate: nextRecommendedWashDate,
+        title: tr('appTitle'),
+        body: tr('notifWashDayBody'),
+        channelName: tr('setReminders'),
+      );
+    } catch (e) {
+      debugPrint('Error syncing wash reminder: $e');
+    }
+  }
+
+  Future<void> setRemindersEnabled(bool value) async {
+    // The platform permission is requested here and nowhere else: turning
+    // the switch on is the only moment the user has asked to be notified,
+    // so it is the only moment the app may ask.
+    if (value) {
+      try {
+        await _reminders?.requestPermission();
+      } catch (e) {
+        debugPrint('Error requesting notification permission: $e');
+      }
+    }
+    _remindersEnabled = value;
+    try {
+      await ReminderPreference.setEnabled(value);
+    } catch (e) {
+      debugPrint('Error saving reminder preference: $e');
+    }
+    await _syncReminder();
+    if (!_disposed) notifyListeners();
+  }
+
+  Future<void> setReminderTime(TimeOfDay time) async {
+    _reminderTimeMinutes = time.hour * 60 + time.minute;
+    try {
+      await ReminderPreference.setTimeMinutes(_reminderTimeMinutes);
+    } catch (e) {
+      debugPrint('Error saving reminder time: $e');
+    }
+    await _syncReminder();
+    if (!_disposed) notifyListeners();
   }
 
   static String _normalizeLanguage(String code) {
@@ -295,6 +377,7 @@ class AppController extends ChangeNotifier {
     _rejectEmptyImport(events);
     _setEvents(events);
     await _saveEvents();
+    await _syncReminder();
     if (_disposed) return false;
     notifyListeners();
     return true;
@@ -320,6 +403,9 @@ class AppController extends ChangeNotifier {
   Future<void> clearAllData() async {
     await _repository.clearWashEvents();
     _setEvents(const []);
+    // With no history there is no prediction: the sync cancels the
+    // scheduled reminder instead of leaving it pointing at erased data.
+    await _syncReminder();
     if (_disposed) return;
     notifyListeners();
   }

@@ -4,6 +4,7 @@ import 'package:hair_wash_tracker/models/wash_event.dart';
 import 'package:hair_wash_tracker/providers/app_controller.dart';
 import 'package:hair_wash_tracker/services/data_repository.dart';
 import 'package:hair_wash_tracker/services/file_operations_service.dart';
+import 'package:hair_wash_tracker/services/reminder_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class MockDataRepository implements IDataRepository {
@@ -58,6 +59,40 @@ class MockFileOperations implements IFileOperations {
   Future<void> shareFile(String content, String filename) async {
     shareCalled = true;
     sharedFilename = filename;
+  }
+}
+
+/// Records reminder syncs instead of scheduling real notifications.
+class FakeReminderService implements IReminderService {
+  int syncCalls = 0;
+  int permissionRequests = 0;
+  bool? lastEnabled;
+  DateTime? lastNextWashDate;
+  bool lastNextWashDateWasNull = false;
+
+  @override
+  Future<void> syncReminder({
+    required bool enabled,
+    required int timeMinutes,
+    required DateTime? nextWashDate,
+    required String title,
+    required String body,
+    required String channelName,
+    DateTime? now,
+  }) async {
+    syncCalls++;
+    lastEnabled = enabled;
+    lastNextWashDate = nextWashDate;
+    lastNextWashDateWasNull = nextWashDate == null;
+  }
+
+  @override
+  Future<void> cancelAll() async {}
+
+  @override
+  Future<bool> requestPermission() async {
+    permissionRequests++;
+    return true;
   }
 }
 
@@ -354,6 +389,65 @@ void main() {
       expect(deduped.selectedEvents, hasLength(2));
       expect(deduped.isWashDay(DateTime(2026, 7, 2)), isTrue);
       expect(deduped.totalWashes, 2);
+    });
+
+    test('enabling reminders asks for permission once and syncs', () async {
+      final reminders = FakeReminderService();
+      final withReminders = AppController(
+        repository: MockDataRepository(),
+        fileOperations: MockFileOperations(),
+        reminderService: reminders,
+      );
+      await Future.delayed(Duration.zero);
+      reminders.syncCalls = 0;
+
+      await withReminders.setRemindersEnabled(true);
+
+      expect(reminders.permissionRequests, 1);
+      expect(withReminders.remindersEnabled, isTrue);
+      expect(reminders.syncCalls, 1);
+      expect(reminders.lastEnabled, isTrue);
+
+      // Turning it back off must not ask again.
+      await withReminders.setRemindersEnabled(false);
+      expect(reminders.permissionRequests, 1);
+      expect(withReminders.remindersEnabled, isFalse);
+      expect(reminders.lastEnabled, isFalse);
+    });
+
+    test('toggling a wash day resyncs the reminder with the new prediction',
+        () async {
+      final reminders = FakeReminderService();
+      final withReminders = AppController(
+        repository: MockDataRepository(),
+        fileOperations: MockFileOperations(),
+        reminderService: reminders,
+      );
+      await Future.delayed(Duration.zero);
+      await withReminders.setRemindersEnabled(true);
+      reminders.syncCalls = 0;
+
+      withReminders.toggleWashDay(DateTime(2026, 7, 2));
+      await Future.delayed(Duration.zero);
+
+      expect(reminders.syncCalls, greaterThanOrEqualTo(1));
+      expect(reminders.lastNextWashDate, isNotNull);
+    });
+
+    test('clearAllData resyncs the reminder with no prediction', () async {
+      final reminders = FakeReminderService();
+      final withReminders = AppController(
+        repository: MockDataRepository(),
+        fileOperations: MockFileOperations(),
+        reminderService: reminders,
+      );
+      await Future.delayed(Duration.zero);
+      withReminders.toggleWashDay(DateTime(2026, 7, 2));
+      await Future.delayed(Duration.zero);
+
+      await withReminders.clearAllData();
+
+      expect(reminders.lastNextWashDateWasNull, isTrue);
     });
 
     test('cached prediction is invalidated when a wash day changes', () async {
