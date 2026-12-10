@@ -160,6 +160,61 @@ void main() {
       expect(mockRepository.saveCalled, isTrue);
     });
 
+    test('setWashDetails replaces details on an existing wash and persists',
+        () async {
+      await Future.delayed(Duration.zero);
+      final day = DateTime(2026, 7, 2);
+      controller.toggleWashDay(day);
+      mockRepository.saveCalled = false;
+
+      controller.setWashDetails(day,
+          note: 'Felt light', products: ['Shampoo', 'Hair mask']);
+
+      final event = controller.getEventsForDay(day).single;
+      expect(event.date, DateTime(2026, 7, 2, 12));
+      expect(event.note, 'Felt light');
+      expect(event.products, ['Shampoo', 'Hair mask']);
+      expect(controller.hasWashDetails(day), isTrue);
+      expect(mockRepository.saveCalled, isTrue);
+      expect(mockRepository.events.single.note, 'Felt light');
+
+      // Clearing the fields clears the details, not the wash.
+      controller.setWashDetails(day, note: '  ', products: const []);
+      expect(controller.getEventsForDay(day).single.hasDetails, isFalse);
+      expect(controller.isWashDay(day), isTrue);
+    });
+
+    test('setWashDetails never creates a wash day', () async {
+      await Future.delayed(Duration.zero);
+      final day = DateTime(2026, 7, 2);
+
+      controller.setWashDetails(day, note: 'Felt light');
+
+      expect(controller.isWashDay(day), isFalse);
+      expect(controller.selectedEvents, isEmpty);
+      expect(mockRepository.saveCalled, isFalse);
+    });
+
+    test('setWashDetails ignores future days', () async {
+      await Future.delayed(Duration.zero);
+      final tomorrow = DateTime.now().add(const Duration(days: 1));
+      // Seed a future event directly in the store: even then the editor
+      // path must not touch it, matching the toggle's future block.
+      mockRepository.events = [WashEvent(date: tomorrow)];
+      final seeded = AppController(
+        repository: mockRepository,
+        fileOperations: mockFileOps,
+      );
+      await Future.delayed(Duration.zero);
+      mockRepository.saveCalled = false;
+
+      seeded.setWashDetails(tomorrow, note: 'Too soon');
+
+      expect(seeded.getEventsForDay(tomorrow).single.note, isNull);
+      expect(mockRepository.saveCalled, isFalse);
+      seeded.dispose();
+    });
+
     test('Month navigation works', () {
       final initialDate = controller.focusedDay;
       controller.nextMonth();

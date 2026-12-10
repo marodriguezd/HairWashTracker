@@ -31,7 +31,8 @@ import so a 1.0.x copy can be restored).
     `reminder_service.dart` (single wash-day reminder over
     `flutter_local_notifications`, behind an injectable gateway).
   - `lib/models/` — `wash_event.dart` (dates normalized to local noon,
-    equality by `isSameDay`), `prediction_result.dart`,
+    equality by `isSameDay`; optional `note`/`products` details, serialized
+    only when present), `prediction_result.dart`,
     `theme_preference.dart` (`SharedPreferences` keys `theme_mode`,
     `theme_preset`, `use_dynamic_color`), `language_preference.dart`
     (`app_language`, `'auto'` follows the OS locale),
@@ -45,14 +46,15 @@ import so a 1.0.x copy can be restored).
   - `lib/ui/pages/` — `home_page.dart` (adaptive shell), `stats_page.dart`
     (`embed` mode for the shell, standalone `Scaffold` otherwise),
     `settings_page.dart` (language, theme mode, accent).
-  - `lib/ui/widgets/` — calendar, month counter, data sheet, confirmation
-    dialog, empty state, theme-mode switch, shared snackbar helper,
-    `TonalCard`. The accent tiles live inline in `settings_page.dart`.
+  - `lib/ui/widgets/` — calendar, month counter, data sheet, wash-day
+    editor sheet, confirmation dialog, empty state, theme-mode switch,
+    shared snackbar helper, `TonalCard`. The accent tiles live inline in
+    `settings_page.dart`.
   - `test/` — `app_controller_test.dart`, `services_test.dart`,
     `localization_test.dart`, `theme_test.dart`, `ui_test.dart`,
     `statistics_calculator_test.dart`, `wash_predictive_model_test.dart`,
     `reminder_test.dart`
-    (134 tests total).
+    (149 tests total).
   - `android/` — Kotlin DSL Gradle (`app/build.gradle.kts`,
     `settings.gradle.kts`), `MainActivity` (plain `FlutterActivity`;
     edge-to-edge is driven from Dart), manifest with
@@ -112,9 +114,19 @@ Preserve these (tests pin the prediction/statistics side):
   focused month; average/median return `0.0` with fewer than 2 events and
   count calendar days (UTC civil-date arithmetic), so a DST shift cannot turn
   a one-day interval into zero.
+- Per-wash details: a wash may carry an optional `note` (blank or
+  whitespace-only normalizes to `null`) and an ordered `products` list;
+  both serialize only when present, so a detail-free history is byte-identical
+  on disk to one written before details existed, and corrupt detail fields
+  cost the details, never the date. Editing details never creates or
+  removes a wash and ignores future days; creating and removing stay with
+  the day toggle.
 - Import/export: export writes a versioned JSON envelope (`format`,
-  `version`, `exportedAt`, `events`); import dispatches on content, so the
-  envelope, the 1.0.x bare JSON list and the 1.0.x `Date`/`yyyy-MM-dd` CSV
+  `version`, `exportedAt`, `events`) at schema version 2 (version 1 added
+  the envelope; version 2 adds the per-wash detail fields, and builds that
+  only know version 1 refuse a version 2 file as a newer schema); import
+  dispatches on content, so the envelope (v1 or v2), the 1.0.x bare JSON
+  list and the 1.0.x `Date`/`yyyy-MM-dd` CSV
   all restore; dates normalize to local noon; files whose `format` marker is
   missing or whose `version` is newer than this build are refused; an import
   that yields no dates fails instead of erasing history; importing replaces
@@ -182,7 +194,7 @@ Preserve these (tests pin the prediction/statistics side):
 cd HairWashTracker
 flutter pub get
 flutter analyze              # must be clean
-flutter test                 # 134 tests, must pass
+flutter test                 # 149 tests, must pass
 flutter build apk --debug    # before declaring device-visible changes done
 flutter build apk --release  # for changes that can differ under R8
 ```
@@ -210,7 +222,7 @@ flutter build apk --release  # for changes that can differ under R8
 ## 10. CI coverage and manual checks
 
 Automated on every push/PR to `main` (`test.yml`, `build-debug.yml`) and on
-every `v*` tag (`build-release.yml`): analyze, 134 tests, debug build, signed
+every `v*` tag (`build-release.yml`): analyze, 149 tests, debug build, signed
 release build, signature and checksum verification, install and launch of the
 release APK on an API 34 emulator, and a log assertion that persistence did
 not fail at startup. The GitHub Release is only published after that smoke

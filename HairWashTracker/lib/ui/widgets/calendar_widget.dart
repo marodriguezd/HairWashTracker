@@ -5,6 +5,7 @@ import '../../models/wash_event.dart';
 import '../../providers/app_controller.dart';
 import '../../utils/app_theme.dart';
 import '../../utils/haptics.dart';
+import 'wash_day_editor_sheet.dart';
 
 class CalendarWidget extends StatelessWidget {
   const CalendarWidget({super.key});
@@ -41,6 +42,7 @@ class CalendarWidget extends StatelessWidget {
     double overlaySize = 0,
     double overlayStroke = 1.5,
     bool bold = false,
+    bool showDetailsDot = false,
   }) {
     return Center(
       child: Container(
@@ -66,6 +68,20 @@ class CalendarWidget extends StatelessWidget {
             ),
             if (overlaySize > 0)
               _buildPredictedOverlay(context, overlaySize, overlayStroke),
+            // Only wash cells ever carry details, and their fill is the
+            // primary color, so the dot reads in onPrimary against it.
+            if (showDetailsDot)
+              Positioned(
+                bottom: 4,
+                child: Container(
+                  width: 5,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.onPrimary,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
           ],
         ),
       ),
@@ -116,6 +132,12 @@ class CalendarWidget extends StatelessWidget {
             Haptics.selectionHaptic();
             controller.toggleWashDay(selectedDay);
             controller.setFocusedDay(focusedDay);
+          },
+          onDayLongPressed: (day, focusedDay) {
+            // Future days have nothing to edit: a wash cannot be logged
+            // before it happens, so the editor stays closed for them.
+            if (dayKeyOf(day) > dayKeyOf(DateTime.now())) return;
+            WashDayEditorSheet.show(context, day);
           },
           onPageChanged: (focusedDay) {
             Haptics.lightHaptic();
@@ -171,6 +193,7 @@ class CalendarWidget extends StatelessWidget {
                 overlaySize: isPredicted ? dayCellSize - 4 : 0,
                 overlayStroke: 1.2,
                 bold: true,
+                showDetailsDot: isWash && controller.hasWashDetails(day),
               );
             },
             defaultBuilder: (context, day, focusedDay) {
@@ -182,6 +205,7 @@ class CalendarWidget extends StatelessWidget {
                   background: colorScheme.primary,
                   textColor: colorScheme.onPrimary,
                   bold: true,
+                  showDetailsDot: controller.hasWashDetails(day),
                 );
               }
 
@@ -217,6 +241,7 @@ class CalendarWidget extends StatelessWidget {
                 overlaySize: isPredicted ? dayCellSize : 0,
                 overlayStroke: 1.2,
                 bold: true,
+                showDetailsDot: isWash && controller.hasWashDetails(day),
               );
             },
           ),
