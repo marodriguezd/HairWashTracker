@@ -33,12 +33,20 @@ void main() {
     });
 
     test('no language leaves an unfilled placeholder in a rendered string', () {
-      // Nothing in the UI substitutes parameters any more, so a brace in a
-      // value would reach the user verbatim.
+      // 'statsDueInDays' is the one parameterized string: StatsPage always
+      // substitutes '{days}' before rendering, so its template must carry
+      // exactly that marker. Every other value would reach the user
+      // verbatim if it contained a brace.
       for (final code in AppLocalizations.supportedCodes) {
         for (final key in AppLocalizations.keys) {
-          expect(AppLocalizations.stringFor(code, key), isNot(contains('{')),
-              reason: '$code:$key');
+          final value = AppLocalizations.stringFor(code, key);
+          if (key == 'statsDueInDays') {
+            expect(value, contains('{days}'), reason: '$code:$key');
+            expect(value.replaceAll('{days}', '5'), isNot(contains('{')),
+                reason: '$code:$key');
+          } else {
+            expect(value, isNot(contains('{')), reason: '$code:$key');
+          }
         }
       }
     });

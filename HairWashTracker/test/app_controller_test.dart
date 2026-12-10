@@ -107,6 +107,24 @@ void main() {
       expect(mockRepository.saveCalled, isTrue);
     });
 
+    test('toggleWashDay ignores days in the future', () async {
+      await Future.delayed(Duration.zero);
+      final tomorrow = DateTime.now().add(const Duration(days: 1));
+
+      controller.toggleWashDay(tomorrow);
+
+      // A wash cannot be logged before it happens: no event, no save.
+      expect(controller.isWashDay(tomorrow), isFalse);
+      expect(controller.selectedEvents, isEmpty);
+      expect(mockRepository.saveCalled, isFalse);
+
+      // Today itself stays toggleable.
+      final today = DateTime.now();
+      controller.toggleWashDay(today);
+      expect(controller.isWashDay(today), isTrue);
+      expect(mockRepository.saveCalled, isTrue);
+    });
+
     test('Month navigation works', () {
       final initialDate = controller.focusedDay;
       controller.nextMonth();

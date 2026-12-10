@@ -201,6 +201,11 @@ void main() {
       expect(find.text('Next Recommended Wash'), findsOneWidget);
       expect(find.text('Routine cadence'), findsOneWidget);
       expect(find.text('Volume overview'), findsOneWidget);
+      // The relative due label under the next-wash date made the hero card
+      // taller, so the volume section now starts below the test viewport
+      // and the lazy ListView only builds it once scrolled into view.
+      await tester.scrollUntilVisible(find.text('All time'), 50.0);
+      await tester.pumpAndSettle();
       expect(find.text('All time'), findsOneWidget);
       expect(find.text('This week'), findsOneWidget);
       expect(find.text('This month'), findsOneWidget);

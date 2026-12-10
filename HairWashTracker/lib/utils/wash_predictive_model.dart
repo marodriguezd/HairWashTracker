@@ -21,14 +21,18 @@ class WashPredictiveModel {
   static const double minScaleDays = 0.5;
 
   /// Predicts future wash dates based on a history of wash events.
-  static PredictionResult predict(List<WashEvent> events) {
+  ///
+  /// [today] fixes the reference day; it defaults to the current day and
+  /// exists so tests can pin "now" instead of depending on the wall clock.
+  static PredictionResult predict(List<WashEvent> events, {DateTime? today}) {
+    final reference = today ?? DateTime.now();
+    // Anchor at noon like every stored event so the predicted day does not
+    // shift across DST or time-of-day boundaries.
+    final todayNoon = DateTime(reference.year, reference.month, reference.day, 12);
     if (events.isEmpty) {
-      // Anchor at noon like every stored event so the predicted day does not
-      // shift across DST or time-of-day boundaries.
-      final now = DateTime.now();
-      final today = DateTime(now.year, now.month, now.day, 12);
       return PredictionResult(
-        nextWashDate: today.add(Duration(days: priorIntervalDays.round())),
+        nextWashDate: DateTime(todayNoon.year, todayNoon.month,
+            todayNoon.day + priorIntervalDays.round(), 12),
         predictedDates: [],
         adaptiveIntervalDays: priorIntervalDays,
         confidence: PredictionConfidence.low,
@@ -41,8 +45,8 @@ class WashPredictiveModel {
 
     final intervals = <double>[];
     for (int i = 1; i < sortedEvents.length; i++) {
-      final diff = sortedEvents[i].date.difference(sortedEvents[i - 1].date);
-      intervals.add(diff.inHours / 24.0);
+      intervals
+          .add(_intervalDays(sortedEvents[i - 1].date, sortedEvents[i].date));
     }
 
     // Outlier control: clip one-off gaps to median +/- 3*MAD before any
@@ -62,20 +66,44 @@ class WashPredictiveModel {
     
     final lastWashDate = sortedEvents.last.date;
     final intervalHours = (adjustedInterval * 24.0).round();
-    
-    var nextWashDate = lastWashDate.add(Duration(hours: intervalHours));
-    nextWashDate = _adjustForWeekday(nextWashDate, preferredWeekday, adjustedInterval);
-    
+
+    // One step of the prediction chain: advance by the adaptive interval,
+    // re-anchor to local noon (an absolute-hours step lands at 11:00/13:00
+    // across a DST switch), then apply the weekday affinity.
+    DateTime stepFrom(DateTime from) {
+      final raw = from.add(Duration(hours: intervalHours));
+      final noon = DateTime(raw.year, raw.month, raw.day, 12);
+      return _adjustForWeekday(noon, preferredWeekday, adjustedInterval);
+    }
+
+    // A weekday shift can pull a short step back onto the same day; forcing
+    // the chain to advance at least one day keeps every loop below finite.
+    DateTime advance(DateTime from) {
+      final stepped = stepFrom(from);
+      if (dayKeyOf(stepped) > dayKeyOf(from)) return stepped;
+      return DateTime(from.year, from.month, from.day + 1, 12);
+    }
+
+    var nextWashDate = stepFrom(lastWashDate);
+    // A missed stretch must not leave the recommendation in the past: roll
+    // the chain forward in adaptive steps until it reaches today, so the
+    // "next wash" is always today or in the future.
+    while (dayKeyOf(nextWashDate) < dayKeyOf(todayNoon)) {
+      nextWashDate = advance(nextWashDate);
+    }
+
     final predictedDates = <DateTime>[];
     var currentPred = nextWashDate;
-    final maxDate = lastWashDate.add(const Duration(days: 90));
-    
+    // The 90-day horizon starts at the (possibly rolled) next wash, so a
+    // stale history still yields a full window of upcoming dates.
+    final maxDate = DateTime(
+        nextWashDate.year, nextWashDate.month, nextWashDate.day + 90, 12);
+
     for (int i = 0; i < 12; i++) {
       if (currentPred.isAfter(maxDate)) break;
       predictedDates.add(currentPred);
-      
-      final nextBase = currentPred.add(Duration(hours: intervalHours));
-      currentPred = _adjustForWeekday(nextBase, preferredWeekday, adjustedInterval);
+
+      currentPred = advance(currentPred);
     }
 
     return PredictionResult(
@@ -185,20 +213,40 @@ class WashPredictiveModel {
 
   static DateTime _adjustForWeekday(DateTime baseDate, int? preferredWeekday, double intervalDays) {
     if (preferredWeekday == null) return baseDate;
-    
+
     int diff = preferredWeekday - baseDate.weekday;
-    
+
     if (diff > 3) {
       diff -= 7;
     } else if (diff < -3) {
       diff += 7;
     }
-    
-    if (diff.abs() <= 2 && diff.abs().toDouble() <= intervalDays * 0.3) {
-      return baseDate.add(Duration(days: diff));
+
+    // The shift cap is half the interval (at most 2 days), not 30% of it:
+    // the 30% cap made a one-day shift unreachable for the common 3-day
+    // rhythm (1 > 0.9), so the affinity never actually moved a date. Half
+    // the interval still keeps the shifted date closer to its own cycle
+    // than to the neighbouring one, and intervals under 2 days are too
+    // tight to shift without colliding with the previous wash.
+    if (intervalDays < 2) return baseDate;
+    final maxShift = min(2, (intervalDays * 0.5).floor());
+    if (diff != 0 && diff.abs() <= maxShift) {
+      return DateTime(baseDate.year, baseDate.month, baseDate.day + diff, 12);
     }
-    
+
     return baseDate;
+  }
+
+  /// Whole calendar days between two noon-anchored events.
+  ///
+  /// Matches the statistics calculator: comparing the civil dates in UTC,
+  /// where no clock shift exists, keeps a DST switch from shrinking a
+  /// 3-day interval to 2.96 days, which is what absolute-hour arithmetic
+  /// (`difference().inHours / 24`) produced.
+  static double _intervalDays(DateTime earlier, DateTime later) {
+    final from = DateTime.utc(earlier.year, earlier.month, earlier.day);
+    final to = DateTime.utc(later.year, later.month, later.day);
+    return to.difference(from).inDays.toDouble();
   }
 
   /// Confidence grows with sample size; each clipped outlier indicates a
