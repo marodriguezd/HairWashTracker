@@ -1,4 +1,4 @@
-package io.github.marodriguezd.hairwashtracker
+package com.marodriguezd.hairwashtracker
 
 import io.flutter.embedding.android.FlutterActivity
 
