@@ -10,6 +10,9 @@ import '../l10n/app_localizations.dart';
 import '../services/data_repository.dart';
 import '../services/file_operations_service.dart';
 import '../services/reminder_service.dart';
+import '../services/shortcut_service.dart';
+import '../services/widget_sync_service.dart';
+import '../utils/haptics.dart';
 import '../utils/statistics_calculator.dart';
 import '../models/prediction_result.dart';
 
@@ -22,7 +25,11 @@ class AppController extends ChangeNotifier {
   final IDataRepository _repository;
   final IFileOperations _fileOperations;
   final IReminderService? _reminders;
+  final IWidgetSyncService? _widgetSync;
+  final IShortcutService? _shortcuts;
   final FilePickerCallback? _pickFile;
+  bool _initialized = false;
+  bool _pendingWashTodayShortcut = false;
 
   List<WashEvent> _selectedEvents = [];
   DateTime _focusedDay = DateTime.now();
@@ -46,11 +53,16 @@ class AppController extends ChangeNotifier {
     required IDataRepository repository,
     required IFileOperations fileOperations,
     IReminderService? reminderService,
+    IWidgetSyncService? widgetSyncService,
+    IShortcutService? shortcutService,
     FilePickerCallback? pickFile,
   })  : _repository = repository,
         _fileOperations = fileOperations,
         _reminders = reminderService,
+        _widgetSync = widgetSyncService,
+        _shortcuts = shortcutService,
         _pickFile = pickFile {
+    _registerShortcutHandler();
     _initialize();
   }
 
@@ -192,6 +204,7 @@ class AppController extends ChangeNotifier {
     _invalidateDerived();
     _saveEvents();
     _syncReminder();
+    _syncWidget();
     notifyListeners();
   }
 
@@ -281,12 +294,27 @@ class AppController extends ChangeNotifier {
       _remindersEnabled = results[5] as bool;
       _reminderTimeMinutes = results[6] as int;
       notifyListeners();
+      _initialized = true;
       // The scheduled reminder (if any) was computed before this launch, so
       // re-derive it from the state just loaded: prediction, time and
       // language may all have moved since it was programmed. This runs
       // after the state is published so a slow or failing notification
       // plugin can never hold up the first frame.
       await _syncReminder();
+      // Same reasoning for the home-screen widget: its texts were composed
+      // before this launch (or by the background callback), so republish
+      // them from the state just loaded.
+      await _syncWidget();
+      // The shortcut item is published only now: its title follows the
+      // in-app language, which was not known before this load.
+      _publishShortcutTitle();
+      // A cold start from the shortcut delivers its action while this load
+      // is still running; it was queued rather than applied to the empty
+      // pre-load state, and lands now that the real state is in place.
+      if (_pendingWashTodayShortcut) {
+        _pendingWashTodayShortcut = false;
+        _applyWashTodayShortcut();
+      }
     } catch (e) {
       debugPrint('Error loading persisted state: $e');
     }
@@ -313,6 +341,65 @@ class AppController extends ChangeNotifier {
     } catch (e) {
       debugPrint('Error syncing wash reminder: $e');
     }
+  }
+
+  /// Republishes the home-screen widget data from the current state.
+  ///
+  /// Called at the same points as [_syncReminder] — startup load, wash
+  /// toggle, import, clear-all — so the widget can never show a prediction
+  /// derived from events that no longer exist. Editing a wash's details
+  /// skips it on purpose: details do not feed any widget text.
+  Future<void> _syncWidget() async {
+    final service = _widgetSync;
+    if (service == null) return;
+    try {
+      await service.syncWidget(events: _selectedEvents, tr: tr);
+    } catch (e) {
+      debugPrint('Error syncing home widget: $e');
+    }
+  }
+
+  /// Routes launcher shortcut activations into [_onShortcutAction].
+  ///
+  /// Registered from the constructor, before the initial load: on a cold
+  /// start from the shortcut the platform delivers the action as soon as
+  /// the handler exists, and dropping it because the state has not loaded
+  /// yet would lose the user's tap entirely.
+  void _registerShortcutHandler() {
+    final service = _shortcuts;
+    if (service == null) return;
+    try {
+      service.initialize(_onShortcutAction);
+    } catch (e) {
+      debugPrint('Error registering launcher shortcut: $e');
+    }
+  }
+
+  void _publishShortcutTitle() {
+    final service = _shortcuts;
+    if (service == null) return;
+    try {
+      service.setWashTodayTitle(tr('widgetWashToday'));
+    } catch (e) {
+      debugPrint('Error publishing launcher shortcut: $e');
+    }
+  }
+
+  void _onShortcutAction(String type) {
+    if (_disposed) return;
+    if (type != IShortcutService.washTodayType) return;
+    if (!_initialized) {
+      _pendingWashTodayShortcut = true;
+      return;
+    }
+    _applyWashTodayShortcut();
+  }
+
+  /// The shortcut performs the calendar's own toggle, with the calendar's
+  /// own feedback: the selection haptic that accompanies a day tap.
+  void _applyWashTodayShortcut() {
+    Haptics.selectionHaptic();
+    toggleWashDay(DateTime.now());
   }
 
   Future<void> setRemindersEnabled(bool value) async {
@@ -409,6 +496,7 @@ class AppController extends ChangeNotifier {
     _setEvents(events);
     await _saveEvents();
     await _syncReminder();
+    await _syncWidget();
     if (_disposed) return false;
     notifyListeners();
     return true;
@@ -435,8 +523,10 @@ class AppController extends ChangeNotifier {
     await _repository.clearWashEvents();
     _setEvents(const []);
     // With no history there is no prediction: the sync cancels the
-    // scheduled reminder instead of leaving it pointing at erased data.
+    // scheduled reminder instead of leaving it pointing at erased data,
+    // and the widget sync drops the erased dates it was still showing.
     await _syncReminder();
+    await _syncWidget();
     if (_disposed) return;
     notifyListeners();
   }

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/widget_container"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        android:id="@+id/widget_last_wash_label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/widget_text_secondary"
+        android:textSize="12sp"
+        tools:text="Last wash" />
+
+    <TextView
+        android:id="@+id/widget_last_wash_value"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/widget_text_primary"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        tools:text="3 days ago" />
+
+    <TextView
+        android:id="@+id/widget_next_wash_label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:textColor="@color/widget_text_secondary"
+        android:textSize="12sp"
+        tools:text="Next wash" />
+
+    <TextView
+        android:id="@+id/widget_next_wash_value"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/widget_text_primary"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        tools:text="Tomorrow" />
+
+    <TextView
+        android:id="@+id/widget_wash_button"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/widget_button_background"
+        android:gravity="center"
+        android:padding="10dp"
+        android:textColor="@color/widget_on_button"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        tools:text="Wash today" />
+</LinearLayout>

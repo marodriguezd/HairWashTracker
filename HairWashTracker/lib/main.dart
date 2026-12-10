@@ -3,10 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
+import 'package:home_widget/home_widget.dart';
 import 'package:hair_wash_tracker/providers/app_controller.dart';
 import 'package:hair_wash_tracker/services/data_repository.dart';
 import 'package:hair_wash_tracker/services/file_operations_service.dart';
 import 'package:hair_wash_tracker/services/reminder_service.dart';
+import 'package:hair_wash_tracker/services/shortcut_service.dart';
+import 'package:hair_wash_tracker/services/widget_sync_service.dart';
 import 'package:hair_wash_tracker/l10n/app_localizations.dart';
 import 'package:hair_wash_tracker/models/theme_preference.dart';
 import 'package:hair_wash_tracker/ui/pages/home_page.dart';
@@ -15,6 +18,11 @@ import 'package:hair_wash_tracker/utils/app_theme.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  // Answers taps on the widget's wash-today button in a background isolate.
+  // In home_widget 0.10 the registration entry point is named
+  // registerInteractivityCallback; registerBackgroundCallback is its
+  // deprecated alias for the same platform registration.
+  HomeWidget.registerInteractivityCallback(widgetBackgroundCallback);
   runApp(const MyApp());
 }
 
@@ -34,6 +42,8 @@ class MyApp extends StatelessWidget {
         repository: SharedPreferencesRepository(),
         fileOperations: FileOperationsService(),
         reminderService: ReminderService(),
+        widgetSyncService: WidgetSyncService(),
+        shortcutService: ShortcutService(),
       ),
       child: Consumer<AppController>(
         builder: (context, controller, _) {
