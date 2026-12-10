@@ -15,7 +15,7 @@ concurrency:
 
 env:
   FLUTTER_VERSION: '3.47.7'
-  APP_ID: io.github.marodriguezd.hairwashtracker
+  APP_ID: com.marodriguezd.hairwashtracker
 
 jobs:
   build:
@@ -189,43 +189,23 @@ jobs:
             release/*.sha256
           name: Hair Wash Tracker ${{ github.ref_name }}
           body: |
-            The routine release: Hair Wash Tracker learns to remind you, to
-            remember what you used, and to live on your home screen. Updating
-            in place keeps the local history; there is no migration step, and
-            every backup written by 1.0.x still restores.
+            A new identity, nothing else: from this release the app is
+            `com.marodriguezd.hairwashtracker`, aligned with the author's
+            other apps (earlier builds were `io.github.marodriguezd.*`).
 
-            New:
+            IMPORTANT - read before installing: Android treats the new
+            identity as a different app, so this build does NOT update
+            1.1.0 in place; it installs alongside it and starts empty.
+            To keep your history:
 
-            - Wash-day reminder: one optional notification on the predicted
-              wash day, at the time you pick in Settings (off by default).
-              Scheduling is inexact, so no exact-alarm permission is asked,
-              and the notification permission is only requested when you turn
-              the reminder on.
-            - Notes and products per wash: long-press any calendar day to
-              record a note and the products you used. Days with details get
-              a small dot, and the details travel inside the backup, which
-              moves to schema version 2 (this build still imports version 1
-              backups, the bare 1.0.x JSON list and the 1.0.x CSV).
-            - Home-screen widget: last wash, next predicted wash and a
-              "Wash today" button that works without opening the app. A
-              "Wash today" launcher shortcut (long-press the app icon) does
-              the same through the app.
-            - Statistics: current and best wash streaks — a wash counts as
-              on rhythm when it lands within the adaptive interval plus one
-              grace day — and a bar chart of the last 12 intervals between
-              washes.
+            1. In the old app, export a backup (Settings - Export backup).
+            2. Install this 1.1.1 build.
+            3. In the new app, import the backup (Settings - Import backup).
+            4. Check your history is there, then uninstall the old app.
 
-            Fixes and hardening:
+            Nothing else changes: same features, same local data format
+            (backup schema version 2; version 1 backups, the bare 1.0.x
+            JSON list and the 1.0.x CSV still import).
 
-            - The predicted next wash no longer stays in the past: the
-              prediction rolls forward to today or later, and Statistics
-              label it relatively ("today", "tomorrow", "in N days").
-            - Future days can no longer be logged as washes, and weekday
-              affinity can now shift a prediction by a realistic amount.
-            - Android Auto Backup is disabled: your history leaves the
-              device only through the manual JSON backup, as documented.
-            - A locally corrupted store is quarantined instead of being
-              silently overwritten by the next save.
-
-            The APK is signed with the project release key; a SHA-256 checksum
-            is attached. Requires Android 7.0 (API 24) or newer.
+            The APK is signed with the project release key; a SHA-256
+            checksum is attached. Requires Android 7.0 (API 24) or newer.

@@ -1,7 +1,7 @@
 name: hair_wash_tracker
 description: "Local-first tracker for a hair-wash routine: calendar logging, statistics and adaptive next-wash predictions."
 publish_to: 'none'
-version: 1.1.0+3
+version: 1.1.1+4
 
 environment:
   # Floors imposed by file_picker 13 / share_plus 13; a lower claim would
