@@ -24,11 +24,45 @@ keine Cloud: Die Daten bleiben auf dem Gerät.
 - Interaktiver Monatskalender; einen Tag antippen, um eine Wäsche einzutragen oder zu entfernen
 - Prognostizierte Waschtage auf Grundlage des gespeicherten Verlaufs
 - Wöchentliches Balkendiagramm und Monatszähler
+- Aktuelle und beste Waschserien, dazu ein Balkendiagramm der letzten Abstände zwischen den Wäschen
 - Adaptive Schätzung der nächsten Wäsche (EWMA-Intervall, Trend, Wochentag-Affinität)
 - Helles, dunkles und System-Design; vier Seed-Presets (Warm Coral, Lavender
   Mist, Sage Mist, Ocean Blue) plus dynamische Android-Farben auf unterstützten Geräten
 - Adaptive Navigation (untere Leiste auf Telefonen, seitliche Leiste auf großen Bildschirmen)
+- Startbildschirm-Widget mit letzter/nächster Wäsche und einer «Heute waschen»-Schaltfläche, dazu eine Launcher-Verknüpfung, die die heutige Wäsche einträgt
 - Lokale Speicherung; versionierte JSON-Sicherung exportieren und wiederherstellen über den System-Teilen-Dialog (CSV-Sicherungen aus 1.0.x lassen sich weiterhin einlesen)
+
+## Sicherungsformat
+
+Der Export schreibt `hair_wash_tracker_backup_YYYY-MM-DD.json` über den
+System-Teilen-Dialog:
+
+```json
+{
+  "format": "hair-wash-tracker",
+  "version": 2,
+  "exportedAt": "2026-10-21T12:32:00.000",
+  "events": [
+    {
+      "date": "2026-10-14T12:00:00.000",
+      "note": "Fühlt sich leicht an",
+      "products": ["Shampoo", "Haarkur"]
+    },
+    { "date": "2026-10-17T12:00:00.000" }
+  ]
+}
+```
+
+Version 2 fügt die optionalen Felder `note` und `products` pro Wäsche hinzu
+(sie werden nur geschrieben, wenn eine Wäsche sie trägt). Der Import liest
+diesen Umschlag, den Umschlag der Version 1, und stellt außerdem die beiden
+Formen wieder her, die 1.0.0 geschrieben hat: ein reines JSON-Array aus
+`{"date": ...}`-Objekten und eine einspaltige CSV mit einer `Date`-Kopfzeile.
+Das Format wird am Inhalt erkannt, sodass auch eine umbenannte Datei
+importiert wird. Eine Wiederherstellung ersetzt den gesamten Verlauf; eine
+Datei, die keine Daten ergibt, keinen `format`-Marker trägt oder eine
+`version` meldet, die neuer ist als die installierte App, wird abgelehnt,
+statt einen Teilverlauf zu laden.
 
 ## Statistiken
 

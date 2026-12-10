@@ -24,11 +24,44 @@ recommandé. Ni compte, ni cloud : les données restent sur l'appareil.
 - Calendrier mensuel interactif ; touchez un jour pour enregistrer ou retirer un lavage
 - Dates de lavage prévues à partir de l'historique enregistré
 - Graphique hebdomadaire en barres et compteurs mensuels
+- Séries de lavages actuelle et record, avec un graphique en barres des derniers intervalles entre lavages
 - Estimation adaptative du prochain lavage (intervalle EWMA, tendance, affinité par jour de semaine)
 - Thèmes clair, sombre et système ; quatre préréglages (Warm Coral, Lavender
   Mist, Sage Mist, Ocean Blue) plus couleur dynamique Android sur les appareils compatibles
 - Navigation adaptative (barre inférieure sur téléphone, rail latéral sur grand écran)
+- Widget d'écran d'accueil avec dernier/prochain lavage et un bouton « Laver aujourd'hui », plus un raccourci de lanceur qui enregistre le lavage du jour
 - Persistance locale ; export et restauration d’une sauvegarde JSON versionnée via la feuille de partage système (les sauvegardes CSV de 1.0.x restent importables)
+
+## Format de sauvegarde
+
+L'export écrit `hair_wash_tracker_backup_YYYY-MM-DD.json` via la feuille de
+partage système :
+
+```json
+{
+  "format": "hair-wash-tracker",
+  "version": 2,
+  "exportedAt": "2026-10-21T12:32:00.000",
+  "events": [
+    {
+      "date": "2026-10-14T12:00:00.000",
+      "note": "Sensation de légèreté",
+      "products": ["Shampooing", "Masque capillaire"]
+    },
+    { "date": "2026-10-17T12:00:00.000" }
+  ]
+}
+```
+
+La version 2 ajoute les champs facultatifs `note` et `products` par lavage
+(écrits uniquement quand un lavage en porte). L'import lit cette enveloppe,
+celle de la version 1, et restaure aussi les deux formes écrites par 1.0.0 :
+un simple tableau JSON d'objets `{"date": ...}` et un CSV à une seule colonne
+avec un en-tête `Date`. Le format est détecté à partir du contenu, donc un
+fichier renommé s'importe quand même. Une restauration remplace tout
+l'historique ; un fichier qui ne donne aucune date, qui n'a pas le marqueur
+`format` ou qui déclare une `version` plus récente que l'application
+installée est rejeté au lieu de charger un historique partiel.
 
 ## Statistiques
 
