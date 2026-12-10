@@ -132,6 +132,10 @@ class AppController extends ChangeNotifier {
       _predictedDays.contains(dayKeyOf(day));
 
   void toggleWashDay(DateTime day) {
+    // A wash cannot be logged before it happens. The calendar can navigate
+    // years into the future, and a future entry would anchor the prediction
+    // and the counters to a day that has not occurred yet.
+    if (dayKeyOf(day) > dayKeyOf(DateTime.now())) return;
     final key = dayKeyOf(day);
     if (_washDays.contains(key)) {
       _selectedEvents.removeWhere((event) => event.dayKey == key);
