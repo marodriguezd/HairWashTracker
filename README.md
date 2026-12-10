@@ -28,6 +28,7 @@ the device.
 - Light, dark, and system themes; four seed presets (Warm Coral, Lavender
   Mist, Sage Mist, Ocean Blue) plus Android dynamic color on supported devices
 - Adaptive navigation (bottom bar on phones, side rail on large screens)
+- Home-screen widget with last/next wash and a wash-today button, plus a launcher shortcut that logs today's wash
 - Local persistence; versioned JSON backup export and import, shared through the system share sheet (CSV backups from 1.0.x still restore)
 
 ## Backup format

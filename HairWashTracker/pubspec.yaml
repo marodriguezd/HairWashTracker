@@ -40,6 +40,18 @@ dependencies:
   flutter_local_notifications: ^22.3.3
   timezone: ^0.11.2
   flutter_timezone: ^5.1.1
+  # Home-screen widget: the plugin stores the published widget data and runs
+  # the Dart background callback behind the widget's wash-today button.
+  # 0.10.0's own build.gradle compiles against API 35 and its Android
+  # dependencies (glance-appwidget 1.2.0, work-runtime 2.11.2,
+  # androidx.core 1.13.1) declare minCompileSdk 35 or lower in their AAR
+  # metadata, so nothing it drags in breaks the API 36 build.
+  home_widget: ^0.10.0
+  # Launcher shortcut ("Wash today"): the Android implementation compiles
+  # against flutter.compileSdkVersion (so it inherits this project's 36)
+  # and its only Android dependency is androidx.annotation, which carries
+  # no minCompileSdk requirement.
+  quick_actions: ^1.1.1
 
 dev_dependencies:
   flutter_test:

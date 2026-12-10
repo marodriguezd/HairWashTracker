@@ -23,6 +23,7 @@ device with an optional versioned JSON backup through the system share sheet
 - Light/dark/system themes with four seed presets and Android dynamic color
 - Adaptive navigation: bottom bar on phones, side rail on large screens
 - Optional per-wash note and products, edited by long-pressing a calendar day
+- Home-screen widget (last/next wash with a wash-today button) and a launcher shortcut that toggles today's wash
 - Versioned JSON backup export (schema v2, carrying the per-wash details),
   JSON v1 or legacy-CSV restore, and full data wipe from the data sheet
 

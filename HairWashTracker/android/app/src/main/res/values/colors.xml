@@ -1,4 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#E0F7FA</color>
+    <!-- Home-screen widget palette: the Material 3 baseline scheme, light
+         here and dark in values-night/colors.xml. RemoteViews render in the
+         launcher process and cannot read the app's dynamic color scheme,
+         so the widget carries the baseline tokens as resources instead. -->
+    <color name="widget_background">#FFFBFE</color>
+    <color name="widget_text_primary">#1C1B1F</color>
+    <color name="widget_text_secondary">#49454F</color>
+    <color name="widget_button_background">#6750A4</color>
+    <color name="widget_on_button">#FFFFFF</color>
 </resources>

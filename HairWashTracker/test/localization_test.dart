@@ -33,14 +33,16 @@ void main() {
     });
 
     test('no language leaves an unfilled placeholder in a rendered string', () {
-      // 'statsDueInDays' is the one parameterized string: StatsPage always
-      // substitutes '{days}' before rendering, so its template must carry
-      // exactly that marker. Every other value would reach the user
-      // verbatim if it contained a brace.
+      // A few strings are parameterized templates: StatsPage substitutes
+      // '{days}' before rendering, and the widget templates are substituted
+      // by the widget sync (in Dart) and by the Android widget provider.
+      // Each template must carry exactly that marker; every other value
+      // would reach the user verbatim if it contained a brace.
+      const parameterized = {'statsDueInDays', 'widgetDaysAgo', 'widgetInDays'};
       for (final code in AppLocalizations.supportedCodes) {
         for (final key in AppLocalizations.keys) {
           final value = AppLocalizations.stringFor(code, key);
-          if (key == 'statsDueInDays') {
+          if (parameterized.contains(key)) {
             expect(value, contains('{days}'), reason: '$code:$key');
             expect(value.replaceAll('{days}', '5'), isNot(contains('{')),
                 reason: '$code:$key');
