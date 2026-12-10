@@ -10,7 +10,7 @@ device with an optional versioned JSON backup through the system share sheet
 (legacy CSV copies still import).
 
 - **Status:** stable (`main` branch)
-- **Version:** `1.0.1+2` (single source: `HairWashTracker/pubspec.yaml`)
+- **Version:** `1.1.0+3` (single source: `HairWashTracker/pubspec.yaml`)
 - **License:** GNU General Public License v3.0 only ([LICENSE](LICENSE))
 - **Languages:** six UI languages — English, Spanish, German, French, Italian
   and Simplified Chinese — with matching docs (`README*.md`)
