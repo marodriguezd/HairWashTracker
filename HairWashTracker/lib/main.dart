@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:hair_wash_tracker/providers/app_controller.dart';
 import 'package:hair_wash_tracker/services/data_repository.dart';
 import 'package:hair_wash_tracker/services/file_operations_service.dart';
+import 'package:hair_wash_tracker/services/reminder_service.dart';
 import 'package:hair_wash_tracker/l10n/app_localizations.dart';
 import 'package:hair_wash_tracker/models/theme_preference.dart';
 import 'package:hair_wash_tracker/ui/pages/home_page.dart';
@@ -32,6 +33,7 @@ class MyApp extends StatelessWidget {
       create: (context) => AppController(
         repository: SharedPreferencesRepository(),
         fileOperations: FileOperationsService(),
+        reminderService: ReminderService(),
       ),
       child: Consumer<AppController>(
         builder: (context, controller, _) {

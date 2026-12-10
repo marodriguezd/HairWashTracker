@@ -127,6 +127,26 @@ void main() {
       expect(find.text('Accent color'), findsOneWidget);
     });
 
+    testWidgets('Settings shows the reminders switch and time row when enabled', (tester) async {
+      await tester.pumpWidget(createTestApp(controller: controller));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.settings_outlined));
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(find.text('Reminders'), 100.0);
+      await tester.pumpAndSettle();
+      expect(find.byType(Switch), findsOneWidget);
+      // The time row only exists once reminders are on.
+      expect(find.text('Reminder time'), findsNothing);
+
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+
+      expect(controller.remindersEnabled, isTrue);
+      expect(find.text('Reminder time'), findsOneWidget);
+    });
+
     testWidgets('Data management icon in AppBar opens DataManagementSheet', (tester) async {
       await tester.pumpWidget(createTestApp(controller: controller));
       await tester.pumpAndSettle();

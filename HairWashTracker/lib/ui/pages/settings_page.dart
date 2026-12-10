@@ -8,7 +8,8 @@ import '../../utils/app_theme.dart';
 import '../../utils/haptics.dart';
 import '../widgets/theme_switch.dart';
 
-/// Settings page: appearance (theme mode + accent color).
+/// Settings page: language, appearance (theme mode + accent color) and
+/// wash-day reminders.
 ///
 /// Accent defaults to the system wallpaper color on Android 12+.
 /// Picking a preset seed opts out of dynamic color; re-selecting
@@ -172,6 +173,52 @@ class SettingsPage extends StatelessWidget {
               ),
             );
           },
+        ),
+        const SizedBox(height: 24),
+        Text(
+          controller.tr('setReminders'),
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: Theme.of(context).colorScheme.primary,
+                fontWeight: FontWeight.w500,
+                letterSpacing: 0.75,
+              ),
+        ),
+        const SizedBox(height: 8),
+        Card(
+          child: Column(
+            children: [
+              SwitchListTile(
+                title: Text(controller.tr('setReminderWashDay')),
+                subtitle: Text(controller.tr('setReminderDesc')),
+                value: controller.remindersEnabled,
+                onChanged: (value) {
+                  Haptics.selectionHaptic();
+                  controller.setRemindersEnabled(value);
+                },
+              ),
+              if (controller.remindersEnabled) ...[
+                const Divider(height: 1, indent: 16, endIndent: 16),
+                ListTile(
+                  leading: const Icon(Icons.schedule_outlined),
+                  title: Text(controller.tr('setReminderTime')),
+                  trailing: Text(
+                    controller.reminderTime.format(context),
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  onTap: () async {
+                    Haptics.selectionHaptic();
+                    final picked = await showTimePicker(
+                      context: context,
+                      initialTime: controller.reminderTime,
+                    );
+                    if (picked != null) {
+                      controller.setReminderTime(picked);
+                    }
+                  },
+                ),
+              ],
+            ],
+          ),
         ),
       ],
     );
