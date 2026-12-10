@@ -8,6 +8,7 @@ import 'package:hair_wash_tracker/ui/pages/home_page.dart';
 import 'package:hair_wash_tracker/ui/pages/stats_page.dart';
 import 'package:hair_wash_tracker/ui/widgets/confirmation_dialog.dart';
 import 'package:hair_wash_tracker/ui/widgets/data_management_sheet.dart';
+import 'package:hair_wash_tracker/ui/widgets/wash_day_editor_sheet.dart';
 import 'package:hair_wash_tracker/ui/widgets/calendar_widget.dart';
 import 'package:hair_wash_tracker/ui/widgets/empty_state.dart';
 import 'package:hair_wash_tracker/ui/widgets/monthly_washes_widget.dart';
@@ -162,6 +163,73 @@ void main() {
       expect(find.text('Export backup (JSON)'), findsOneWidget);
       expect(find.text('Import backup (JSON or CSV)'), findsOneWidget);
       expect(find.text('Clear all data'), findsOneWidget);
+    });
+
+    testWidgets('Wash day editor saves the note and products of a wash',
+        (tester) async {
+      final day = DateTime(2026, 7, 2);
+      controller.toggleWashDay(day);
+      await tester.pumpWidget(createTestApp(
+        controller: controller,
+        child: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: ElevatedButton(
+                onPressed: () => WashDayEditorSheet.show(context, day),
+                child: const Text('Open editor'),
+              ),
+            ),
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Open editor'));
+      await tester.pumpAndSettle();
+      expect(find.byType(WashDayEditorSheet), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField).first, 'Felt light');
+      // The duplicate product must collapse on save, keeping first order.
+      await tester.enterText(
+          find.byType(TextField).last, 'Shampoo, Hair mask, Shampoo');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(WashDayEditorSheet), findsNothing);
+      final event = controller.getEventsForDay(day).single;
+      expect(event.note, 'Felt light');
+      expect(event.products, ['Shampoo', 'Hair mask']);
+      expect(repository.events.single.products, ['Shampoo', 'Hair mask']);
+    });
+
+    testWidgets('Wash day editor marks a plain day as wash before editing',
+        (tester) async {
+      final day = DateTime(2026, 7, 2);
+      await tester.pumpWidget(createTestApp(
+        controller: controller,
+        child: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: ElevatedButton(
+                onPressed: () => WashDayEditorSheet.show(context, day),
+                child: const Text('Open editor'),
+              ),
+            ),
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Open editor'));
+      await tester.pumpAndSettle();
+
+      // No fields until the day is a wash; the only action marks it.
+      expect(find.byType(TextField), findsNothing);
+      await tester.tap(find.text('Mark as wash'));
+      await tester.pumpAndSettle();
+
+      expect(controller.isWashDay(day), isTrue);
+      expect(find.byType(TextField), findsNWidgets(2));
     });
 
     testWidgets('Clearing data from the sheet shows the confirmation snackbar',

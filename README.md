@@ -38,15 +38,22 @@ share sheet:
 ```json
 {
   "format": "hair-wash-tracker",
-  "version": 1,
+  "version": 2,
   "exportedAt": "2026-10-21T12:32:00.000",
   "events": [
-    { "date": "2026-10-14T12:00:00.000" }
+    {
+      "date": "2026-10-14T12:00:00.000",
+      "note": "Felt light",
+      "products": ["Shampoo", "Hair mask"]
+    },
+    { "date": "2026-10-17T12:00:00.000" }
   ]
 }
 ```
 
-Import reads that envelope and also restores the two shapes written by
+Version 2 adds the optional per-wash `note` and `products` fields (written
+only when a wash carries them). Import reads that envelope, the version 1
+envelope, and also restores the two shapes written by
 1.0.0: a bare JSON array of `{"date": ...}` objects and a single-column CSV
 with a `Date` header. The format is detected from the content, so a renamed
 file still imports. A restore replaces the whole history; a file that yields
