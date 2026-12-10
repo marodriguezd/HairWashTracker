@@ -22,7 +22,9 @@ typedef FileShareCallback = Future<void> Function(
 
 class FileOperationsService implements IFileOperations {
   /// Current backup schema. Import accepts every version up to this one.
-  static const int backupVersion = 1;
+  /// Version 2 adds the optional per-wash `note`/`products` fields; version 1
+  /// events simply never carry them, so both read through the same code.
+  static const int backupVersion = 2;
 
   /// Marker that lets import reject unrelated JSON without guessing.
   static const String formatId = 'hair-wash-tracker';
