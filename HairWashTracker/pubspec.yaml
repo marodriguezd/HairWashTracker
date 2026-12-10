@@ -34,7 +34,10 @@ dependencies:
   # Wash-day reminders: the plugin posts the notification, `timezone` turns
   # the predicted day into a zoned schedule and `flutter_timezone` supplies
   # the device's IANA zone (the plugin does not detect it on its own).
-  flutter_local_notifications: ^23.0.4
+  # Capped at 22.x: 23.x compiles against API 37 and drags in
+  # androidx.core 1.19, whose AAR metadata also demands 37, while this
+  # project compiles against API 36 (the most AGP 9.1.0 recommends).
+  flutter_local_notifications: ^22.3.3
   timezone: ^0.11.2
   flutter_timezone: ^5.1.1
 

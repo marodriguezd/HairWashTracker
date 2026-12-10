@@ -79,8 +79,10 @@ import so a 1.0.x copy can be restored).
   2.5.0's Pigeon JNI lookups broke under R8 and every preference read/write
   failed in release builds until 2.5.2 shipped consumer R8 rules keeping the
   JNI-resolved Kotlin classes),  `table_calendar`, `intl`, `file_picker`, `share_plus`,
-  `dynamic_color`, `flutter_local_notifications` (wash-day reminder;
-  requires core library desugaring in `app/build.gradle.kts`),
+  `dynamic_color`, `flutter_local_notifications` (wash-day reminder, capped
+  at 22.x: 23.x compiles against API 37 and drags in androidx.core 1.19,
+  which demands the same, while the app compiles against API 36; requires
+  core library desugaring in `app/build.gradle.kts`),
   `timezone` + `flutter_timezone` (the plugin schedules against an explicit
   timezone database and does not detect the device zone on its own),
   `flutter_localizations` (SDK; supplies Material/Cupertino
