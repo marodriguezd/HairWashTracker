@@ -16,7 +16,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "io.github.marodriguezd.hairwashtracker"
+    namespace = "com.marodriguezd.hairwashtracker"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -40,7 +40,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "io.github.marodriguezd.hairwashtracker"
+        applicationId = "com.marodriguezd.hairwashtracker"
         // Required by flutter_local_notifications' Android implementation.
         multiDexEnabled = true
         minSdk = flutter.minSdkVersion

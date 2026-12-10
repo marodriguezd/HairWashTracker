@@ -1,4 +1,4 @@
-package io.github.marodriguezd.hairwashtracker
+package com.marodriguezd.hairwashtracker
 
 import android.appwidget.AppWidgetManager
 import android.content.Context

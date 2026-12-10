@@ -240,7 +240,7 @@ class PluginWidgetGateway implements WidgetGateway {
   /// `HairWashWidgetProvider.kt` and the manifest receiver.
   static const String androidProviderName = 'HairWashWidgetProvider';
   static const String qualifiedAndroidProviderName =
-      'io.github.marodriguezd.hairwashtracker.HairWashWidgetProvider';
+      'com.marodriguezd.hairwashtracker.HairWashWidgetProvider';
 
   @override
   Future<void> saveData(Map<String, Object?> values) async {
