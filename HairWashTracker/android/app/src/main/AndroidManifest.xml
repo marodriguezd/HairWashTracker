@@ -1,4 +1,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Wash-day reminders: POST_NOTIFICATIONS is also declared by the
+         notifications plugin itself; stating it here keeps the app's
+         permission surface readable in one place. RECEIVE_BOOT_COMPLETED
+         lets the plugin reschedule the pending reminder after a reboot.
+         Scheduling is inexact on purpose, so no SCHEDULE_EXACT_ALARM or
+         USE_EXACT_ALARM is requested. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <!-- Local-first promise: the wash history leaves the device only through
          the manual JSON backup export, never through Android Auto Backup. -->
     <application
@@ -29,6 +37,18 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Receivers the notifications plugin needs to deliver the
+             scheduled wash-day reminder and to restore it after a reboot
+             or an app update. -->
+        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
+        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
+            </intent-filter>
+        </receiver>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

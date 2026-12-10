@@ -27,12 +27,16 @@ import so a 1.0.x copy can be restored).
     state, theme mode/preset, language, month navigation, import/export/clear.
   - `lib/services/` — `data_repository.dart` (`SharedPreferences` JSON
     store), `file_operations_service.dart` (versioned JSON backup export,
-    content-sniffed JSON/CSV import, `share_plus` temp-file sharing).
+    content-sniffed JSON/CSV import, `share_plus` temp-file sharing),
+    `reminder_service.dart` (single wash-day reminder over
+    `flutter_local_notifications`, behind an injectable gateway).
   - `lib/models/` — `wash_event.dart` (dates normalized to local noon,
     equality by `isSameDay`), `prediction_result.dart`,
     `theme_preference.dart` (`SharedPreferences` keys `theme_mode`,
     `theme_preset`, `use_dynamic_color`), `language_preference.dart`
-    (`app_language`, `'auto'` follows the OS locale).
+    (`app_language`, `'auto'` follows the OS locale),
+    `reminder_preference.dart` (`reminder_enabled`, default off;
+    `reminder_time_minutes`, minutes after midnight, default 09:00).
   - `lib/l10n/app_localizations.dart` — the single six-language string
     catalogue (`en`, `es`, `de`, `fr`, `it`, `zh`) with an English fallback.
   - `lib/utils/` — `wash_predictive_model.dart` (EWMA), 
@@ -46,8 +50,9 @@ import so a 1.0.x copy can be restored).
     `TonalCard`. The accent tiles live inline in `settings_page.dart`.
   - `test/` — `app_controller_test.dart`, `services_test.dart`,
     `localization_test.dart`, `theme_test.dart`, `ui_test.dart`,
-    `statistics_calculator_test.dart`, `wash_predictive_model_test.dart`
-    (118 tests total).
+    `statistics_calculator_test.dart`, `wash_predictive_model_test.dart`,
+    `reminder_test.dart`
+    (134 tests total).
   - `android/` — Kotlin DSL Gradle (`app/build.gradle.kts`,
     `settings.gradle.kts`), `MainActivity` (plain `FlutterActivity`;
     edge-to-edge is driven from Dart), manifest with
@@ -74,7 +79,13 @@ import so a 1.0.x copy can be restored).
   2.5.0's Pigeon JNI lookups broke under R8 and every preference read/write
   failed in release builds until 2.5.2 shipped consumer R8 rules keeping the
   JNI-resolved Kotlin classes),  `table_calendar`, `intl`, `file_picker`, `share_plus`,
-  `dynamic_color`, `flutter_localizations` (SDK; supplies Material/Cupertino
+  `dynamic_color`, `flutter_local_notifications` (wash-day reminder, capped
+  at 22.x: 23.x compiles against API 37 and drags in androidx.core 1.19,
+  which demands the same, while the app compiles against API 36; requires
+  core library desugaring in `app/build.gradle.kts`),
+  `timezone` + `flutter_timezone` (the plugin schedules against an explicit
+  timezone database and does not detect the device zone on its own),
+  `flutter_localizations` (SDK; supplies Material/Cupertino
   localizations for the six UI languages). `pubspec.lock` is versioned: it is
   what makes a release build reproducible, including the pin below.
 - `pubspec.yaml` `version:` (`1.0.1+2`) is the single source of the
@@ -114,6 +125,16 @@ Preserve these (tests pin the prediction/statistics side):
   next save cannot silently destroy the only copy of the history.
 - Android: `android:allowBackup="false"` in the manifest — data leaves the
   device only through the manual JSON backup, never through Auto Backup.
+- Reminders: exactly one scheduled notification at any time, for the next
+  predicted wash day at the user's chosen time; it is cancelled and
+  re-derived on every change to the events or the reminder preference
+  (startup load, wash toggle, import, clear-all, enable/time change), and
+  never scheduled for an instant already past. Scheduling is inexact
+  (`inexactAllowWhileIdle`): no `SCHEDULE_EXACT_ALARM`/`USE_EXACT_ALARM`
+  permission is requested. Reminders default to off, and the notification
+  permission is requested only when the user turns the switch on in
+  Settings, never at startup. Notification text is localized at
+  programming time, in the language then in effect.
 - Theme: `useMaterial3: true` always; `ColorScheme.fromSeed` per preset,
   overridden by system dynamic color on Android 12+ when available;
   `ThemeMode.system/light/dark` + 4 seed presets persisted.
@@ -161,7 +182,7 @@ Preserve these (tests pin the prediction/statistics side):
 cd HairWashTracker
 flutter pub get
 flutter analyze              # must be clean
-flutter test                 # 118 tests, must pass
+flutter test                 # 134 tests, must pass
 flutter build apk --debug    # before declaring device-visible changes done
 flutter build apk --release  # for changes that can differ under R8
 ```
@@ -189,7 +210,7 @@ flutter build apk --release  # for changes that can differ under R8
 ## 10. CI coverage and manual checks
 
 Automated on every push/PR to `main` (`test.yml`, `build-debug.yml`) and on
-every `v*` tag (`build-release.yml`): analyze, 118 tests, debug build, signed
+every `v*` tag (`build-release.yml`): analyze, 134 tests, debug build, signed
 release build, signature and checksum verification, install and launch of the
 release APK on an API 34 emulator, and a log assertion that persistence did
 not fail at startup. The GitHub Release is only published after that smoke
@@ -199,6 +220,9 @@ Deliberately manual, because CI cannot do it:
 
 - Physical-device behaviour: real hardware, dynamic color from the Android 12+
   wallpaper, haptics, predictive back, share sheet and file picker.
+- Notification delivery: the reminder actually posting at the chosen time
+  (including after a reboot) is only observable on a device; CI can only
+  cover the scheduling decisions, not the platform's delivery.
 - Keystore custody: CI can prove the signature of the built APK but cannot
   read the secret back, and a lost keystore ends update compatibility.
 - Store delivery: no Play Store upload, listing or staged rollout exists yet.
