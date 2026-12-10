@@ -10,6 +10,7 @@ import 'package:hair_wash_tracker/ui/widgets/confirmation_dialog.dart';
 import 'package:hair_wash_tracker/ui/widgets/data_management_sheet.dart';
 import 'package:hair_wash_tracker/ui/widgets/wash_day_editor_sheet.dart';
 import 'package:hair_wash_tracker/ui/widgets/calendar_widget.dart';
+import 'package:hair_wash_tracker/ui/widgets/interval_chart.dart';
 import 'package:hair_wash_tracker/ui/widgets/empty_state.dart';
 import 'package:hair_wash_tracker/ui/widgets/monthly_washes_widget.dart';
 import 'package:provider/provider.dart';
@@ -288,12 +289,13 @@ void main() {
 
       expect(find.text('Next Recommended Wash'), findsOneWidget);
       expect(find.text('Routine cadence'), findsOneWidget);
-      expect(find.text('Volume overview'), findsOneWidget);
       // The relative due label under the next-wash date made the hero card
-      // taller, so the volume section now starts below the test viewport
-      // and the lazy ListView only builds it once scrolled into view.
+      // taller, and the streak tiles pushed the volume section further
+      // down, so it now starts below the test viewport and the lazy
+      // ListView only builds it once scrolled into view.
       await tester.scrollUntilVisible(find.text('All time'), 50.0);
       await tester.pumpAndSettle();
+      expect(find.text('Volume overview'), findsOneWidget);
       expect(find.text('All time'), findsOneWidget);
       expect(find.text('This week'), findsOneWidget);
       expect(find.text('This month'), findsOneWidget);
@@ -301,6 +303,88 @@ void main() {
       expect(find.text('Average'), findsOneWidget);
       expect(find.text('Median'), findsOneWidget);
       expect(find.text('3.0 d'), findsWidgets);
+    });
+
+    testWidgets('StatsPage shows streak tiles and the interval chart', (tester) async {
+      // Seeded through the repository so the initial load lands on the
+      // history directly; toggling first would race that load.
+      // A steady 3-day rhythm: four washes, three intervals, streak of 4.
+      repository.events = [
+        WashEvent(date: DateTime(2026, 6, 1)),
+        WashEvent(date: DateTime(2026, 6, 4)),
+        WashEvent(date: DateTime(2026, 6, 7)),
+        WashEvent(date: DateTime(2026, 6, 10)),
+      ];
+      final seeded = AppController(
+        repository: repository,
+        fileOperations: fileOps,
+      );
+
+      await tester.pumpWidget(createTestApp(
+        controller: seeded,
+        child: const StatsPage(),
+      ));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      // Once the chart is built the page holds two Scrollables (the list
+      // and the chart's horizontal scroller), so name the list's one —
+      // the first in tree order — instead of letting the helper guess.
+      final pageScrollable = find.byType(Scrollable).first;
+
+      await tester.scrollUntilVisible(find.text('Current streak'), 50.0,
+          scrollable: pageScrollable);
+      await tester.pumpAndSettle();
+      expect(find.text('Current streak'), findsOneWidget);
+      expect(find.text('Best streak'), findsOneWidget);
+      expect(find.text('washes'), findsNWidgets(2));
+
+      await tester.scrollUntilVisible(find.text('Interval history'), 50.0,
+          scrollable: pageScrollable);
+      await tester.pumpAndSettle();
+      expect(find.byType(IntervalChart), findsOneWidget);
+      // One bar container per shown interval.
+      expect(
+        find.descendant(
+          of: find.byType(IntervalChart),
+          matching: find.byType(Container),
+        ),
+        findsNWidgets(3),
+      );
+      // The whole chart reads as one summary to a screen reader.
+      expect(
+        find.bySemanticsLabel('Intervals between washes in days: 3, 3, 3'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('StatsPage hides the interval chart with a single interval', (tester) async {
+      repository.events = [
+        WashEvent(date: DateTime(2026, 6, 1)),
+        WashEvent(date: DateTime(2026, 6, 4)),
+      ];
+      final seeded = AppController(
+        repository: repository,
+        fileOperations: fileOps,
+      );
+
+      await tester.pumpWidget(createTestApp(
+        controller: seeded,
+        child: const StatsPage(),
+      ));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      // The streak tiles still render for a two-wash history…
+      await tester.scrollUntilVisible(find.text('Current streak'), 50.0);
+      await tester.pumpAndSettle();
+      expect(find.text('Current streak'), findsOneWidget);
+
+      // …but one interval is not a series, so no chart section appears.
+      await tester.scrollUntilVisible(find.text('All time'), 50.0);
+      await tester.pumpAndSettle();
+      expect(find.text('Interval history'), findsNothing);
+      expect(find.byType(IntervalChart), findsNothing);
     });
 
     testWidgets('Add First Wash in the stats empty state opens the calendar',

@@ -24,6 +24,7 @@ the device.
 - Interactive month calendar; tap a day to log or remove a wash
 - Predicted wash dates derived from logged history
 - Weekly, monthly, and all-time wash counters
+- Current and best wash streaks, plus a bar chart of the latest intervals between washes
 - Adaptive next-wash estimate (EWMA interval, trend, weekday affinity)
 - Light, dark, and system themes; four seed presets (Warm Coral, Lavender
   Mist, Sage Mist, Ocean Blue) plus Android dynamic color on supported devices
