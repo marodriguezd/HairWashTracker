@@ -144,6 +144,37 @@ class AppController extends ChangeNotifier {
 
   bool isWashDay(DateTime day) => _washDays.contains(dayKeyOf(day));
 
+  /// Whether the wash on [day] carries a note or products. The calendar
+  /// reads this per cell, so it goes through the day-key set first and only
+  /// touches the event list for actual wash days.
+  bool hasWashDetails(DateTime day) {
+    if (!_washDays.contains(dayKeyOf(day))) return false;
+    return getEventsForDay(day).first.hasDetails;
+  }
+
+  /// Replaces the note and products of an existing wash day.
+  ///
+  /// Details never create a wash: creation stays with [toggleWashDay], so a
+  /// stray editor save cannot log a day the user never marked. Future days
+  /// are ignored for the same reason toggling them is.
+  void setWashDetails(DateTime day,
+      {String? note, List<String> products = const []}) {
+    if (dayKeyOf(day) > dayKeyOf(DateTime.now())) return;
+    final key = dayKeyOf(day);
+    final index = _selectedEvents.indexWhere((event) => event.dayKey == key);
+    if (index < 0) return;
+    _selectedEvents[index] = WashEvent(
+      date: _selectedEvents[index].date,
+      note: note,
+      products: products,
+    );
+    // Derived caches key on dates only, and the date did not change, so the
+    // prediction and day sets stay valid; only persistence and listeners
+    // need to know.
+    _saveEvents();
+    notifyListeners();
+  }
+
   bool isPredictedWashDay(DateTime day) =>
       _predictedDays.contains(dayKeyOf(day));
 

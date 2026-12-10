@@ -34,6 +34,28 @@ void main() {
       expect(loadedEvents[1].date, DateTime(2026, 7, 5, 12, 0, 0));
     });
 
+    test('saveWashEvents round-trips note and products', () async {
+      final initialEvents = [
+        WashEvent(
+          date: DateTime(2026, 7, 2),
+          note: 'Felt light',
+          products: ['Shampoo', 'Hair mask'],
+        ),
+        WashEvent(date: DateTime(2026, 7, 5)),
+      ];
+
+      await repository.saveWashEvents(initialEvents);
+      final loadedEvents = await repository.loadWashEvents();
+
+      expect(loadedEvents.length, 2);
+      expect(loadedEvents[0].note, 'Felt light');
+      expect(loadedEvents[0].products, ['Shampoo', 'Hair mask']);
+      // An event stored without details loads with none: the optional
+      // fields need no migration for histories written before they existed.
+      expect(loadedEvents[1].note, isNull);
+      expect(loadedEvents[1].products, isEmpty);
+    });
+
     test('clearWashEvents removes stored events', () async {
       final initialEvents = [
         WashEvent(date: DateTime(2026, 7, 2)),
@@ -101,6 +123,69 @@ void main() {
     });
   });
 
+  group('WashEvent JSON Tests', () {
+    test('toJson omits note and products when they carry nothing', () {
+      final event = WashEvent(date: DateTime(2026, 7, 2));
+      expect(event.toJson(), {'date': '2026-07-02T12:00:00.000'});
+    });
+
+    test('toJson includes note and products when present', () {
+      final event = WashEvent(
+        date: DateTime(2026, 7, 2),
+        note: 'Felt light',
+        products: ['Shampoo'],
+      );
+      expect(event.toJson(), {
+        'date': '2026-07-02T12:00:00.000',
+        'note': 'Felt light',
+        'products': ['Shampoo'],
+      });
+    });
+
+    test('blank and whitespace-only notes normalize to null', () {
+      expect(WashEvent(date: DateTime(2026, 7, 2), note: '').note, isNull);
+      expect(WashEvent(date: DateTime(2026, 7, 2), note: '   ').note, isNull);
+      expect(WashEvent(date: DateTime(2026, 7, 2), note: '  ok  ').note, 'ok');
+    });
+
+    test('fromJson round-trips details and tolerates their absence', () {
+      final withDetails = WashEvent.fromJson({
+        'date': '2026-07-02T12:00:00.000',
+        'note': 'Felt light',
+        'products': ['Shampoo', 'Hair mask'],
+      });
+      expect(withDetails.note, 'Felt light');
+      expect(withDetails.products, ['Shampoo', 'Hair mask']);
+
+      final bare = WashEvent.fromJson({'date': '2026-07-02T12:00:00.000'});
+      expect(bare.note, isNull);
+      expect(bare.products, isEmpty);
+    });
+
+    test('fromJson keeps the date when the detail fields are corrupt', () {
+      final event = WashEvent.fromJson({
+        'date': '2026-07-02T12:00:00.000',
+        'note': 42,
+        'products': 'not-a-list',
+      });
+      expect(event.date, DateTime(2026, 7, 2, 12));
+      expect(event.note, isNull);
+      expect(event.products, isEmpty);
+
+      final mixed = WashEvent.fromJson({
+        'date': '2026-07-02T12:00:00.000',
+        'products': ['Shampoo', 7, '  ', ' Hair mask '],
+      });
+      expect(mixed.products, ['Shampoo', 'Hair mask']);
+    });
+
+    test('products cannot be mutated from outside', () {
+      final event =
+          WashEvent(date: DateTime(2026, 7, 2), products: ['Shampoo']);
+      expect(() => event.products.add('Mask'), throwsUnsupportedError);
+    });
+  });
+
   group('FileOperationsService Serialization Tests', () {
     late FileOperationsService fileOps;
 
@@ -125,6 +210,70 @@ void main() {
         {'date': '2026-07-02T12:00:00.000'},
         {'date': '2026-07-08T12:00:00.000'},
       ]);
+    });
+
+    test('exportToJson writes version 2 and carries event details', () async {
+      final events = [
+        WashEvent(
+          date: DateTime(2026, 7, 2),
+          note: 'Felt light',
+          products: ['Shampoo', 'Hair mask'],
+        ),
+        WashEvent(date: DateTime(2026, 7, 8)),
+      ];
+
+      final payload =
+          jsonDecode(await fileOps.exportToJson(events)) as Map<String, dynamic>;
+
+      expect(payload['version'], 2);
+      expect(payload['events'], [
+        {
+          'date': '2026-07-02T12:00:00.000',
+          'note': 'Felt light',
+          'products': ['Shampoo', 'Hair mask'],
+        },
+        {'date': '2026-07-08T12:00:00.000'},
+      ]);
+    });
+
+    test('importFromBackup restores details from a version 2 envelope',
+        () async {
+      final file = File('${Directory.systemTemp.path}/test_v2.json');
+      await file.writeAsString(jsonEncode({
+        'format': FileOperationsService.formatId,
+        'version': 2,
+        'events': [
+          {
+            'date': '2026-09-01T12:00:00.000',
+            'note': 'Felt light',
+            'products': ['Shampoo'],
+          },
+        ],
+      }));
+
+      final imported = await fileOps.importFromBackup(file.path);
+      expect(imported.single.note, 'Felt light');
+      expect(imported.single.products, ['Shampoo']);
+
+      await file.delete();
+    });
+
+    test('importFromBackup still accepts a version 1 envelope', () async {
+      final file = File('${Directory.systemTemp.path}/test_v1.json');
+      await file.writeAsString(jsonEncode({
+        'format': FileOperationsService.formatId,
+        'version': 1,
+        'events': [
+          {'date': '2026-09-01T12:00:00.000'},
+        ],
+      }));
+
+      final imported = await fileOps.importFromBackup(file.path);
+      expect(imported.single.date, DateTime(2026, 9, 1, 12));
+      expect(imported.single.note, isNull);
+      expect(imported.single.products, isEmpty);
+
+      await file.delete();
     });
 
     test('exportToJson output survives a full write and import round-trip',
