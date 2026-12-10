@@ -130,10 +130,23 @@ jobs:
           name: release-apk
           path: release
 
+      # The action below defaults to launching the emulator with
+      # `-accel off`, which current emulator builds refuse outright
+      # ("Software CPU emulation is not supported"), so the job used to
+      # pass only while the emulator still tolerated it. Hardware
+      # acceleration it is: GitHub's Linux runners expose KVM, but the
+      # udev rule granting the runner user access is not in the image.
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
       - name: Start the release APK on an emulator
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
           api-level: 34
+          disable-linux-hw-accel: false
           arch: x86_64
           profile: pixel_6
           disable-animations: true
