@@ -31,6 +31,12 @@ dependencies:
   # which is not assignable to Flutter's own ColorScheme/ThemeData; the app
   # stays on 1.x until upstream bridges the two types again.
   dynamic_color: ^1.7.0
+  # Wash-day reminders: the plugin posts the notification, `timezone` turns
+  # the predicted day into a zoned schedule and `flutter_timezone` supplies
+  # the device's IANA zone (the plugin does not detect it on its own).
+  flutter_local_notifications: ^23.0.4
+  timezone: ^0.11.2
+  flutter_timezone: ^5.1.1
 
 dev_dependencies:
   flutter_test:
