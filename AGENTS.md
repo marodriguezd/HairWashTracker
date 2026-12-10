@@ -52,14 +52,15 @@ import so a 1.0.x copy can be restored).
     (`embed` mode for the shell, standalone `Scaffold` otherwise),
     `settings_page.dart` (language, theme mode, accent).
   - `lib/ui/widgets/` — calendar, month counter, data sheet, wash-day
-    editor sheet, confirmation dialog, empty state, theme-mode switch,
-    shared snackbar helper, `TonalCard`. The accent tiles live inline in
-    `settings_page.dart`.
+    editor sheet, interval chart (plain-widget bars of the latest wash
+    intervals, no chart package), confirmation dialog, empty state,
+    theme-mode switch, shared snackbar helper, `TonalCard`. The accent
+    tiles live inline in `settings_page.dart`.
   - `test/` — `app_controller_test.dart`, `services_test.dart`,
     `localization_test.dart`, `theme_test.dart`, `ui_test.dart`,
     `statistics_calculator_test.dart`, `wash_predictive_model_test.dart`,
     `reminder_test.dart`, `widget_sync_test.dart`
-    (163 tests total).
+    (172 tests total).
   - `android/` — Kotlin DSL Gradle (`app/build.gradle.kts`,
     `settings.gradle.kts`), `MainActivity` (plain `FlutterActivity`;
     edge-to-edge is driven from Dart), manifest with
@@ -130,6 +131,13 @@ Preserve these (tests pin the prediction/statistics side):
   focused month; average/median return `0.0` with fewer than 2 events and
   count calendar days (UTC civil-date arithmetic), so a DST shift cannot turn
   a one-day interval into zero.
+- Streaks: a wash is on rhythm when the gap since the previous wash is at
+  most the current adaptive interval rounded to whole days plus one grace
+  day; the current streak counts the on-rhythm washes ending at the most
+  recent wash, the best streak is the longest such run, and a single wash
+  is a streak of 1. Today's interval is applied to the whole history on
+  purpose — one stable yardstick instead of a reconstructed per-era
+  rhythm — and gaps are judged raw, never winsorized.
 - Per-wash details: a wash may carry an optional `note` (blank or
   whitespace-only normalizes to `null`) and an ordered `products` list;
   both serialize only when present, so a detail-free history is byte-identical
@@ -210,7 +218,7 @@ Preserve these (tests pin the prediction/statistics side):
 cd HairWashTracker
 flutter pub get
 flutter analyze              # must be clean
-flutter test                 # 163 tests, must pass
+flutter test                 # 172 tests, must pass
 flutter build apk --debug    # before declaring device-visible changes done
 flutter build apk --release  # for changes that can differ under R8
 ```
@@ -238,7 +246,7 @@ flutter build apk --release  # for changes that can differ under R8
 ## 10. CI coverage and manual checks
 
 Automated on every push/PR to `main` (`test.yml`, `build-debug.yml`) and on
-every `v*` tag (`build-release.yml`): analyze, 163 tests, debug build, signed
+every `v*` tag (`build-release.yml`): analyze, 172 tests, debug build, signed
 release build, signature and checksum verification, install and launch of the
 release APK on an API 34 emulator, and a log assertion that persistence did
 not fail at startup. The GitHub Release is only published after that smoke
