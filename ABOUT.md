@@ -19,6 +19,7 @@ device with an optional versioned JSON backup through the system share sheet
 
 - Interactive month calendar with wash-day marking and predicted-date hints
 - Weekly, monthly, and all-time counters plus average and median intervals
+- Current and best wash streaks, judged against the adaptive rhythm, and a bar chart of the latest intervals
 - Adaptive next-wash prediction (EWMA interval + trend + weekday affinity)
 - Light/dark/system themes with four seed presets and Android dynamic color
 - Adaptive navigation: bottom bar on phones, side rail on large screens

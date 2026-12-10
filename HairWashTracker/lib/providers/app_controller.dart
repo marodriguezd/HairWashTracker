@@ -126,6 +126,10 @@ class AppController extends ChangeNotifier {
       StatisticsCalculator.getAverageIntervalDays(_selectedEvents);
   double get medianInterval =>
       StatisticsCalculator.getMedianIntervalDays(_selectedEvents);
+  ({int current, int best}) get washStreaks =>
+      StatisticsCalculator.getStreaks(_selectedEvents);
+  List<int> get intervalHistory =>
+      StatisticsCalculator.getIntervalsDays(_selectedEvents);
 
   PredictionResult get prediction =>
       _prediction ??= StatisticsCalculator.getPrediction(_selectedEvents);
