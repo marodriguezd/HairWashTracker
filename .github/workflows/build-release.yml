@@ -176,35 +176,43 @@ jobs:
             release/*.sha256
           name: Hair Wash Tracker ${{ github.ref_name }}
           body: |
-            Patch release that makes the JSON backup the canonical copy while
-            keeping every existing install and every backup written by 1.0.0
-            usable. Updating in place keeps the local history; there is no
-            migration step.
+            The routine release: Hair Wash Tracker learns to remind you, to
+            remember what you used, and to live on your home screen. Updating
+            in place keeps the local history; there is no migration step, and
+            every backup written by 1.0.x still restores.
 
-            Backup and restore:
+            New:
 
-            - Exports are now a single versioned JSON file (`format`, `version`,
-              `exportedAt`, `events`, ISO-8601 dates) shared through the system
-              sheet.
-            - Import detects the format from the content, so the new JSON file,
-              the `Date`/`yyyy-MM-dd` CSV export of 1.0.0 and its bare JSON list
-              all restore, even if the file was renamed on the way.
-            - A selected file is refused with a visible error instead of
-              replacing the history when it yields no dates, carries no backup
-              marker, or declares a schema newer than this build.
-            - The data sheet names the format on both actions and lets the
-              import picker show every file type, because Android reports CSV
-              under inconsistent MIME types.
+            - Wash-day reminder: one optional notification on the predicted
+              wash day, at the time you pick in Settings (off by default).
+              Scheduling is inexact, so no exact-alarm permission is asked,
+              and the notification permission is only requested when you turn
+              the reminder on.
+            - Notes and products per wash: long-press any calendar day to
+              record a note and the products you used. Days with details get
+              a small dot, and the details travel inside the backup, which
+              moves to schema version 2 (this build still imports version 1
+              backups, the bare 1.0.x JSON list and the 1.0.x CSV).
+            - Home-screen widget: last wash, next predicted wash and a
+              "Wash today" button that works without opening the app. A
+              "Wash today" launcher shortcut (long-press the app icon) does
+              the same through the app.
+            - Statistics: current and best wash streaks — a wash counts as
+              on rhythm when it lands within the adaptive interval plus one
+              grace day — and a bar chart of the last 12 intervals between
+              washes.
 
-            Fixes:
+            Fixes and hardening:
 
-            - Average and median intervals no longer collapse to 0.0 around a
-              daylight-saving change; intervals are counted as calendar days.
-            - Weekday affinity now triggers at the documented 30% instead of
-              requiring more than 30%.
-            - The calendar no longer swallows vertical drags on short windows,
-              so the monthly counter stays reachable in landscape.
-            - Statistics gain an empty state with a shortcut to the calendar.
+            - The predicted next wash no longer stays in the past: the
+              prediction rolls forward to today or later, and Statistics
+              label it relatively ("today", "tomorrow", "in N days").
+            - Future days can no longer be logged as washes, and weekday
+              affinity can now shift a prediction by a realistic amount.
+            - Android Auto Backup is disabled: your history leaves the
+              device only through the manual JSON backup, as documented.
+            - A locally corrupted store is quarantined instead of being
+              silently overwritten by the next save.
 
             The APK is signed with the project release key; a SHA-256 checksum
             is attached. Requires Android 7.0 (API 24) or newer.

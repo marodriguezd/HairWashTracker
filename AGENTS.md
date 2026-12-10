@@ -107,7 +107,7 @@ import so a 1.0.x copy can be restored).
   `flutter_localizations` (SDK; supplies Material/Cupertino
   localizations for the six UI languages). `pubspec.lock` is versioned: it is
   what makes a release build reproducible, including the pin below.
-- `pubspec.yaml` `version:` (`1.0.1+2`) is the single source of the
+- `pubspec.yaml` `version:` (`1.1.0+3`) is the single source of the
   project version.
 
 ## 4. Behavioral invariants
