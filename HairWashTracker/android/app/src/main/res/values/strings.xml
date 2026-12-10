@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Native widget strings stay in English, like the rest of the native
+         resources: the texts the widget actually shows are composed in Dart
+         in the user's language and published with the widget data. These
+         are the widget-picker label/description and the fallbacks used
+         until the app has published its first snapshot. -->
+    <string name="widget_label">Hair Wash Tracker</string>
+    <string name="widget_description">Last and next wash, with a wash-today button</string>
+    <string name="widget_last_wash">Last wash</string>
+    <string name="widget_next_wash">Next wash</string>
+    <string name="widget_no_washes">No washes yet</string>
+    <string name="widget_keep_logging">Keep logging washes</string>
+    <string name="widget_wash_today">Wash today</string>
+    <string name="widget_washed_today">Washed today</string>
+    <string name="widget_today">Today</string>
+    <string name="widget_yesterday">Yesterday</string>
+    <string name="widget_tomorrow">Tomorrow</string>
+    <string name="widget_days_ago">%1$d days ago</string>
+    <string name="widget_in_days">In %1$d days</string>
+</resources>

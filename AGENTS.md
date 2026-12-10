@@ -29,7 +29,12 @@ import so a 1.0.x copy can be restored).
     store), `file_operations_service.dart` (versioned JSON backup export,
     content-sniffed JSON/CSV import, `share_plus` temp-file sharing),
     `reminder_service.dart` (single wash-day reminder over
-    `flutter_local_notifications`, behind an injectable gateway).
+    `flutter_local_notifications`, behind an injectable gateway),
+    `widget_sync_service.dart` (home-screen widget snapshot, the shared
+    repository-level wash-today use case and the widget background
+    callback, over `home_widget`, behind an injectable gateway),
+    `shortcut_service.dart` (launcher "Wash today" shortcut over
+    `quick_actions`, behind an injectable interface).
   - `lib/models/` — `wash_event.dart` (dates normalized to local noon,
     equality by `isSameDay`; optional `note`/`products` details, serialized
     only when present), `prediction_result.dart`,
@@ -53,12 +58,15 @@ import so a 1.0.x copy can be restored).
   - `test/` — `app_controller_test.dart`, `services_test.dart`,
     `localization_test.dart`, `theme_test.dart`, `ui_test.dart`,
     `statistics_calculator_test.dart`, `wash_predictive_model_test.dart`,
-    `reminder_test.dart`
-    (149 tests total).
+    `reminder_test.dart`, `widget_sync_test.dart`
+    (163 tests total).
   - `android/` — Kotlin DSL Gradle (`app/build.gradle.kts`,
     `settings.gradle.kts`), `MainActivity` (plain `FlutterActivity`;
     edge-to-edge is driven from Dart), manifest with
-    `android:enableOnBackInvokedCallback="true"` for predictive back.
+    `android:enableOnBackInvokedCallback="true"` for predictive back, plus
+    the home-screen widget provider (`HairWashWidgetProvider`, a
+    `home_widget` `HomeWidgetProvider` rendering `res/layout/
+    hair_wash_widget.xml`).
   - `assets/` — icons, screenshots.
 - `.github/workflows/` — `test.yml` (`flutter analyze` + `flutter test`),
   `build-debug.yml` (push/PR on `main`), `build-release.yml` (tags `v*` plus
@@ -87,6 +95,14 @@ import so a 1.0.x copy can be restored).
   core library desugaring in `app/build.gradle.kts`),
   `timezone` + `flutter_timezone` (the plugin schedules against an explicit
   timezone database and does not detect the device zone on its own),
+  `home_widget` (widget data store + Dart background callback; 0.10.0
+  compiles against API 35 and its Android dependencies — glance-appwidget
+  1.2.0, work-runtime 2.11.2, androidx.core 1.13.1 — declare minCompileSdk
+  ≤35 in their AAR metadata, so nothing it drags in breaks the API 36
+  build), `quick_actions` (launcher shortcut; its Android implementation
+  compiles against `flutter.compileSdkVersion` and its only Android
+  dependency is androidx.annotation, which carries no minCompileSdk
+  requirement),
   `flutter_localizations` (SDK; supplies Material/Cupertino
   localizations for the six UI languages). `pubspec.lock` is versioned: it is
   what makes a release build reproducible, including the pin below.
@@ -194,7 +210,7 @@ Preserve these (tests pin the prediction/statistics side):
 cd HairWashTracker
 flutter pub get
 flutter analyze              # must be clean
-flutter test                 # 149 tests, must pass
+flutter test                 # 163 tests, must pass
 flutter build apk --debug    # before declaring device-visible changes done
 flutter build apk --release  # for changes that can differ under R8
 ```
@@ -222,7 +238,7 @@ flutter build apk --release  # for changes that can differ under R8
 ## 10. CI coverage and manual checks
 
 Automated on every push/PR to `main` (`test.yml`, `build-debug.yml`) and on
-every `v*` tag (`build-release.yml`): analyze, 149 tests, debug build, signed
+every `v*` tag (`build-release.yml`): analyze, 163 tests, debug build, signed
 release build, signature and checksum verification, install and launch of the
 release APK on an API 34 emulator, and a log assertion that persistence did
 not fail at startup. The GitHub Release is only published after that smoke
@@ -235,6 +251,14 @@ Deliberately manual, because CI cannot do it:
 - Notification delivery: the reminder actually posting at the chosen time
   (including after a reboot) is only observable on a device; CI can only
   cover the scheduling decisions, not the platform's delivery.
+- Home-screen widget: placing the widget from the picker, its day/night
+  rendering, and the relative labels advancing on the periodic refresh
+  with the app closed are only observable on a device; so is the
+  wash-today button toggling the wash with the app closed (background
+  callback) and the updated state being there when the app is next opened.
+- Launcher shortcut: long-pressing the app icon and choosing "Wash today"
+  must toggle today's wash — including on a cold start, where the action
+  arrives before the initial load finishes — with the selection haptic.
 - Keystore custody: CI can prove the signature of the built APK but cannot
   read the secret back, and a lost keystore ends update compatibility.
 - Store delivery: no Play Store upload, listing or staged rollout exists yet.
