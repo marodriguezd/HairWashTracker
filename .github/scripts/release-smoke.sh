@@ -7,7 +7,7 @@
 # process dies, the activity is not resumed, or persistence reported an error.
 set -euo pipefail
 
-APP_ID="io.github.marodriguezd.hairwashtracker"
+APP_ID="com.marodriguezd.hairwashtracker"
 APK="${1:?usage: release-smoke.sh <apk path>}"
 WAIT_SECONDS="${SMOKE_WAIT_SECONDS:-15}"
 

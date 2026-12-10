@@ -107,7 +107,7 @@ import so a 1.0.x copy can be restored).
   `flutter_localizations` (SDK; supplies Material/Cupertino
   localizations for the six UI languages). `pubspec.lock` is versioned: it is
   what makes a release build reproducible, including the pin below.
-- `pubspec.yaml` `version:` (`1.1.0+3`) is the single source of the
+- `pubspec.yaml` `version:` (`1.1.1+4`) is the single source of the
   project version.
 
 ## 4. Behavioral invariants
@@ -203,9 +203,14 @@ Preserve these (tests pin the prediction/statistics side):
   delete them instead of writing them.
 - Never touch: runtime UI strings, `debugPrint`/log texts, test assertion
   messages, version literals, `README_ES.md`.
-- Application identity is `io.github.marodriguezd.hairwashtracker` on every
+- Application identity is `com.marodriguezd.hairwashtracker` on every
   platform (Android `namespace`/`applicationId`, iOS/macOS bundle ids, Linux
-  `APPLICATION_ID`). Changing it would break upgrades of installed copies.
+  `APPLICATION_ID`). It was `io.github.marodriguezd.hairwashtracker` until
+  1.1.1, when the owner deliberately aligned it with the
+  `com.marodriguezd.*` standard of his other apps while the installed base
+  was minimal; that one-time change broke in-place upgrades from 1.1.0 and
+  earlier, so those installs migrate through a backup export/import. Never
+  change it again: any further change would strand installed copies.
 
 ## 7. Agent workflow
 
