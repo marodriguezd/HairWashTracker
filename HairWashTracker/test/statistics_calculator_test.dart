@@ -149,4 +149,70 @@ void main() {
     });
 
   });
+
+  group('StatisticsCalculator streaks', () {
+    // Builds a history from consecutive gaps, starting 2026-01-05.
+    List<WashEvent> history(List<int> gaps) {
+      var day = DateTime(2026, 1, 5);
+      final events = [WashEvent(date: day)];
+      for (final gap in gaps) {
+        day = DateTime(day.year, day.month, day.day + gap);
+        events.add(WashEvent(date: day));
+      }
+      return events;
+    }
+
+    test('getIntervalsDays returns the civil-day gaps, oldest first', () {
+      expect(StatisticsCalculator.getIntervalsDays(history([3, 5, 2])),
+          [3, 5, 2]);
+      expect(StatisticsCalculator.getIntervalsDays(history([])), isEmpty);
+      expect(StatisticsCalculator.getIntervalsDays([]), isEmpty);
+    });
+
+    test('no washes and a single wash have trivial streaks', () {
+      expect(StatisticsCalculator.getStreaks([]), (current: 0, best: 0));
+      expect(StatisticsCalculator.getStreaks(history([])),
+          (current: 1, best: 1));
+    });
+
+    test('a steady rhythm counts every wash in both streaks', () {
+      // Uniform 3-day gaps keep the adaptive interval at exactly 3.0.
+      final streaks = StatisticsCalculator.getStreaks(history([3, 3, 3, 3]));
+      expect(streaks, (current: 5, best: 5));
+    });
+
+    test('a long gap restarts the current streak but not the best', () {
+      // The adaptive interval stays at 3 (rounded) for this history, so the
+      // raw 10-day gap breaks the run even though the model winsorizes it
+      // when estimating the rhythm: streaks judge the gaps as they happened.
+      final streaks =
+          StatisticsCalculator.getStreaks(history([3, 3, 3, 10, 3, 3]));
+      expect(streaks, (current: 3, best: 4));
+    });
+
+    test('a gap of exactly target + 1 stays on rhythm (grace day)', () {
+      // Adaptive interval 3.4 rounds to a target of 3, so the closing
+      // 4-day gap is target + 1 and the grace day keeps the streak alive.
+      final streaks =
+          StatisticsCalculator.getStreaks(history([3, 3, 3, 3, 3, 3, 4]));
+      expect(streaks, (current: 8, best: 8));
+    });
+
+    test('a gap of target + 2 breaks the streak', () {
+      // Adaptive interval 3.22 rounds to a target of 3; the 5-day gap is
+      // target + 2, one day past the grace day, so the run restarts there.
+      final streaks = StatisticsCalculator.getStreaks(
+          history([3, 3, 3, 3, 3, 3, 5, 3, 3]));
+      expect(streaks, (current: 3, best: 7));
+    });
+
+    test('the target is the rounded adaptive interval, not its floor', () {
+      // Adaptive interval 3.6 rounds up to a target of 4, so with the grace
+      // day a closing 5-day gap still counts as on rhythm. Judged against
+      // the floored target (3 + 1) the same gap would break the streak.
+      final streaks =
+          StatisticsCalculator.getStreaks(history([3, 3, 3, 3, 3, 3, 5]));
+      expect(streaks, (current: 8, best: 8));
+    });
+  });
 }

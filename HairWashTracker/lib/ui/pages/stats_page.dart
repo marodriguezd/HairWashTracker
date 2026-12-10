@@ -5,6 +5,7 @@ import '../../providers/app_controller.dart';
 import '../../models/prediction_result.dart';
 import '../../utils/app_theme.dart';
 import '../widgets/empty_state.dart';
+import '../widgets/interval_chart.dart';
 
 class StatsPage extends StatelessWidget {
   final bool embed;
@@ -52,6 +53,7 @@ class StatsPage extends StatelessWidget {
               Icons.signal_cellular_alt_2_bar_rounded,
             PredictionConfidence.high => Icons.signal_cellular_alt_rounded,
           };
+          final streaks = controller.washStreaks;
           final trendStr = controller.trendSlope > 0.2
               ? controller.tr('trendUp')
               : controller.trendSlope < -0.2
@@ -214,6 +216,61 @@ class StatsPage extends StatelessWidget {
                       ),
                     ],
                   ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildMetricTile(
+                          context,
+                          title: controller.tr('statsCurrentStreak'),
+                          value: '${streaks.current}',
+                          icon: Icons.whatshot_rounded,
+                          color: colorScheme.tertiary,
+                          subtitle: controller.tr('statsStreakUnit'),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _buildMetricTile(
+                          context,
+                          title: controller.tr('statsBestStreak'),
+                          value: '${streaks.best}',
+                          icon: Icons.emoji_events_rounded,
+                          color: colorScheme.secondary,
+                          subtitle: controller.tr('statsStreakUnit'),
+                        ),
+                      ),
+                    ],
+                  ),
+                  // One interval is a single number, not a series: the
+                  // chart only appears once two gaps can be compared.
+                  if (controller.intervalHistory.length >= 2) ...[
+                    const SizedBox(height: 24),
+                    Text(
+                      controller.tr('statsIntervalChart'),
+                      style: textTheme.labelSmall?.copyWith(
+                        color: colorScheme.primary,
+                        fontWeight: FontWeight.w500,
+                        letterSpacing: 0.75,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Card(
+                      color: colorScheme.surfaceContainerHigh,
+                      shape: RoundedRectangleBorder(
+                        borderRadius:
+                            BorderRadius.circular(AppTheme.radiusCard),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: IntervalChart(
+                          intervals: controller.intervalHistory,
+                          semanticsPrefix:
+                              controller.tr('statsIntervalsSummary'),
+                        ),
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 24),
                   Text(
                     controller.tr('statsVolume'),
