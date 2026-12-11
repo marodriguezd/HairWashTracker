@@ -12,7 +12,10 @@ class CalendarWidget extends StatelessWidget {
 
   /// Builds a predicted-date indicator: a subtle dotted ring around the day.
   Widget _buildPredictedOverlay(
-      BuildContext context, double size, double strokeWidth) {
+    BuildContext context,
+    double size,
+    double strokeWidth,
+  ) {
     final colorScheme = Theme.of(context).colorScheme;
     return CustomPaint(
       size: Size(size, size),
@@ -61,10 +64,10 @@ class CalendarWidget extends StatelessWidget {
             Text(
               '${day.day}',
               style: Theme.of(context).textTheme.bodyLarge!.copyWith(
-                    color: textColor,
-                    fontWeight: bold ? FontWeight.w700 : null,
-                    letterSpacing: 0.25,
-                  ),
+                color: textColor,
+                fontWeight: bold ? FontWeight.w700 : null,
+                letterSpacing: 0.25,
+              ),
             ),
             if (overlaySize > 0)
               _buildPredictedOverlay(context, overlaySize, overlayStroke),
@@ -120,13 +123,17 @@ class CalendarWidget extends StatelessWidget {
             formatButtonVisible: false,
             titleCentered: true,
             titleTextStyle: Theme.of(context).textTheme.headlineSmall!.copyWith(
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 0.5,
-                ),
-            leftChevronIcon:
-                Icon(Icons.chevron_left, color: colorScheme.primary),
-            rightChevronIcon:
-                Icon(Icons.chevron_right, color: colorScheme.primary),
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.5,
+            ),
+            leftChevronIcon: Icon(
+              Icons.chevron_left,
+              color: colorScheme.primary,
+            ),
+            rightChevronIcon: Icon(
+              Icons.chevron_right,
+              color: colorScheme.primary,
+            ),
           ),
           onDaySelected: (selectedDay, focusedDay) {
             Haptics.selectionHaptic();
@@ -145,13 +152,13 @@ class CalendarWidget extends StatelessWidget {
           },
           daysOfWeekStyle: DaysOfWeekStyle(
             weekdayStyle: Theme.of(context).textTheme.bodySmall!.copyWith(
-                  color: colorScheme.onSurface.withValues(alpha: 0.7),
-                  fontWeight: FontWeight.w500,
-                ),
+              color: colorScheme.onSurface.withValues(alpha: 0.7),
+              fontWeight: FontWeight.w500,
+            ),
             weekendStyle: Theme.of(context).textTheme.bodySmall!.copyWith(
-                  color: colorScheme.error.withValues(alpha: 0.7),
-                  fontWeight: FontWeight.w500,
-                ),
+              color: colorScheme.error.withValues(alpha: 0.7),
+              fontWeight: FontWeight.w500,
+            ),
           ),
           calendarStyle: CalendarStyle(
             outsideDaysVisible: false,
@@ -161,24 +168,23 @@ class CalendarWidget extends StatelessWidget {
               shape: BoxShape.circle,
             ),
             todayTextStyle: Theme.of(context).textTheme.bodyLarge!.copyWith(
-                  color: colorScheme.primary,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 0.25,
-                ),
+              color: colorScheme.primary,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.25,
+            ),
             defaultTextStyle: Theme.of(context).textTheme.bodyLarge!.copyWith(
-                  color: colorScheme.onSurface,
-                  letterSpacing: 0.25,
-                ),
+              color: colorScheme.onSurface,
+              letterSpacing: 0.25,
+            ),
             weekendTextStyle: Theme.of(context).textTheme.bodyLarge!.copyWith(
-                  color: colorScheme.error.withValues(alpha: 0.7),
-                  letterSpacing: 0.25,
-                ),
+              color: colorScheme.error.withValues(alpha: 0.7),
+              letterSpacing: 0.25,
+            ),
           ),
           calendarBuilders: CalendarBuilders(
             todayBuilder: (context, day, focusedDay) {
               final isWash = controller.isWashDay(day);
-              final isPredicted =
-                  !isWash && controller.isPredictedWashDay(day);
+              final isPredicted = !isWash && controller.isPredictedWashDay(day);
               return _dayCell(
                 context,
                 day,
@@ -186,8 +192,9 @@ class CalendarWidget extends StatelessWidget {
                 background: isWash
                     ? colorScheme.primary
                     : colorScheme.primary.withValues(alpha: 0.15),
-                borderColor:
-                    isPredicted ? colorScheme.tertiary : colorScheme.primary,
+                borderColor: isPredicted
+                    ? colorScheme.tertiary
+                    : colorScheme.primary,
                 borderWidth: isPredicted ? 2.5 : 2,
                 textColor: isWash ? colorScheme.onPrimary : colorScheme.primary,
                 overlaySize: isPredicted ? dayCellSize - 4 : 0,
@@ -223,8 +230,7 @@ class CalendarWidget extends StatelessWidget {
             },
             selectedBuilder: (context, day, focusedDay) {
               final isWash = controller.isWashDay(day);
-              final isPredicted =
-                  !isWash && controller.isPredictedWashDay(day);
+              final isPredicted = !isWash && controller.isPredictedWashDay(day);
               return _dayCell(
                 context,
                 day,
@@ -234,10 +240,12 @@ class CalendarWidget extends StatelessWidget {
                     : colorScheme.surfaceContainerHighest.withValues(
                         alpha: isDark ? 0.5 : 0.7,
                       ),
-                borderColor:
-                    isPredicted ? colorScheme.tertiary : colorScheme.primary,
-                textColor:
-                    isWash ? colorScheme.onPrimary : colorScheme.onSurface,
+                borderColor: isPredicted
+                    ? colorScheme.tertiary
+                    : colorScheme.primary,
+                textColor: isWash
+                    ? colorScheme.onPrimary
+                    : colorScheme.onSurface,
                 overlaySize: isPredicted ? dayCellSize : 0,
                 overlayStroke: 1.2,
                 bold: true,
@@ -278,8 +286,7 @@ class _DashedBorderPainter extends CustomPainter {
       size.width - strokeWidth,
       size.height - strokeWidth,
     );
-    final rrect = RRect.fromRectAndRadius(
-        rect, Radius.circular(cornerRadius));
+    final rrect = RRect.fromRectAndRadius(rect, Radius.circular(cornerRadius));
 
     final path = Path()..addRRect(rrect);
 

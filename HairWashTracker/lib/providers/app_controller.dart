@@ -56,12 +56,12 @@ class AppController extends ChangeNotifier {
     IWidgetSyncService? widgetSyncService,
     IShortcutService? shortcutService,
     FilePickerCallback? pickFile,
-  })  : _repository = repository,
-        _fileOperations = fileOperations,
-        _reminders = reminderService,
-        _widgetSync = widgetSyncService,
-        _shortcuts = shortcutService,
-        _pickFile = pickFile {
+  }) : _repository = repository,
+       _fileOperations = fileOperations,
+       _reminders = reminderService,
+       _widgetSync = widgetSyncService,
+       _shortcuts = shortcutService,
+       _pickFile = pickFile {
     _registerShortcutHandler();
     _initialize();
   }
@@ -92,7 +92,8 @@ class AppController extends ChangeNotifier {
   Locale get flutterLocale => Locale(effectiveLanguageCode);
 
   /// Localized string lookup for the effective UI language.
-  String tr(String key) => AppLocalizations.stringFor(effectiveLanguageCode, key);
+  String tr(String key) =>
+      AppLocalizations.stringFor(effectiveLanguageCode, key);
 
   Future<void> setLanguageCode(String code) async {
     _languageCode = _normalizeLanguage(code);
@@ -113,9 +114,9 @@ class AppController extends ChangeNotifier {
   /// Chosen reminder time of day; the persisted form is minutes after
   /// midnight (see [ReminderPreference]).
   TimeOfDay get reminderTime => TimeOfDay(
-        hour: _reminderTimeMinutes ~/ 60,
-        minute: _reminderTimeMinutes % 60,
-      );
+    hour: _reminderTimeMinutes ~/ 60,
+    minute: _reminderTimeMinutes % 60,
+  );
 
   int get totalWashes => StatisticsCalculator.getTotalWashes(_selectedEvents);
   int get currentWeekWashes =>
@@ -136,6 +137,7 @@ class AppController extends ChangeNotifier {
 
   DateTime? get nextRecommendedWashDate =>
       _selectedEvents.isEmpty ? null : prediction.nextWashDate;
+
   /// Defensive unmodifiable copy: the underlying list belongs to the cached
   /// [PredictionResult] and mutating it would corrupt every later read.
   List<DateTime> get predictedWashDates =>
@@ -145,17 +147,18 @@ class AppController extends ChangeNotifier {
   double get trendSlope => prediction.trendSlope;
   int? get preferredWeekday => prediction.preferredWeekday;
 
-  Set<int> get _washDays => _washDayKeys ??=
-      _selectedEvents.map((event) => event.dayKey).toSet();
+  Set<int> get _washDays =>
+      _washDayKeys ??= _selectedEvents.map((event) => event.dayKey).toSet();
 
-  Set<int> get _predictedDays => _predictedDayKeys ??=
-      prediction.predictedDates.map(dayKeyOf).toSet();
+  Set<int> get _predictedDays =>
+      _predictedDayKeys ??= prediction.predictedDates.map(dayKeyOf).toSet();
 
   List<WashEvent> getEventsForDay(DateTime day) {
     final key = dayKeyOf(day);
     if (!_washDays.contains(key)) return const [];
     return List.unmodifiable(
-        _selectedEvents.where((event) => event.dayKey == key));
+      _selectedEvents.where((event) => event.dayKey == key),
+    );
   }
 
   bool isWashDay(DateTime day) => _washDays.contains(dayKeyOf(day));
@@ -173,8 +176,11 @@ class AppController extends ChangeNotifier {
   /// Details never create a wash: creation stays with [toggleWashDay], so a
   /// stray editor save cannot log a day the user never marked. Future days
   /// are ignored for the same reason toggling them is.
-  void setWashDetails(DateTime day,
-      {String? note, List<String> products = const []}) {
+  void setWashDetails(
+    DateTime day, {
+    String? note,
+    List<String> products = const [],
+  }) {
     if (dayKeyOf(day) > dayKeyOf(DateTime.now())) return;
     final key = dayKeyOf(day);
     final index = _selectedEvents.indexWhere((event) => event.dayKey == key);
@@ -266,12 +272,17 @@ class AppController extends ChangeNotifier {
   /// Shifts the focused month while clamping the day to the target month's
   /// length, so Jan 31 → Feb 28 instead of overflowing into March.
   void _shiftFocusedMonth(int delta) {
-    final firstOfTarget =
-        DateTime(_focusedDay.year, _focusedDay.month + delta, 1);
-    final daysInTarget =
-        DateTime(firstOfTarget.year, firstOfTarget.month + 1, 0).day;
-    final day =
-        _focusedDay.day > daysInTarget ? daysInTarget : _focusedDay.day;
+    final firstOfTarget = DateTime(
+      _focusedDay.year,
+      _focusedDay.month + delta,
+      1,
+    );
+    final daysInTarget = DateTime(
+      firstOfTarget.year,
+      firstOfTarget.month + 1,
+      0,
+    ).day;
+    final day = _focusedDay.day > daysInTarget ? daysInTarget : _focusedDay.day;
     _focusedDay = DateTime(firstOfTarget.year, firstOfTarget.month, day, 12);
     notifyListeners();
   }
@@ -440,7 +451,8 @@ class AppController extends ChangeNotifier {
 
   static String _normalizeLanguage(String code) {
     final trimmed = code.trim();
-    final supported = trimmed == LanguagePreference.auto ||
+    final supported =
+        trimmed == LanguagePreference.auto ||
         AppLocalizations.isSupported(trimmed);
     return supported ? trimmed : 'en';
   }

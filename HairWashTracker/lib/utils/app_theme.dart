@@ -134,11 +134,15 @@ class AppTheme {
     }
   }
 
-  static ThemeData getTheme(AppPresetTheme preset, Brightness brightness,
-      {ColorScheme? dynamicScheme}) {
+  static ThemeData getTheme(
+    AppPresetTheme preset,
+    Brightness brightness, {
+    ColorScheme? dynamicScheme,
+  }) {
     final seed = getSeedColor(preset);
     // Dynamic color (Android 12+) wins when available; otherwise use the seed-generated tonal scheme.
-    final ColorScheme scheme = dynamicScheme ??
+    final ColorScheme scheme =
+        dynamicScheme ??
         ColorScheme.fromSeed(seedColor: seed, brightness: brightness);
 
     return ThemeData(
@@ -162,8 +166,9 @@ class AppTheme {
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: scheme.surfaceContainer,
         shape: const RoundedRectangleBorder(
-          borderRadius:
-              BorderRadius.vertical(top: Radius.circular(radiusDialog)),
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(radiusDialog),
+          ),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(

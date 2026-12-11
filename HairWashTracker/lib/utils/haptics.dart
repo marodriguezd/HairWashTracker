@@ -10,12 +10,14 @@ import 'package:flutter/services.dart';
 class Haptics {
   Haptics._();
 
-  static Future<void> lightHaptic() => _play(HapticFeedback.lightImpact, 'light');
+  static Future<void> lightHaptic() =>
+      _play(HapticFeedback.lightImpact, 'light');
 
   static Future<void> mediumHaptic() =>
       _play(HapticFeedback.mediumImpact, 'medium');
 
-  static Future<void> heavyHaptic() => _play(HapticFeedback.heavyImpact, 'heavy');
+  static Future<void> heavyHaptic() =>
+      _play(HapticFeedback.heavyImpact, 'heavy');
 
   static Future<void> selectionHaptic() =>
       _play(HapticFeedback.selectionClick, 'selection');
@@ -45,7 +47,9 @@ class Haptics {
   }
 
   static Future<void> _play(
-      Future<void> Function() feedback, String label) async {
+    Future<void> Function() feedback,
+    String label,
+  ) async {
     try {
       await feedback();
     } catch (e) {

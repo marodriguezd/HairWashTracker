@@ -54,15 +54,10 @@ class FakeFileOperations implements IFileOperations {
   }
 }
 
-Widget createTestApp({
-  required AppController controller,
-  Widget? child,
-}) {
+Widget createTestApp({required AppController controller, Widget? child}) {
   return ChangeNotifierProvider<AppController>.value(
     value: controller,
-    child: MaterialApp(
-      home: child ?? const HomePage(),
-    ),
+    child: MaterialApp(home: child ?? const HomePage()),
   );
 }
 
@@ -85,21 +80,26 @@ void main() {
       );
     });
 
-    testWidgets('HomePage displays AppBar, Calendar, and adaptive navigation with 3 items', (tester) async {
-      await tester.pumpWidget(createTestApp(controller: controller));
-      await tester.pumpAndSettle();
+    testWidgets(
+      'HomePage displays AppBar, Calendar, and adaptive navigation with 3 items',
+      (tester) async {
+        await tester.pumpWidget(createTestApp(controller: controller));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Hair Wash Tracker'), findsOneWidget);
-      final hasNavBar = find.byType(NavigationBar).evaluate().isNotEmpty;
-      final hasNavRail = find.byType(NavigationRail).evaluate().isNotEmpty;
-      expect(hasNavBar || hasNavRail, isTrue);
-      expect(find.text('Calendar'), findsOneWidget);
-      expect(find.text('Stats'), findsOneWidget);
-      expect(find.text('Settings'), findsOneWidget);
-      expect(find.byType(MonthlyWashesWidget), findsOneWidget);
-    });
+        expect(find.text('Hair Wash Tracker'), findsOneWidget);
+        final hasNavBar = find.byType(NavigationBar).evaluate().isNotEmpty;
+        final hasNavRail = find.byType(NavigationRail).evaluate().isNotEmpty;
+        expect(hasNavBar || hasNavRail, isTrue);
+        expect(find.text('Calendar'), findsOneWidget);
+        expect(find.text('Stats'), findsOneWidget);
+        expect(find.text('Settings'), findsOneWidget);
+        expect(find.byType(MonthlyWashesWidget), findsOneWidget);
+      },
+    );
 
-    testWidgets('Tapping Stats destination switches to Statistics page', (tester) async {
+    testWidgets('Tapping Stats destination switches to Statistics page', (
+      tester,
+    ) async {
       await tester.pumpWidget(createTestApp(controller: controller));
       await tester.pumpAndSettle();
 
@@ -113,7 +113,9 @@ void main() {
       expect(find.text('No Washes Yet'), findsOneWidget);
     });
 
-    testWidgets('Tapping Settings destination switches to Settings screen', (tester) async {
+    testWidgets('Tapping Settings destination switches to Settings screen', (
+      tester,
+    ) async {
       await tester.pumpWidget(createTestApp(controller: controller));
       await tester.pumpAndSettle();
 
@@ -129,27 +131,32 @@ void main() {
       expect(find.text('Accent color'), findsOneWidget);
     });
 
-    testWidgets('Settings shows the reminders switch and time row when enabled', (tester) async {
-      await tester.pumpWidget(createTestApp(controller: controller));
-      await tester.pumpAndSettle();
+    testWidgets(
+      'Settings shows the reminders switch and time row when enabled',
+      (tester) async {
+        await tester.pumpWidget(createTestApp(controller: controller));
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.byIcon(Icons.settings_outlined));
-      await tester.pumpAndSettle();
+        await tester.tap(find.byIcon(Icons.settings_outlined));
+        await tester.pumpAndSettle();
 
-      await tester.scrollUntilVisible(find.text('Reminders'), 100.0);
-      await tester.pumpAndSettle();
-      expect(find.byType(Switch), findsOneWidget);
-      // The time row only exists once reminders are on.
-      expect(find.text('Reminder time'), findsNothing);
+        await tester.scrollUntilVisible(find.text('Reminders'), 100.0);
+        await tester.pumpAndSettle();
+        expect(find.byType(Switch), findsOneWidget);
+        // The time row only exists once reminders are on.
+        expect(find.text('Reminder time'), findsNothing);
 
-      await tester.tap(find.byType(Switch));
-      await tester.pumpAndSettle();
+        await tester.tap(find.byType(Switch));
+        await tester.pumpAndSettle();
 
-      expect(controller.remindersEnabled, isTrue);
-      expect(find.text('Reminder time'), findsOneWidget);
-    });
+        expect(controller.remindersEnabled, isTrue);
+        expect(find.text('Reminder time'), findsOneWidget);
+      },
+    );
 
-    testWidgets('Data management icon in AppBar opens DataManagementSheet', (tester) async {
+    testWidgets('Data management icon in AppBar opens DataManagementSheet', (
+      tester,
+    ) async {
       await tester.pumpWidget(createTestApp(controller: controller));
       await tester.pumpAndSettle();
 
@@ -166,23 +173,26 @@ void main() {
       expect(find.text('Clear all data'), findsOneWidget);
     });
 
-    testWidgets('Wash day editor saves the note and products of a wash',
-        (tester) async {
+    testWidgets('Wash day editor saves the note and products of a wash', (
+      tester,
+    ) async {
       final day = DateTime(2026, 7, 2);
       controller.toggleWashDay(day);
-      await tester.pumpWidget(createTestApp(
-        controller: controller,
-        child: Builder(
-          builder: (context) => Scaffold(
-            body: Center(
-              child: ElevatedButton(
-                onPressed: () => WashDayEditorSheet.show(context, day),
-                child: const Text('Open editor'),
+      await tester.pumpWidget(
+        createTestApp(
+          controller: controller,
+          child: Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: ElevatedButton(
+                  onPressed: () => WashDayEditorSheet.show(context, day),
+                  child: const Text('Open editor'),
+                ),
               ),
             ),
           ),
         ),
-      ));
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Open editor'));
@@ -192,7 +202,9 @@ void main() {
       await tester.enterText(find.byType(TextField).first, 'Felt light');
       // The duplicate product must collapse on save, keeping first order.
       await tester.enterText(
-          find.byType(TextField).last, 'Shampoo, Hair mask, Shampoo');
+        find.byType(TextField).last,
+        'Shampoo, Hair mask, Shampoo',
+      );
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
 
@@ -203,22 +215,25 @@ void main() {
       expect(repository.events.single.products, ['Shampoo', 'Hair mask']);
     });
 
-    testWidgets('Wash day editor marks a plain day as wash before editing',
-        (tester) async {
+    testWidgets('Wash day editor marks a plain day as wash before editing', (
+      tester,
+    ) async {
       final day = DateTime(2026, 7, 2);
-      await tester.pumpWidget(createTestApp(
-        controller: controller,
-        child: Builder(
-          builder: (context) => Scaffold(
-            body: Center(
-              child: ElevatedButton(
-                onPressed: () => WashDayEditorSheet.show(context, day),
-                child: const Text('Open editor'),
+      await tester.pumpWidget(
+        createTestApp(
+          controller: controller,
+          child: Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: ElevatedButton(
+                  onPressed: () => WashDayEditorSheet.show(context, day),
+                  child: const Text('Open editor'),
+                ),
               ),
             ),
           ),
         ),
-      ));
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Open editor'));
@@ -233,29 +248,31 @@ void main() {
       expect(find.byType(TextField), findsNWidgets(2));
     });
 
-    testWidgets('Clearing data from the sheet shows the confirmation snackbar',
-        (tester) async {
-      controller.toggleWashDay(DateTime(2026, 7, 2));
+    testWidgets(
+      'Clearing data from the sheet shows the confirmation snackbar',
+      (tester) async {
+        controller.toggleWashDay(DateTime(2026, 7, 2));
 
-      await tester.pumpWidget(createTestApp(controller: controller));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(createTestApp(controller: controller));
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.byIcon(Icons.folder_outlined));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Clear all data'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.byIcon(Icons.folder_outlined));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Clear all data'));
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Clear data'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Clear data'));
+        await tester.pumpAndSettle();
 
-      expect(find.text('All data has been cleared'), findsOneWidget);
-      expect(controller.selectedEvents, isEmpty);
-      // The shared helper leaves the surface to the theme instead of
-      // repainting it per call site.
-      final snackBar = tester.widget<SnackBar>(find.byType(SnackBar));
-      expect(snackBar.backgroundColor, isNull);
-      expect(find.byIcon(Icons.check_circle_outline), findsOneWidget);
-    });
+        expect(find.text('All data has been cleared'), findsOneWidget);
+        expect(controller.selectedEvents, isEmpty);
+        // The shared helper leaves the surface to the theme instead of
+        // repainting it per call site.
+        final snackBar = tester.widget<SnackBar>(find.byType(SnackBar));
+        expect(snackBar.backgroundColor, isNull);
+        expect(find.byIcon(Icons.check_circle_outline), findsOneWidget);
+      },
+    );
 
     testWidgets('Cancelled import shows no success message', (tester) async {
       final cancelled = AppController(
@@ -275,37 +292,41 @@ void main() {
       expect(find.text('Data imported successfully'), findsNothing);
     });
 
-    testWidgets('StatsPage displays Hero card and routine metrics when washes exist', (tester) async {
-      // Add wash events
-      controller.toggleWashDay(DateTime(2026, 7, 2));
-      controller.toggleWashDay(DateTime(2026, 7, 5));
+    testWidgets(
+      'StatsPage displays Hero card and routine metrics when washes exist',
+      (tester) async {
+        // Add wash events
+        controller.toggleWashDay(DateTime(2026, 7, 2));
+        controller.toggleWashDay(DateTime(2026, 7, 5));
 
-      await tester.pumpWidget(createTestApp(
-        controller: controller,
-        child: const StatsPage(),
-      ));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
+        await tester.pumpWidget(
+          createTestApp(controller: controller, child: const StatsPage()),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
 
-      expect(find.text('Next Recommended Wash'), findsOneWidget);
-      expect(find.text('Routine cadence'), findsOneWidget);
-      // The relative due label under the next-wash date made the hero card
-      // taller, and the streak tiles pushed the volume section further
-      // down, so it now starts below the test viewport and the lazy
-      // ListView only builds it once scrolled into view.
-      await tester.scrollUntilVisible(find.text('All time'), 50.0);
-      await tester.pumpAndSettle();
-      expect(find.text('Volume overview'), findsOneWidget);
-      expect(find.text('All time'), findsOneWidget);
-      expect(find.text('This week'), findsOneWidget);
-      expect(find.text('This month'), findsOneWidget);
-      // Average and median are part of the documented statistics contract.
-      expect(find.text('Average'), findsOneWidget);
-      expect(find.text('Median'), findsOneWidget);
-      expect(find.text('3.0 d'), findsWidgets);
-    });
+        expect(find.text('Next Recommended Wash'), findsOneWidget);
+        expect(find.text('Routine cadence'), findsOneWidget);
+        // The relative due label under the next-wash date made the hero card
+        // taller, and the streak tiles pushed the volume section further
+        // down, so it now starts below the test viewport and the lazy
+        // ListView only builds it once scrolled into view.
+        await tester.scrollUntilVisible(find.text('All time'), 50.0);
+        await tester.pumpAndSettle();
+        expect(find.text('Volume overview'), findsOneWidget);
+        expect(find.text('All time'), findsOneWidget);
+        expect(find.text('This week'), findsOneWidget);
+        expect(find.text('This month'), findsOneWidget);
+        // Average and median are part of the documented statistics contract.
+        expect(find.text('Average'), findsOneWidget);
+        expect(find.text('Median'), findsOneWidget);
+        expect(find.text('3.0 d'), findsWidgets);
+      },
+    );
 
-    testWidgets('StatsPage shows streak tiles and the interval chart', (tester) async {
+    testWidgets('StatsPage shows streak tiles and the interval chart', (
+      tester,
+    ) async {
       // Seeded through the repository so the initial load lands on the
       // history directly; toggling first would race that load.
       // A steady 3-day rhythm: four washes, three intervals, streak of 4.
@@ -320,10 +341,9 @@ void main() {
         fileOperations: fileOps,
       );
 
-      await tester.pumpWidget(createTestApp(
-        controller: seeded,
-        child: const StatsPage(),
-      ));
+      await tester.pumpWidget(
+        createTestApp(controller: seeded, child: const StatsPage()),
+      );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
 
@@ -332,15 +352,21 @@ void main() {
       // the first in tree order — instead of letting the helper guess.
       final pageScrollable = find.byType(Scrollable).first;
 
-      await tester.scrollUntilVisible(find.text('Current streak'), 50.0,
-          scrollable: pageScrollable);
+      await tester.scrollUntilVisible(
+        find.text('Current streak'),
+        50.0,
+        scrollable: pageScrollable,
+      );
       await tester.pumpAndSettle();
       expect(find.text('Current streak'), findsOneWidget);
       expect(find.text('Best streak'), findsOneWidget);
       expect(find.text('washes'), findsNWidgets(2));
 
-      await tester.scrollUntilVisible(find.text('Interval history'), 50.0,
-          scrollable: pageScrollable);
+      await tester.scrollUntilVisible(
+        find.text('Interval history'),
+        50.0,
+        scrollable: pageScrollable,
+      );
       await tester.pumpAndSettle();
       expect(find.byType(IntervalChart), findsOneWidget);
       // One bar container per shown interval.
@@ -358,7 +384,9 @@ void main() {
       );
     });
 
-    testWidgets('StatsPage hides the interval chart with a single interval', (tester) async {
+    testWidgets('StatsPage hides the interval chart with a single interval', (
+      tester,
+    ) async {
       repository.events = [
         WashEvent(date: DateTime(2026, 6, 1)),
         WashEvent(date: DateTime(2026, 6, 4)),
@@ -368,10 +396,9 @@ void main() {
         fileOperations: fileOps,
       );
 
-      await tester.pumpWidget(createTestApp(
-        controller: seeded,
-        child: const StatsPage(),
-      ));
+      await tester.pumpWidget(
+        createTestApp(controller: seeded, child: const StatsPage()),
+      );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
 
@@ -387,8 +414,9 @@ void main() {
       expect(find.byType(IntervalChart), findsNothing);
     });
 
-    testWidgets('Add First Wash in the stats empty state opens the calendar',
-        (tester) async {
+    testWidgets('Add First Wash in the stats empty state opens the calendar', (
+      tester,
+    ) async {
       await tester.pumpWidget(createTestApp(controller: controller));
       await tester.pumpAndSettle();
 
@@ -417,41 +445,51 @@ void main() {
       expect(controller.focusedDay.hour, 12);
     });
 
-    testWidgets('Calendar fling advances one month and keeps a local focused day',
-        (tester) async {
-      controller.setFocusedDay(DateTime(2026, 6, 15));
-      await tester.pumpWidget(createTestApp(controller: controller));
-      await tester.pumpAndSettle();
+    testWidgets(
+      'Calendar fling advances one month and keeps a local focused day',
+      (tester) async {
+        controller.setFocusedDay(DateTime(2026, 6, 15));
+        await tester.pumpWidget(createTestApp(controller: controller));
+        await tester.pumpAndSettle();
 
-      await tester.fling(find.byType(CalendarWidget), const Offset(-300, 0), 900);
-      await tester.pumpAndSettle();
+        await tester.fling(
+          find.byType(CalendarWidget),
+          const Offset(-300, 0),
+          900,
+        );
+        await tester.pumpAndSettle();
 
-      expect(controller.focusedDay.month, 7);
-      expect(controller.focusedDay.isUtc, isFalse);
-    });
+        expect(controller.focusedDay.month, 7);
+        expect(controller.focusedDay.isUtc, isFalse);
+      },
+    );
 
-    testWidgets('ConfirmationDialog calls onConfirm when confirmed', (tester) async {
+    testWidgets('ConfirmationDialog calls onConfirm when confirmed', (
+      tester,
+    ) async {
       bool confirmed = false;
 
-      await tester.pumpWidget(MaterialApp(
-        home: Scaffold(
-          body: Builder(
-            builder: (context) => ElevatedButton(
-              onPressed: () {
-                showDialog(
-                  context: context,
-                  builder: (_) => ConfirmationDialog(
-                    title: 'Delete routine?',
-                    content: 'This cannot be undone.',
-                    onConfirm: () => confirmed = true,
-                  ),
-                );
-              },
-              child: const Text('Open'),
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () {
+                  showDialog(
+                    context: context,
+                    builder: (_) => ConfirmationDialog(
+                      title: 'Delete routine?',
+                      content: 'This cannot be undone.',
+                      onConfirm: () => confirmed = true,
+                    ),
+                  );
+                },
+                child: const Text('Open'),
+              ),
             ),
           ),
         ),
-      ));
+      );
 
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();

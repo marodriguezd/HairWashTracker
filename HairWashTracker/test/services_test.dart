@@ -20,19 +20,22 @@ void main() {
       expect(events, isEmpty);
     });
 
-    test('saveWashEvents persists events and loadWashEvents retrieves them', () async {
-      final initialEvents = [
-        WashEvent(date: DateTime(2026, 7, 2)),
-        WashEvent(date: DateTime(2026, 7, 5)),
-      ];
+    test(
+      'saveWashEvents persists events and loadWashEvents retrieves them',
+      () async {
+        final initialEvents = [
+          WashEvent(date: DateTime(2026, 7, 2)),
+          WashEvent(date: DateTime(2026, 7, 5)),
+        ];
 
-      await repository.saveWashEvents(initialEvents);
-      final loadedEvents = await repository.loadWashEvents();
+        await repository.saveWashEvents(initialEvents);
+        final loadedEvents = await repository.loadWashEvents();
 
-      expect(loadedEvents.length, 2);
-      expect(loadedEvents[0].date, DateTime(2026, 7, 2, 12, 0, 0));
-      expect(loadedEvents[1].date, DateTime(2026, 7, 5, 12, 0, 0));
-    });
+        expect(loadedEvents.length, 2);
+        expect(loadedEvents[0].date, DateTime(2026, 7, 2, 12, 0, 0));
+        expect(loadedEvents[1].date, DateTime(2026, 7, 5, 12, 0, 0));
+      },
+    );
 
     test('saveWashEvents round-trips note and products', () async {
       final initialEvents = [
@@ -57,9 +60,7 @@ void main() {
     });
 
     test('clearWashEvents removes stored events', () async {
-      final initialEvents = [
-        WashEvent(date: DateTime(2026, 7, 2)),
-      ];
+      final initialEvents = [WashEvent(date: DateTime(2026, 7, 2))];
 
       await repository.saveWashEvents(initialEvents);
       await repository.clearWashEvents();
@@ -95,31 +96,39 @@ void main() {
       final loadedEvents = await repository.loadWashEvents();
 
       expect(loadedEvents, isEmpty);
-      expect(prefs.getString('wash_events_quarantine'),
-          '{"unexpected": "shape"}');
+      expect(
+        prefs.getString('wash_events_quarantine'),
+        '{"unexpected": "shape"}',
+      );
     });
 
-    test('quarantine keeps the first corrupt payload, not a later one',
-        () async {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('wash_events', 'first_corruption');
-      await repository.loadWashEvents();
+    test(
+      'quarantine keeps the first corrupt payload, not a later one',
+      () async {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString('wash_events', 'first_corruption');
+        await repository.loadWashEvents();
 
-      await prefs.setString('wash_events', 'second_corruption');
-      await repository.loadWashEvents();
+        await prefs.setString('wash_events', 'second_corruption');
+        await repository.loadWashEvents();
 
-      expect(prefs.getString('wash_events_quarantine'), 'first_corruption');
-    });
+        expect(prefs.getString('wash_events_quarantine'), 'first_corruption');
+      },
+    );
 
     test('loadWashEvents keeps valid rows when one entry is corrupt', () async {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('wash_events',
-          '[{"date":"2026-07-02T12:00:00.000"},{"broken":true},{"date":"2026-07-05T12:00:00.000"}]');
+      await prefs.setString(
+        'wash_events',
+        '[{"date":"2026-07-02T12:00:00.000"},{"broken":true},{"date":"2026-07-05T12:00:00.000"}]',
+      );
 
       final loadedEvents = await repository.loadWashEvents();
       // Losing one damaged row must not discard the whole history.
-      expect(loadedEvents.map((e) => e.date),
-          [DateTime(2026, 7, 2, 12), DateTime(2026, 7, 5, 12)]);
+      expect(loadedEvents.map((e) => e.date), [
+        DateTime(2026, 7, 2, 12),
+        DateTime(2026, 7, 5, 12),
+      ]);
     });
   });
 
@@ -180,8 +189,10 @@ void main() {
     });
 
     test('products cannot be mutated from outside', () {
-      final event =
-          WashEvent(date: DateTime(2026, 7, 2), products: ['Shampoo']);
+      final event = WashEvent(
+        date: DateTime(2026, 7, 2),
+        products: ['Shampoo'],
+      );
       expect(() => event.products.add('Mask'), throwsUnsupportedError);
     });
   });
@@ -193,24 +204,27 @@ void main() {
       fileOps = FileOperationsService();
     });
 
-    test('exportToJson writes a versioned envelope with ISO-8601 dates',
-        () async {
-      final events = [
-        WashEvent(date: DateTime(2026, 7, 2)),
-        WashEvent(date: DateTime(2026, 7, 8)),
-      ];
+    test(
+      'exportToJson writes a versioned envelope with ISO-8601 dates',
+      () async {
+        final events = [
+          WashEvent(date: DateTime(2026, 7, 2)),
+          WashEvent(date: DateTime(2026, 7, 8)),
+        ];
 
-      final payload =
-          jsonDecode(await fileOps.exportToJson(events)) as Map<String, dynamic>;
+        final payload =
+            jsonDecode(await fileOps.exportToJson(events))
+                as Map<String, dynamic>;
 
-      expect(payload['format'], FileOperationsService.formatId);
-      expect(payload['version'], FileOperationsService.backupVersion);
-      expect(DateTime.tryParse(payload['exportedAt'] as String), isNotNull);
-      expect(payload['events'], [
-        {'date': '2026-07-02T12:00:00.000'},
-        {'date': '2026-07-08T12:00:00.000'},
-      ]);
-    });
+        expect(payload['format'], FileOperationsService.formatId);
+        expect(payload['version'], FileOperationsService.backupVersion);
+        expect(DateTime.tryParse(payload['exportedAt'] as String), isNotNull);
+        expect(payload['events'], [
+          {'date': '2026-07-02T12:00:00.000'},
+          {'date': '2026-07-08T12:00:00.000'},
+        ]);
+      },
+    );
 
     test('exportToJson writes version 2 and carries event details', () async {
       final events = [
@@ -223,7 +237,8 @@ void main() {
       ];
 
       final payload =
-          jsonDecode(await fileOps.exportToJson(events)) as Map<String, dynamic>;
+          jsonDecode(await fileOps.exportToJson(events))
+              as Map<String, dynamic>;
 
       expect(payload['version'], 2);
       expect(payload['events'], [
@@ -236,37 +251,43 @@ void main() {
       ]);
     });
 
-    test('importFromBackup restores details from a version 2 envelope',
-        () async {
-      final file = File('${Directory.systemTemp.path}/test_v2.json');
-      await file.writeAsString(jsonEncode({
-        'format': FileOperationsService.formatId,
-        'version': 2,
-        'events': [
-          {
-            'date': '2026-09-01T12:00:00.000',
-            'note': 'Felt light',
-            'products': ['Shampoo'],
-          },
-        ],
-      }));
+    test(
+      'importFromBackup restores details from a version 2 envelope',
+      () async {
+        final file = File('${Directory.systemTemp.path}/test_v2.json');
+        await file.writeAsString(
+          jsonEncode({
+            'format': FileOperationsService.formatId,
+            'version': 2,
+            'events': [
+              {
+                'date': '2026-09-01T12:00:00.000',
+                'note': 'Felt light',
+                'products': ['Shampoo'],
+              },
+            ],
+          }),
+        );
 
-      final imported = await fileOps.importFromBackup(file.path);
-      expect(imported.single.note, 'Felt light');
-      expect(imported.single.products, ['Shampoo']);
+        final imported = await fileOps.importFromBackup(file.path);
+        expect(imported.single.note, 'Felt light');
+        expect(imported.single.products, ['Shampoo']);
 
-      await file.delete();
-    });
+        await file.delete();
+      },
+    );
 
     test('importFromBackup still accepts a version 1 envelope', () async {
       final file = File('${Directory.systemTemp.path}/test_v1.json');
-      await file.writeAsString(jsonEncode({
-        'format': FileOperationsService.formatId,
-        'version': 1,
-        'events': [
-          {'date': '2026-09-01T12:00:00.000'},
-        ],
-      }));
+      await file.writeAsString(
+        jsonEncode({
+          'format': FileOperationsService.formatId,
+          'version': 1,
+          'events': [
+            {'date': '2026-09-01T12:00:00.000'},
+          ],
+        }),
+      );
 
       final imported = await fileOps.importFromBackup(file.path);
       expect(imported.single.date, DateTime(2026, 9, 1, 12));
@@ -276,21 +297,23 @@ void main() {
       await file.delete();
     });
 
-    test('exportToJson output survives a full write and import round-trip',
-        () async {
-      final events = [
-        WashEvent(date: DateTime(2026, 3, 29)),
-        WashEvent(date: DateTime(2026, 10, 25)),
-        WashEvent(date: DateTime(2026, 12, 31)),
-      ];
-      final file = File('${Directory.systemTemp.path}/test_roundtrip.json');
-      await file.writeAsString(await fileOps.exportToJson(events));
+    test(
+      'exportToJson output survives a full write and import round-trip',
+      () async {
+        final events = [
+          WashEvent(date: DateTime(2026, 3, 29)),
+          WashEvent(date: DateTime(2026, 10, 25)),
+          WashEvent(date: DateTime(2026, 12, 31)),
+        ];
+        final file = File('${Directory.systemTemp.path}/test_roundtrip.json');
+        await file.writeAsString(await fileOps.exportToJson(events));
 
-      final imported = await fileOps.importFromBackup(file.path);
+        final imported = await fileOps.importFromBackup(file.path);
 
-      expect(imported.map((e) => e.date), events.map((e) => e.date));
-      await file.delete();
-    });
+        expect(imported.map((e) => e.date), events.map((e) => e.date));
+        await file.delete();
+      },
+    );
 
     test('importFromBackup accepts the 1.0.x bare JSON list', () async {
       final file = File('${Directory.systemTemp.path}/test_legacy_list.json');
@@ -307,8 +330,10 @@ void main() {
       await file.writeAsString('Date\r\n2026-08-10\r\n2026-08-14\r\n');
 
       final imported = await fileOps.importFromBackup(file.path);
-      expect(imported.map((e) => e.date),
-          [DateTime(2026, 8, 10, 12), DateTime(2026, 8, 14, 12)]);
+      expect(imported.map((e) => e.date), [
+        DateTime(2026, 8, 10, 12),
+        DateTime(2026, 8, 14, 12),
+      ]);
 
       await file.delete();
     });
@@ -318,8 +343,10 @@ void main() {
       await file.writeAsString('2026-08-10\r\n2026-08-14\r\n');
 
       final imported = await fileOps.importFromBackup(file.path);
-      expect(imported.map((e) => e.date),
-          [DateTime(2026, 8, 10, 12), DateTime(2026, 8, 14, 12)]);
+      expect(imported.map((e) => e.date), [
+        DateTime(2026, 8, 10, 12),
+        DateTime(2026, 8, 14, 12),
+      ]);
 
       await file.delete();
     });
@@ -336,14 +363,16 @@ void main() {
 
     test('importFromBackup skips invalid rows inside an envelope', () async {
       final file = File('${Directory.systemTemp.path}/test_partial.json');
-      await file.writeAsString(jsonEncode({
-        'format': FileOperationsService.formatId,
-        'version': 1,
-        'events': [
-          {'date': '2026-09-01T12:00:00.000'},
-          {'oops': 1},
-        ],
-      }));
+      await file.writeAsString(
+        jsonEncode({
+          'format': FileOperationsService.formatId,
+          'version': 1,
+          'events': [
+            {'date': '2026-09-01T12:00:00.000'},
+            {'oops': 1},
+          ],
+        }),
+      );
 
       final imported = await fileOps.importFromBackup(file.path);
       expect(imported.single.date, DateTime(2026, 9, 1, 12));
@@ -365,22 +394,28 @@ void main() {
       final file = File('${Directory.systemTemp.path}/test_foreign.json');
       await file.writeAsString('{"version": 1, "events": []}');
 
-      await expectLater(fileOps.importFromBackup(file.path),
-          throwsA(isA<FormatException>()));
+      await expectLater(
+        fileOps.importFromBackup(file.path),
+        throwsA(isA<FormatException>()),
+      );
 
       await file.delete();
     });
 
     test('importFromBackup rejects a newer schema version', () async {
       final file = File('${Directory.systemTemp.path}/test_future.json');
-      await file.writeAsString(jsonEncode({
-        'format': FileOperationsService.formatId,
-        'version': FileOperationsService.backupVersion + 1,
-        'events': [],
-      }));
+      await file.writeAsString(
+        jsonEncode({
+          'format': FileOperationsService.formatId,
+          'version': FileOperationsService.backupVersion + 1,
+          'events': [],
+        }),
+      );
 
-      await expectLater(fileOps.importFromBackup(file.path),
-          throwsA(isA<FormatException>()));
+      await expectLater(
+        fileOps.importFromBackup(file.path),
+        throwsA(isA<FormatException>()),
+      );
 
       await file.delete();
     });
@@ -388,10 +423,13 @@ void main() {
     test('importFromBackup rejects an envelope without a version', () async {
       final file = File('${Directory.systemTemp.path}/test_noversion.json');
       await file.writeAsString(
-          jsonEncode({'format': FileOperationsService.formatId, 'events': []}));
+        jsonEncode({'format': FileOperationsService.formatId, 'events': []}),
+      );
 
-      await expectLater(fileOps.importFromBackup(file.path),
-          throwsA(isA<FormatException>()));
+      await expectLater(
+        fileOps.importFromBackup(file.path),
+        throwsA(isA<FormatException>()),
+      );
 
       await file.delete();
     });
@@ -401,7 +439,9 @@ void main() {
       await file.writeAsString('   \n');
 
       await expectLater(
-          fileOps.importFromBackup(file.path), throwsA(isA<FormatException>()));
+        fileOps.importFromBackup(file.path),
+        throwsA(isA<FormatException>()),
+      );
 
       await file.delete();
     });
@@ -415,12 +455,14 @@ void main() {
 
     test('shareFile deletes the temp copy after a successful share', () async {
       String? sharedPath;
-      final ops = FileOperationsService(share: (files, text) async {
-        final file = File(files.single.path);
-        // The receiver must be able to read the file while sharing runs.
-        expect(file.existsSync(), isTrue);
-        sharedPath = file.path;
-      });
+      final ops = FileOperationsService(
+        share: (files, text) async {
+          final file = File(files.single.path);
+          // The receiver must be able to read the file while sharing runs.
+          expect(file.existsSync(), isTrue);
+          sharedPath = file.path;
+        },
+      );
 
       await ops.shareFile('{}', 'cleanup_ok.json');
 
@@ -430,13 +472,17 @@ void main() {
 
     test('shareFile deletes the temp copy when sharing fails', () async {
       String? attemptedPath;
-      final ops = FileOperationsService(share: (files, text) async {
-        attemptedPath = files.single.path;
-        throw Exception('share failed');
-      });
+      final ops = FileOperationsService(
+        share: (files, text) async {
+          attemptedPath = files.single.path;
+          throw Exception('share failed');
+        },
+      );
 
-      await expectLater(ops.shareFile('{}', 'cleanup_fail.json'),
-          throwsA(isA<Exception>()));
+      await expectLater(
+        ops.shareFile('{}', 'cleanup_fail.json'),
+        throwsA(isA<Exception>()),
+      );
 
       expect(attemptedPath, isNotNull);
       expect(File(attemptedPath!).existsSync(), isFalse);

@@ -112,29 +112,34 @@ void main() {
   });
 
   group('computeWidgetSnapshot', () {
-    test('empty history publishes the no-washes state and clears the dates',
-        () {
-      final snapshot = computeWidgetSnapshot(
-        const [],
-        now: DateTime.now(),
-        tr: _en,
-      );
+    test(
+      'empty history publishes the no-washes state and clears the dates',
+      () {
+        final snapshot = computeWidgetSnapshot(
+          const [],
+          now: DateTime.now(),
+          tr: _en,
+        );
 
-      expect(snapshot.lastWashDate, isNull);
-      expect(snapshot.nextWashDate, isNull);
-      expect(snapshot.washedToday, isFalse);
-      expect(snapshot.data['last_wash_iso'], isNull);
-      expect(snapshot.data['next_wash_iso'], isNull);
-      expect(snapshot.data['last_wash_label'], 'No washes yet');
-      expect(snapshot.data['next_wash_label'], 'Keep logging washes');
-      expect(snapshot.data['washed_today'], isFalse);
-    });
+        expect(snapshot.lastWashDate, isNull);
+        expect(snapshot.nextWashDate, isNull);
+        expect(snapshot.washedToday, isFalse);
+        expect(snapshot.data['last_wash_iso'], isNull);
+        expect(snapshot.data['next_wash_iso'], isNull);
+        expect(snapshot.data['last_wash_label'], 'No washes yet');
+        expect(snapshot.data['next_wash_label'], 'Keep logging washes');
+        expect(snapshot.data['washed_today'], isFalse);
+      },
+    );
 
     test('a three-day rhythm predicts the next wash three days out', () {
       final events = [_wash(-9), _wash(-6), _wash(-3), _wash(0)];
 
-      final snapshot =
-          computeWidgetSnapshot(events, now: DateTime.now(), tr: _en);
+      final snapshot = computeWidgetSnapshot(
+        events,
+        now: DateTime.now(),
+        tr: _en,
+      );
 
       expect(snapshot.washedToday, isTrue);
       expect(snapshot.data['last_wash_label'], 'Today');
@@ -152,8 +157,11 @@ void main() {
     test('last wash three days ago with the next wash due today', () {
       final events = [_wash(-12), _wash(-9), _wash(-6), _wash(-3)];
 
-      final snapshot =
-          computeWidgetSnapshot(events, now: DateTime.now(), tr: _en);
+      final snapshot = computeWidgetSnapshot(
+        events,
+        now: DateTime.now(),
+        tr: _en,
+      );
 
       expect(snapshot.washedToday, isFalse);
       expect(snapshot.data['last_wash_label'], '3 days ago');
@@ -164,8 +172,11 @@ void main() {
     test('last wash yesterday reads as yesterday', () {
       final events = [_wash(-10), _wash(-7), _wash(-4), _wash(-1)];
 
-      final snapshot =
-          computeWidgetSnapshot(events, now: DateTime.now(), tr: _en);
+      final snapshot = computeWidgetSnapshot(
+        events,
+        now: DateTime.now(),
+        tr: _en,
+      );
 
       expect(snapshot.data['last_wash_label'], 'Yesterday');
       expect(snapshot.nextWashDate, _day(2));
@@ -175,8 +186,11 @@ void main() {
     test('next wash tomorrow reads as tomorrow', () {
       final events = [_wash(-11), _wash(-8), _wash(-5), _wash(-2)];
 
-      final snapshot =
-          computeWidgetSnapshot(events, now: DateTime.now(), tr: _en);
+      final snapshot = computeWidgetSnapshot(
+        events,
+        now: DateTime.now(),
+        tr: _en,
+      );
 
       expect(snapshot.data['last_wash_label'], '2 days ago');
       expect(snapshot.nextWashDate, _day(1));
@@ -207,8 +221,7 @@ void main() {
       expect(events.length, 1);
     });
 
-    test('removes today (with its details) when it already is a wash day',
-        () {
+    test('removes today (with its details) when it already is a wash day', () {
       final today = DateTime.now();
       final events = [
         _wash(-3),
@@ -223,17 +236,19 @@ void main() {
   });
 
   group('WidgetSyncService', () {
-    test('publishes the snapshot through the gateway and requests an update',
-        () async {
-      final gateway = FakeWidgetGateway();
-      final service = WidgetSyncService(gateway: gateway);
+    test(
+      'publishes the snapshot through the gateway and requests an update',
+      () async {
+        final gateway = FakeWidgetGateway();
+        final service = WidgetSyncService(gateway: gateway);
 
-      await service.syncWidget(events: [_wash(0)], tr: _en);
+        await service.syncWidget(events: [_wash(0)], tr: _en);
 
-      expect(gateway.saveCalls, 1);
-      expect(gateway.updateCalls, 1);
-      expect(gateway.lastSaved?['washed_today'], isTrue);
-    });
+        expect(gateway.saveCalls, 1);
+        expect(gateway.updateCalls, 1);
+        expect(gateway.lastSaved?['washed_today'], isTrue);
+      },
+    );
   });
 
   group('toggleWashTodayViaRepository', () {
@@ -299,56 +314,60 @@ void main() {
       controller.dispose();
     });
 
-    test('shortcut title is published after load and its action toggles today',
-        () async {
-      final shortcuts = FakeShortcutService();
-      final controller = AppController(
-        repository: FakeRepository([]),
-        fileOperations: FakeFileOperations(),
-        shortcutService: shortcuts,
-      );
-      await Future.delayed(Duration.zero);
+    test(
+      'shortcut title is published after load and its action toggles today',
+      () async {
+        final shortcuts = FakeShortcutService();
+        final controller = AppController(
+          repository: FakeRepository([]),
+          fileOperations: FakeFileOperations(),
+          shortcutService: shortcuts,
+        );
+        await Future.delayed(Duration.zero);
 
-      expect(shortcuts.publishedTitle, 'Wash today');
-      expect(shortcuts.handler, isNotNull);
+        expect(shortcuts.publishedTitle, 'Wash today');
+        expect(shortcuts.handler, isNotNull);
 
-      shortcuts.handler!(IShortcutService.washTodayType);
-      expect(controller.isWashDay(DateTime.now()), isTrue);
+        shortcuts.handler!(IShortcutService.washTodayType);
+        expect(controller.isWashDay(DateTime.now()), isTrue);
 
-      // Unknown shortcut types are not the wash toggle.
-      shortcuts.handler!('something_else');
-      expect(controller.isWashDay(DateTime.now()), isTrue);
-      controller.dispose();
-    });
+        // Unknown shortcut types are not the wash toggle.
+        shortcuts.handler!('something_else');
+        expect(controller.isWashDay(DateTime.now()), isTrue);
+        controller.dispose();
+      },
+    );
 
-    test('an action delivered during the initial load is queued and applied',
-        () async {
-      final gate = Completer<void>();
-      final repository = FakeRepository([_wash(-4)])..loadGate = gate;
-      final shortcuts = FakeShortcutService();
-      final controller = AppController(
-        repository: repository,
-        fileOperations: FakeFileOperations(),
-        shortcutService: shortcuts,
-      );
+    test(
+      'an action delivered during the initial load is queued and applied',
+      () async {
+        final gate = Completer<void>();
+        final repository = FakeRepository([_wash(-4)])..loadGate = gate;
+        final shortcuts = FakeShortcutService();
+        final controller = AppController(
+          repository: repository,
+          fileOperations: FakeFileOperations(),
+          shortcutService: shortcuts,
+        );
 
-      // The platform delivers the cold-start action as soon as the handler
-      // is registered, while the load is still gated: nothing may toggle
-      // against the not-yet-loaded state.
-      shortcuts.handler!(IShortcutService.washTodayType);
-      await Future.delayed(Duration.zero);
-      expect(controller.selectedEvents, isEmpty);
-      expect(controller.isWashDay(DateTime.now()), isFalse);
+        // The platform delivers the cold-start action as soon as the handler
+        // is registered, while the load is still gated: nothing may toggle
+        // against the not-yet-loaded state.
+        shortcuts.handler!(IShortcutService.washTodayType);
+        await Future.delayed(Duration.zero);
+        expect(controller.selectedEvents, isEmpty);
+        expect(controller.isWashDay(DateTime.now()), isFalse);
 
-      gate.complete();
-      await Future.delayed(Duration.zero);
-      await Future.delayed(Duration.zero);
+        gate.complete();
+        await Future.delayed(Duration.zero);
+        await Future.delayed(Duration.zero);
 
-      // After the load, the queued action lands on the loaded history.
-      expect(controller.selectedEvents.length, 2);
-      expect(controller.isWashDay(DateTime.now()), isTrue);
-      expect(controller.isWashDay(_day(-4)), isTrue);
-      controller.dispose();
-    });
+        // After the load, the queued action lands on the loaded history.
+        expect(controller.selectedEvents.length, 2);
+        expect(controller.isWashDay(DateTime.now()), isTrue);
+        expect(controller.isWashDay(_day(-4)), isTrue);
+        controller.dispose();
+      },
+    );
   });
 }

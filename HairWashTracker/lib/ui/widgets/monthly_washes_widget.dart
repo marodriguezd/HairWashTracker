@@ -29,22 +29,21 @@ class MonthlyWashesWidget extends StatelessWidget {
                     Text(
                       controller.tr('monthTitle'),
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            color:
-                                Theme.of(context).colorScheme.onSurfaceVariant,
-                            fontWeight: FontWeight.w500,
-                            letterSpacing: 0.25,
-                          ),
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w500,
+                        letterSpacing: 0.25,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Text(
                       '${controller.currentMonthWashes}',
-                      style:
-                          Theme.of(context).textTheme.displayMedium?.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: Theme.of(context).colorScheme.primary,
-                                letterSpacing: -0.5,
-                                height: 1.0,
-                              ),
+                      style: Theme.of(context).textTheme.displayMedium
+                          ?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: Theme.of(context).colorScheme.primary,
+                            letterSpacing: -0.5,
+                            height: 1.0,
+                          ),
                     ),
                   ],
                 ),

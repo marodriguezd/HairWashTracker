@@ -20,57 +20,78 @@ void main() {
       return events;
     }
 
-    test('1. Empty events returns default 3-day prediction, confidence low', () {
-      final result = WashPredictiveModel.predict([]);
-      expect(result.adaptiveIntervalDays, 3.0);
-      expect(result.confidence, PredictionConfidence.low);
-    });
+    test(
+      '1. Empty events returns default 3-day prediction, confidence low',
+      () {
+        final result = WashPredictiveModel.predict([]);
+        expect(result.adaptiveIntervalDays, 3.0);
+        expect(result.confidence, PredictionConfidence.low);
+      },
+    );
 
-    test('2. Single event returns prediction at +3 days (prior), confidence low', () {
-      final baseDate = DateTime(2023, 1, 1, 12);
-      // Pin "today" at the wash day: predictions now roll forward to the
-      // current day, so an unpinned call would land near the real today.
-      final result =
-          WashPredictiveModel.predict([createEvent(baseDate)], today: baseDate);
-      
-      expect(result.adaptiveIntervalDays, 3.0);
-      expect(result.confidence, PredictionConfidence.low);
-      expect(result.nextWashDate, baseDate.add(const Duration(days: 3)));
-    });
+    test(
+      '2. Single event returns prediction at +3 days (prior), confidence low',
+      () {
+        final baseDate = DateTime(2023, 1, 1, 12);
+        // Pin "today" at the wash day: predictions now roll forward to the
+        // current day, so an unpinned call would land near the real today.
+        final result = WashPredictiveModel.predict([
+          createEvent(baseDate),
+        ], today: baseDate);
+
+        expect(result.adaptiveIntervalDays, 3.0);
+        expect(result.confidence, PredictionConfidence.low);
+        expect(result.nextWashDate, baseDate.add(const Duration(days: 3)));
+      },
+    );
 
     test('3. Two events (1 interval) starts adapting, confidence low', () {
       final baseDate = DateTime(2023, 1, 1, 12);
       final events = generateEvents(baseDate, [5]); // 1 interval of 5 days
       final result = WashPredictiveModel.predict(events);
-      
+
       // EWMA with alpha 0.3, prior 3.0: 3.0 * 0.7 + 5.0 * 0.3 = 2.1 + 1.5 = 3.6
       expect(result.confidence, PredictionConfidence.low);
       expect(result.adaptiveIntervalDays, moreOrLessEquals(3.6, epsilon: 0.1));
     });
 
-    test('4. Three events (2 intervals): confidence medium, trend slope computable', () {
-      final baseDate = DateTime(2023, 1, 1, 12);
-      final events = generateEvents(baseDate, [5, 5]);
-      final result = WashPredictiveModel.predict(events);
-      
-      expect(result.confidence, PredictionConfidence.medium);
-      expect(result.trendSlope, isNotNull);
-    });
+    test(
+      '4. Three events (2 intervals): confidence medium, trend slope computable',
+      () {
+        final baseDate = DateTime(2023, 1, 1, 12);
+        final events = generateEvents(baseDate, [5, 5]);
+        final result = WashPredictiveModel.predict(events);
 
-    test('5. Five events with uniform 3-day intervals: EWMA ≈ 3.0, confidence high', () {
-      final baseDate = DateTime(2023, 1, 1, 12);
-      final events = generateEvents(baseDate, [3, 3, 3, 3]); // 5 events = 4 intervals
-      final result = WashPredictiveModel.predict(events);
-      
-      expect(result.confidence, PredictionConfidence.medium); // 4 intervals is medium
-    });
+        expect(result.confidence, PredictionConfidence.medium);
+        expect(result.trendSlope, isNotNull);
+      },
+    );
+
+    test(
+      '5. Five events with uniform 3-day intervals: EWMA ≈ 3.0, confidence high',
+      () {
+        final baseDate = DateTime(2023, 1, 1, 12);
+        final events = generateEvents(baseDate, [
+          3,
+          3,
+          3,
+          3,
+        ]); // 5 events = 4 intervals
+        final result = WashPredictiveModel.predict(events);
+
+        expect(
+          result.confidence,
+          PredictionConfidence.medium,
+        ); // 4 intervals is medium
+      },
+    );
 
     test('6. EWMA adaptation: weights recent more', () {
       final baseDate = DateTime(2023, 1, 1, 12);
       // intervals: 5, 5, 5, 5, 2, 2, 2
-      final events = generateEvents(baseDate, [5, 5, 5, 5, 2, 2, 2]); 
+      final events = generateEvents(baseDate, [5, 5, 5, 5, 2, 2, 2]);
       final result = WashPredictiveModel.predict(events);
-      
+
       // Since recent are 2s, should be closer to 2 than 5
       expect(result.adaptiveIntervalDays, lessThan(3.5));
     });
@@ -79,7 +100,7 @@ void main() {
       final baseDate = DateTime(2023, 1, 1, 12);
       final events = generateEvents(baseDate, [2, 3, 4, 5, 6]);
       final result = WashPredictiveModel.predict(events);
-      
+
       expect(result.trendSlope, greaterThan(0));
     });
 
@@ -87,7 +108,7 @@ void main() {
       final baseDate = DateTime(2023, 1, 1, 12);
       final events = generateEvents(baseDate, [6, 5, 4, 3, 2]);
       final result = WashPredictiveModel.predict(events);
-      
+
       expect(result.trendSlope, lessThan(0));
     });
 
@@ -95,7 +116,7 @@ void main() {
       final baseDate = DateTime(2023, 1, 1, 12);
       final events = generateEvents(baseDate, [3, 3, 3, 3, 3]);
       final result = WashPredictiveModel.predict(events);
-      
+
       expect(result.trendSlope, moreOrLessEquals(0, epsilon: 0.01));
     });
 
@@ -109,7 +130,7 @@ void main() {
         createEvent(DateTime(2023, 1, 30, 12)), // Monday
       ];
       final result = WashPredictiveModel.predict(events);
-      
+
       expect(result.preferredWeekday, DateTime.monday);
     });
 
@@ -122,7 +143,7 @@ void main() {
         createEvent(DateTime(2023, 1, 10, 12)), // Tue
       ];
       final result = WashPredictiveModel.predict(events);
-      
+
       expect(result.preferredWeekday, isNull);
     });
 
@@ -134,15 +155,19 @@ void main() {
         createEvent(DateTime(2023, 1, 23, 12)), // Mon
       ]; // Only 4 events
       final result = WashPredictiveModel.predict(events);
-      
+
       expect(result.preferredWeekday, isNull);
     });
 
     test('13. Predictions count: <= 12 max', () {
       final baseDate = DateTime(2023, 1, 1, 12);
-      final events = generateEvents(baseDate, [2, 2, 2]); // tight interval = many predictions
+      final events = generateEvents(baseDate, [
+        2,
+        2,
+        2,
+      ]); // tight interval = many predictions
       final result = WashPredictiveModel.predict(events);
-      
+
       expect(result.predictedDates.length, lessThanOrEqualTo(12));
     });
 
@@ -156,7 +181,10 @@ void main() {
       final maxDate = result.nextWashDate.add(const Duration(days: 90));
 
       for (final date in result.predictedDates) {
-        expect(date.isBefore(maxDate) || date.isAtSameMomentAs(maxDate), isTrue);
+        expect(
+          date.isBefore(maxDate) || date.isAtSameMomentAs(maxDate),
+          isTrue,
+        );
       }
     });
 
@@ -164,7 +192,7 @@ void main() {
       final baseDate = DateTime(2023, 1, 1, 12);
       final events = generateEvents(baseDate, [3, 4, 5]);
       final result = WashPredictiveModel.predict(events);
-      
+
       final lastWash = events.last.date;
       for (final date in result.predictedDates) {
         expect(date.isAfter(lastWash), isTrue);
@@ -175,9 +203,11 @@ void main() {
       final baseDate = DateTime(2023, 1, 1, 12);
       final events = generateEvents(baseDate, [4, 4, 4, 4]);
       final result = WashPredictiveModel.predict(events);
-      
+
       if (result.predictedDates.length > 1) {
-        final diff = result.predictedDates[1].difference(result.predictedDates[0]).inDays;
+        final diff = result.predictedDates[1]
+            .difference(result.predictedDates[0])
+            .inDays;
         expect((diff - result.adaptiveIntervalDays).abs(), lessThan(2));
       }
     });
@@ -191,7 +221,7 @@ void main() {
         createEvent(baseDate.add(const Duration(hours: 2))),
       ];
       final result = WashPredictiveModel.predict(events);
-      
+
       expect(result.adaptiveIntervalDays, greaterThanOrEqualTo(1.0));
     });
 
@@ -199,7 +229,7 @@ void main() {
       final baseDate = DateTime(2023, 1, 1, 12);
       final events = generateEvents(baseDate, [100, 150]);
       final result = WashPredictiveModel.predict(events);
-      
+
       expect(result.adaptiveIntervalDays, lessThanOrEqualTo(90.0));
     });
 
@@ -207,21 +237,24 @@ void main() {
       final baseDate = DateTime(2023, 1, 1, 12);
       final normalEvents = generateEvents(baseDate, [4, 4, 4, 4, 4]);
       final outlierEvents = generateEvents(baseDate, [4, 4, 4, 4, 20]);
-      
+
       final resNormal = WashPredictiveModel.predict(normalEvents);
       final resOutlier = WashPredictiveModel.predict(outlierEvents);
-      
-      expect(resNormal.adaptiveIntervalDays, lessThan(resOutlier.adaptiveIntervalDays));
+
+      expect(
+        resNormal.adaptiveIntervalDays,
+        lessThan(resOutlier.adaptiveIntervalDays),
+      );
       expect(resOutlier.adaptiveIntervalDays, lessThan(10.0));
     });
 
     test('20. Model rebuilds correctly (deterministic)', () {
       final baseDate = DateTime(2023, 1, 1, 12);
       final events = generateEvents(baseDate, [3, 4, 2, 5]);
-      
+
       final result1 = WashPredictiveModel.predict(events);
       final result2 = WashPredictiveModel.predict(events);
-      
+
       expect(result1.adaptiveIntervalDays, result2.adaptiveIntervalDays);
       expect(result1.nextWashDate, result2.nextWashDate);
       expect(result1.confidence, result2.confidence);
@@ -231,27 +264,48 @@ void main() {
       final baseDate = DateTime(2023, 1, 1, 12);
       final events = generateEvents(baseDate, [10, 10]);
       final result = WashPredictiveModel.predict(events);
-      
+
       expect(result.nextWashDate.isAfter(events.last.date), isTrue);
     });
 
     test('22. Confidence levels match interval count thresholds', () {
       final baseDate = DateTime(2023, 1, 1, 12);
-      
+
       // 0 intervals
-      expect(WashPredictiveModel.predict([createEvent(baseDate)]).confidence, PredictionConfidence.low);
-      
+      expect(
+        WashPredictiveModel.predict([createEvent(baseDate)]).confidence,
+        PredictionConfidence.low,
+      );
+
       // 1 interval
-      expect(WashPredictiveModel.predict(generateEvents(baseDate, [3])).confidence, PredictionConfidence.low);
-      
+      expect(
+        WashPredictiveModel.predict(generateEvents(baseDate, [3])).confidence,
+        PredictionConfidence.low,
+      );
+
       // 2 intervals
-      expect(WashPredictiveModel.predict(generateEvents(baseDate, [3, 3])).confidence, PredictionConfidence.medium);
-      
+      expect(
+        WashPredictiveModel.predict(
+          generateEvents(baseDate, [3, 3]),
+        ).confidence,
+        PredictionConfidence.medium,
+      );
+
       // 4 intervals
-      expect(WashPredictiveModel.predict(generateEvents(baseDate, [3, 3, 3, 3])).confidence, PredictionConfidence.medium);
-      
+      expect(
+        WashPredictiveModel.predict(
+          generateEvents(baseDate, [3, 3, 3, 3]),
+        ).confidence,
+        PredictionConfidence.medium,
+      );
+
       // 5 intervals
-      expect(WashPredictiveModel.predict(generateEvents(baseDate, [3, 3, 3, 3, 3])).confidence, PredictionConfidence.high);
+      expect(
+        WashPredictiveModel.predict(
+          generateEvents(baseDate, [3, 3, 3, 3, 3]),
+        ).confidence,
+        PredictionConfidence.high,
+      );
     });
   });
 
@@ -278,8 +332,10 @@ void main() {
         final actual = events[i - 1].date;
         // A backtest predicts as of the last training wash; without pinning
         // "today" the roll-forward would aim at the real current day.
-        final pred = WashPredictiveModel.predict(train, today: train.last.date)
-            .nextWashDate;
+        final pred = WashPredictiveModel.predict(
+          train,
+          today: train.last.date,
+        ).nextWashDate;
         errSum += (pred.difference(actual).inHours / 24.0).abs();
         n++;
       }
@@ -288,8 +344,9 @@ void main() {
 
     test('23. Cold start uses the 3-day prior with 0 or 1 events', () {
       expect(WashPredictiveModel.predict([]).adaptiveIntervalDays, 3.0);
-      final single = WashPredictiveModel.predict(
-          [createEvent(DateTime(2026, 1, 1))]);
+      final single = WashPredictiveModel.predict([
+        createEvent(DateTime(2026, 1, 1)),
+      ]);
       // A single interval blends toward the prior instead of trusting one sample.
       expect(single.adaptiveIntervalDays, inInclusiveRange(2.0, 4.0));
       expect(single.confidence, PredictionConfidence.low);
@@ -298,13 +355,15 @@ void main() {
     test('24. Vacation gap is clipped: estimate stays near the rhythm', () {
       final baseDate = DateTime(2026, 1, 1, 12);
       final intervals = [4, 4, 4, 4, 4, 4, 4, 4, 4, 45, 4, 4, 4, 4, 4];
-      final lastWash = baseDate
-          .add(Duration(days: intervals.reduce((a, b) => a + b)));
+      final lastWash = baseDate.add(
+        Duration(days: intervals.reduce((a, b) => a + b)),
+      );
       // Pin "today" at the last wash so the roll-forward leaves the raw
       // next-wash estimate untouched.
       final result = WashPredictiveModel.predict(
-          generateEvents(baseDate, intervals),
-          today: lastWash);
+        generateEvents(baseDate, intervals),
+        today: lastWash,
+      );
       // Without clipping a 45-day gap would drag the EWMA above ~15 days.
       expect(result.adaptiveIntervalDays, lessThan(8.0));
       final nextInDays =
@@ -315,27 +374,61 @@ void main() {
     test('25. Clipped outliers downgrade confidence one level', () {
       final baseDate = DateTime(2026, 1, 1, 12);
       // 15 intervals with a vacation gap: base level would be high.
-      final result = WashPredictiveModel.predict(generateEvents(
-          baseDate, [4, 4, 4, 4, 4, 4, 4, 4, 4, 45, 4, 4, 4, 4, 4]));
+      final result = WashPredictiveModel.predict(
+        generateEvents(baseDate, [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          45,
+          4,
+          4,
+          4,
+          4,
+          4,
+        ]),
+      );
       expect(result.confidence, PredictionConfidence.medium);
       // Clean history with the same size keeps high confidence.
-      final clean = WashPredictiveModel.predict(generateEvents(
-          baseDate, [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]));
+      final clean = WashPredictiveModel.predict(
+        generateEvents(baseDate, [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]),
+      );
       expect(clean.confidence, PredictionConfidence.high);
     });
 
     test('26. Backtest regression: vacation-gap MAE stays below 3.5 days', () {
       final baseDate = DateTime(2026, 1, 1, 12);
-      final events = generateEvents(
-          baseDate, [4, 4, 4, 4, 4, 4, 4, 4, 4, 45, 4, 4, 4, 4, 4]);
+      final events = generateEvents(baseDate, [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        45,
+        4,
+        4,
+        4,
+        4,
+        4,
+      ]);
       // The pre-robust model scored 5.22 days here.
       expect(leaveLastOutMae(events), lessThan(3.5));
     });
 
     test('27. Clean rhythms are untouched by winsorization', () {
       final baseDate = DateTime(2026, 1, 1, 12);
-      final steady =
-          WashPredictiveModel.predict(generateEvents(baseDate, [3, 3, 3, 3, 3]));
+      final steady = WashPredictiveModel.predict(
+        generateEvents(baseDate, [3, 3, 3, 3, 3]),
+      );
       expect(steady.adaptiveIntervalDays, closeTo(3.0, 0.2));
       expect(steady.confidence, PredictionConfidence.high);
     });
@@ -423,8 +516,10 @@ void main() {
         createEvent(DateTime(2026, 1, 20, 12)), // Tue
       ];
 
-      final result = WashPredictiveModel.predict(events,
-          today: DateTime(2026, 1, 20, 12));
+      final result = WashPredictiveModel.predict(
+        events,
+        today: DateTime(2026, 1, 20, 12),
+      );
 
       expect(result.preferredWeekday, DateTime.saturday);
       expect(result.adaptiveIntervalDays, closeTo(3.06, 0.01));
@@ -442,8 +537,10 @@ void main() {
         createEvent(DateTime(2026, 4, 1, 12)),
       ];
 
-      final result = WashPredictiveModel.predict(events,
-          today: DateTime(2026, 4, 1, 12));
+      final result = WashPredictiveModel.predict(
+        events,
+        today: DateTime(2026, 4, 1, 12),
+      );
 
       // The EWMA blend of exact 3.0 intervals lands within float epsilon of
       // the prior (0.3 * 3 + 0.7 * 3 = 2.9999999999999996 in binary).
