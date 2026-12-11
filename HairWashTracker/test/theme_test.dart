@@ -23,9 +23,15 @@ void main() {
     });
 
     test('snackbars use the inverse surface and the shared card radius', () {
-      final theme = AppTheme.getTheme(AppPresetTheme.warmCoral, Brightness.light);
+      final theme = AppTheme.getTheme(
+        AppPresetTheme.warmCoral,
+        Brightness.light,
+      );
 
-      expect(theme.snackBarTheme.backgroundColor, theme.colorScheme.inverseSurface);
+      expect(
+        theme.snackBarTheme.backgroundColor,
+        theme.colorScheme.inverseSurface,
+      );
       expect(
         theme.snackBarTheme.shape,
         RoundedRectangleBorder(
@@ -34,16 +40,25 @@ void main() {
       );
     });
 
-    test('getTheme generates useMaterial3 ThemeData with tonal colorScheme', () {
-      final lightTheme = AppTheme.getTheme(AppPresetTheme.warmCoral, Brightness.light);
-      expect(lightTheme.useMaterial3, isTrue);
-      expect(lightTheme.brightness, Brightness.light);
-      expect(lightTheme.colorScheme.primary, isNotNull);
+    test(
+      'getTheme generates useMaterial3 ThemeData with tonal colorScheme',
+      () {
+        final lightTheme = AppTheme.getTheme(
+          AppPresetTheme.warmCoral,
+          Brightness.light,
+        );
+        expect(lightTheme.useMaterial3, isTrue);
+        expect(lightTheme.brightness, Brightness.light);
+        expect(lightTheme.colorScheme.primary, isNotNull);
 
-      final darkTheme = AppTheme.getTheme(AppPresetTheme.warmCoral, Brightness.dark);
-      expect(darkTheme.useMaterial3, isTrue);
-      expect(darkTheme.brightness, Brightness.dark);
-    });
+        final darkTheme = AppTheme.getTheme(
+          AppPresetTheme.warmCoral,
+          Brightness.dark,
+        );
+        expect(darkTheme.useMaterial3, isTrue);
+        expect(darkTheme.brightness, Brightness.dark);
+      },
+    );
 
     test('All presets return distinct seed colors', () {
       final seeds = <Color>{};
@@ -55,9 +70,7 @@ void main() {
     });
 
     test('DynamicScheme override is respected in getTheme', () {
-      const customDynamic = ColorScheme.light(
-        primary: Color(0xFF123456),
-      );
+      const customDynamic = ColorScheme.light(primary: Color(0xFF123456));
 
       final theme = AppTheme.getTheme(
         AppPresetTheme.warmCoral,

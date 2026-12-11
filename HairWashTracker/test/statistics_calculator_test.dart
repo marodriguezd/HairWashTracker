@@ -38,8 +38,8 @@ void main() {
         WashEvent(date: DateTime(2026, 6, 15)), // Monday, Week 25
         WashEvent(date: DateTime(2026, 6, 16)), // Tuesday, Week 25
         WashEvent(date: DateTime(2026, 6, 22)), // Monday, Week 26
-        WashEvent(date: DateTime(2026, 7, 2)),  // Thursday, Week 27
-        WashEvent(date: DateTime(2026, 7, 3)),  // Friday, Week 27
+        WashEvent(date: DateTime(2026, 7, 2)), // Thursday, Week 27
+        WashEvent(date: DateTime(2026, 7, 3)), // Friday, Week 27
       ];
     });
 
@@ -50,16 +50,28 @@ void main() {
 
     test('getWashesForWeek returns correct count', () {
       // Week of June 15 to June 21 should have 2 washes
-      expect(StatisticsCalculator.getWashesForWeek(events, DateTime(2026, 6, 18)), 2);
+      expect(
+        StatisticsCalculator.getWashesForWeek(events, DateTime(2026, 6, 18)),
+        2,
+      );
 
       // Week of June 22 to June 28 should have 1 wash
-      expect(StatisticsCalculator.getWashesForWeek(events, DateTime(2026, 6, 22)), 1);
+      expect(
+        StatisticsCalculator.getWashesForWeek(events, DateTime(2026, 6, 22)),
+        1,
+      );
 
       // Week of June 29 to July 5 should have 2 washes
-      expect(StatisticsCalculator.getWashesForWeek(events, DateTime(2026, 7, 2)), 2);
+      expect(
+        StatisticsCalculator.getWashesForWeek(events, DateTime(2026, 7, 2)),
+        2,
+      );
 
       // Empty list returns 0
-      expect(StatisticsCalculator.getWashesForWeek([], DateTime(2026, 7, 2)), 0);
+      expect(
+        StatisticsCalculator.getWashesForWeek([], DateTime(2026, 7, 2)),
+        0,
+      );
     });
 
     test('getWashesForWeek excludes the Sunday before the week', () {
@@ -68,26 +80,41 @@ void main() {
       final wednesday = DateTime(2026, 6, 17);
 
       // The previous Sunday's noon event must not leak into Mon–Sun week 25.
-      expect(StatisticsCalculator.getWashesForWeek([sunday, monday], wednesday), 1);
+      expect(
+        StatisticsCalculator.getWashesForWeek([sunday, monday], wednesday),
+        1,
+      );
       expect(StatisticsCalculator.getWashesForWeek([sunday], wednesday), 0);
       // It still belongs to its own week.
       expect(
-          StatisticsCalculator.getWashesForWeek([sunday], DateTime(2026, 6, 14)), 1);
+        StatisticsCalculator.getWashesForWeek([sunday], DateTime(2026, 6, 14)),
+        1,
+      );
       // The following Monday is excluded from the previous week.
       expect(
-          StatisticsCalculator.getWashesForWeek([monday], DateTime(2026, 6, 14)),
-          0);
+        StatisticsCalculator.getWashesForWeek([monday], DateTime(2026, 6, 14)),
+        0,
+      );
     });
 
     test('getWashesForMonth returns correct count', () {
       // June 2026 should have 3 washes
-      expect(StatisticsCalculator.getWashesForMonth(events, DateTime(2026, 6, 10)), 3);
+      expect(
+        StatisticsCalculator.getWashesForMonth(events, DateTime(2026, 6, 10)),
+        3,
+      );
 
       // July 2026 should have 2 washes
-      expect(StatisticsCalculator.getWashesForMonth(events, DateTime(2026, 7, 31)), 2);
+      expect(
+        StatisticsCalculator.getWashesForMonth(events, DateTime(2026, 7, 31)),
+        2,
+      );
 
       // August 2026 should have 0 washes
-      expect(StatisticsCalculator.getWashesForMonth(events, DateTime(2026, 8, 1)), 0);
+      expect(
+        StatisticsCalculator.getWashesForMonth(events, DateTime(2026, 8, 1)),
+        0,
+      );
     });
 
     test('getAverageIntervalDays returns correct average', () {
@@ -98,10 +125,15 @@ void main() {
       // Jul 2 to Jul 3 = 1 day
       // Total days = 18. Number of intervals = 4. Average = 18 / 4 = 4.5.
       expect(StatisticsCalculator.getAverageIntervalDays(events), 4.5);
-      
+
       // Less than 2 events returns 0.0
       expect(StatisticsCalculator.getAverageIntervalDays([]), 0.0);
-      expect(StatisticsCalculator.getAverageIntervalDays([WashEvent(date: DateTime(2026, 7, 2))]), 0.0);
+      expect(
+        StatisticsCalculator.getAverageIntervalDays([
+          WashEvent(date: DateTime(2026, 7, 2)),
+        ]),
+        0.0,
+      );
     });
 
     test('getMedianIntervalDays returns correct median', () {
@@ -110,8 +142,12 @@ void main() {
 
       // Less than 2 events returns 0.0
       expect(StatisticsCalculator.getMedianIntervalDays([]), 0.0);
-      expect(StatisticsCalculator.getMedianIntervalDays(
-          [WashEvent(date: DateTime(2026, 7, 2))]), 0.0);
+      expect(
+        StatisticsCalculator.getMedianIntervalDays([
+          WashEvent(date: DateTime(2026, 7, 2)),
+        ]),
+        0.0,
+      );
     });
 
     test('consecutive days stay one day apart when the clock shifts', () {
@@ -136,8 +172,8 @@ void main() {
       // Odd number of intervals: [2, 3, 4, 5, 100] → median = 4 (not affected by 100)
       final outlierEvents = [
         WashEvent(date: DateTime(2026, 7, 1)),
-        WashEvent(date: DateTime(2026, 7, 3)),  // +2
-        WashEvent(date: DateTime(2026, 7, 6)),  // +3
+        WashEvent(date: DateTime(2026, 7, 3)), // +2
+        WashEvent(date: DateTime(2026, 7, 6)), // +3
         WashEvent(date: DateTime(2026, 7, 10)), // +4
         WashEvent(date: DateTime(2026, 7, 15)), // +5
         WashEvent(date: DateTime(2026, 10, 23)), // +100 ← outlier
@@ -147,7 +183,6 @@ void main() {
       // Average would be (2+3+4+5+100)/5 = 114/5 = 22.8
       expect(StatisticsCalculator.getAverageIntervalDays(outlierEvents), 22.8);
     });
-
   });
 
   group('StatisticsCalculator streaks', () {
@@ -163,16 +198,21 @@ void main() {
     }
 
     test('getIntervalsDays returns the civil-day gaps, oldest first', () {
-      expect(StatisticsCalculator.getIntervalsDays(history([3, 5, 2])),
-          [3, 5, 2]);
+      expect(StatisticsCalculator.getIntervalsDays(history([3, 5, 2])), [
+        3,
+        5,
+        2,
+      ]);
       expect(StatisticsCalculator.getIntervalsDays(history([])), isEmpty);
       expect(StatisticsCalculator.getIntervalsDays([]), isEmpty);
     });
 
     test('no washes and a single wash have trivial streaks', () {
       expect(StatisticsCalculator.getStreaks([]), (current: 0, best: 0));
-      expect(StatisticsCalculator.getStreaks(history([])),
-          (current: 1, best: 1));
+      expect(StatisticsCalculator.getStreaks(history([])), (
+        current: 1,
+        best: 1,
+      ));
     });
 
     test('a steady rhythm counts every wash in both streaks', () {
@@ -185,16 +225,18 @@ void main() {
       // The adaptive interval stays at 3 (rounded) for this history, so the
       // raw 10-day gap breaks the run even though the model winsorizes it
       // when estimating the rhythm: streaks judge the gaps as they happened.
-      final streaks =
-          StatisticsCalculator.getStreaks(history([3, 3, 3, 10, 3, 3]));
+      final streaks = StatisticsCalculator.getStreaks(
+        history([3, 3, 3, 10, 3, 3]),
+      );
       expect(streaks, (current: 3, best: 4));
     });
 
     test('a gap of exactly target + 1 stays on rhythm (grace day)', () {
       // Adaptive interval 3.4 rounds to a target of 3, so the closing
       // 4-day gap is target + 1 and the grace day keeps the streak alive.
-      final streaks =
-          StatisticsCalculator.getStreaks(history([3, 3, 3, 3, 3, 3, 4]));
+      final streaks = StatisticsCalculator.getStreaks(
+        history([3, 3, 3, 3, 3, 3, 4]),
+      );
       expect(streaks, (current: 8, best: 8));
     });
 
@@ -202,7 +244,8 @@ void main() {
       // Adaptive interval 3.22 rounds to a target of 3; the 5-day gap is
       // target + 2, one day past the grace day, so the run restarts there.
       final streaks = StatisticsCalculator.getStreaks(
-          history([3, 3, 3, 3, 3, 3, 5, 3, 3]));
+        history([3, 3, 3, 3, 3, 3, 5, 3, 3]),
+      );
       expect(streaks, (current: 3, best: 7));
     });
 
@@ -210,8 +253,9 @@ void main() {
       // Adaptive interval 3.6 rounds up to a target of 4, so with the grace
       // day a closing 5-day gap still counts as on rhythm. Judged against
       // the floored target (3 + 1) the same gap would break the streak.
-      final streaks =
-          StatisticsCalculator.getStreaks(history([3, 3, 3, 3, 3, 3, 5]));
+      final streaks = StatisticsCalculator.getStreaks(
+        history([3, 3, 3, 3, 3, 3, 5]),
+      );
       expect(streaks, (current: 8, best: 8));
     });
   });

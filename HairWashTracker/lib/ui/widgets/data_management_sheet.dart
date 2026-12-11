@@ -17,7 +17,9 @@ class DataManagementSheet extends StatelessWidget {
       showDragHandle: true,
       backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppTheme.radiusDialog)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppTheme.radiusDialog),
+        ),
       ),
       builder: (_) => const DataManagementSheet(),
     );
@@ -40,20 +42,26 @@ class DataManagementSheet extends StatelessWidget {
               child: Text(
                 strings.tr('dataTitle'),
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: colorScheme.onSurface,
-                    ),
+                  fontWeight: FontWeight.w600,
+                  color: colorScheme.onSurface,
+                ),
               ),
             ),
             const SizedBox(height: 8),
             ListTile(
-              leading: Icon(Icons.file_download_outlined, color: colorScheme.primary),
+              leading: Icon(
+                Icons.file_download_outlined,
+                color: colorScheme.primary,
+              ),
               title: Text(strings.tr('dataExport')),
               subtitle: Text(strings.tr('dataExportDesc')),
               onTap: () => _handleExport(context),
             ),
             ListTile(
-              leading: Icon(Icons.file_upload_outlined, color: colorScheme.primary),
+              leading: Icon(
+                Icons.file_upload_outlined,
+                color: colorScheme.primary,
+              ),
               title: Text(strings.tr('dataImport')),
               subtitle: Text(strings.tr('dataImportDesc')),
               onTap: () => _handleImport(context),
@@ -63,10 +71,16 @@ class DataManagementSheet extends StatelessWidget {
               child: Divider(),
             ),
             ListTile(
-              leading: Icon(Icons.delete_outline_rounded, color: colorScheme.error),
+              leading: Icon(
+                Icons.delete_outline_rounded,
+                color: colorScheme.error,
+              ),
               title: Text(
                 strings.tr('dataClearAll'),
-                style: TextStyle(color: colorScheme.error, fontWeight: FontWeight.w600),
+                style: TextStyle(
+                  color: colorScheme.error,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
               subtitle: Text(strings.tr('dataClearDesc')),
               onTap: () => _handleClearData(context),
@@ -128,7 +142,11 @@ class DataManagementSheet extends StatelessWidget {
             showAppSnackBar(messenger, controller.tr('msgCleared'));
           } catch (e) {
             Haptics.errorHaptic();
-            showAppSnackBar(messenger, 'Error clearing data: $e', isError: true);
+            showAppSnackBar(
+              messenger,
+              'Error clearing data: $e',
+              isError: true,
+            );
           }
         },
       ),

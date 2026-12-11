@@ -27,10 +27,10 @@ void main() {
 }
 
 ThemeMode _themeModeFor(AppThemeMode mode) => switch (mode) {
-      AppThemeMode.system => ThemeMode.system,
-      AppThemeMode.light => ThemeMode.light,
-      AppThemeMode.dark => ThemeMode.dark,
-    };
+  AppThemeMode.system => ThemeMode.system,
+  AppThemeMode.light => ThemeMode.light,
+  AppThemeMode.dark => ThemeMode.dark,
+};
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
@@ -54,14 +54,12 @@ class MyApp extends StatelessWidget {
               final light = AppTheme.getTheme(
                 controller.themePreset,
                 Brightness.light,
-                dynamicScheme:
-                    controller.useDynamicColor ? lightDynamic : null,
+                dynamicScheme: controller.useDynamicColor ? lightDynamic : null,
               );
               final dark = AppTheme.getTheme(
                 controller.themePreset,
                 Brightness.dark,
-                dynamicScheme:
-                    controller.useDynamicColor ? darkDynamic : null,
+                dynamicScheme: controller.useDynamicColor ? darkDynamic : null,
               );
               return MaterialApp(
                 title: 'Hair Wash Tracker',
@@ -74,8 +72,9 @@ class MyApp extends StatelessWidget {
                 // tooltips) throw "No MaterialLocalizations found" for any
                 // locale other than English.
                 localizationsDelegates: GlobalMaterialLocalizations.delegates,
-                supportedLocales:
-                    AppLanguage.supported.map((l) => l.locale).toList(),
+                supportedLocales: AppLanguage.supported
+                    .map((l) => l.locale)
+                    .toList(),
                 home: const HomePage(),
               );
             },

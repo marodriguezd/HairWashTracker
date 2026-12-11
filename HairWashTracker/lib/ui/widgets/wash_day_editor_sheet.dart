@@ -24,7 +24,9 @@ class WashDayEditorSheet extends StatefulWidget {
       isScrollControlled: true,
       backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppTheme.radiusDialog)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppTheme.radiusDialog),
+        ),
       ),
       builder: (_) => WashDayEditorSheet(day: day),
     );
@@ -47,8 +49,9 @@ class _WashDayEditorSheetState extends State<WashDayEditorSheet> {
     final events = controller.getEventsForDay(widget.day);
     final event = events.isEmpty ? null : events.first;
     _noteController = TextEditingController(text: event?.note ?? '');
-    _productsController =
-        TextEditingController(text: event?.products.join(', ') ?? '');
+    _productsController = TextEditingController(
+      text: event?.products.join(', ') ?? '',
+    );
   }
 
   @override
@@ -108,8 +111,8 @@ class _WashDayEditorSheetState extends State<WashDayEditorSheet> {
     // trust the controller over the copy captured when the sheet opened.
     final isWash = _isWash && controller.isWashDay(widget.day);
     final title = DateFormat.yMMMMEEEEd(
-            Localizations.localeOf(context).toLanguageTag())
-        .format(widget.day);
+      Localizations.localeOf(context).toLanguageTag(),
+    ).format(widget.day);
 
     return SafeArea(
       child: Padding(
@@ -129,9 +132,9 @@ class _WashDayEditorSheetState extends State<WashDayEditorSheet> {
               Text(
                 title,
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: colorScheme.onSurface,
-                    ),
+                  fontWeight: FontWeight.w600,
+                  color: colorScheme.onSurface,
+                ),
               ),
               const SizedBox(height: 16),
               if (!isWash)
@@ -171,7 +174,8 @@ class _WashDayEditorSheetState extends State<WashDayEditorSheet> {
                     TextButton(
                       onPressed: () => _removeWash(controller),
                       style: TextButton.styleFrom(
-                          foregroundColor: colorScheme.error),
+                        foregroundColor: colorScheme.error,
+                      ),
                       child: Text(controller.tr('dayRemoveWash')),
                     ),
                     const Spacer(),

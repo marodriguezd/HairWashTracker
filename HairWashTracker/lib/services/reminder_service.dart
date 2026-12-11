@@ -70,7 +70,7 @@ class ReminderService implements IReminderService {
   final NotificationGateway _gateway;
 
   ReminderService({NotificationGateway? gateway})
-      : _gateway = gateway ?? PluginNotificationGateway();
+    : _gateway = gateway ?? PluginNotificationGateway();
 
   @override
   Future<void> syncReminder({
@@ -178,8 +178,10 @@ class PluginNotificationGateway implements NotificationGateway {
   @override
   Future<bool> requestPermission() async {
     await _ensureInitialized();
-    final android = _plugin.resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin>();
+    final android = _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
     return await android?.requestNotificationsPermission() ?? false;
   }
 }

@@ -22,19 +22,29 @@ enum AppLanguage {
   Locale get locale => Locale(code);
 
   static const List<AppLanguage> supported = AppLanguage.values;
-
 }
 
 class AppLocalizations {
   AppLocalizations._();
 
-  static const List<String> supportedCodes = ['en', 'es', 'de', 'fr', 'it', 'zh'];
+  static const List<String> supportedCodes = [
+    'en',
+    'es',
+    'de',
+    'fr',
+    'it',
+    'zh',
+  ];
 
   /// Maps a raw locale language code (e.g. from the OS) to a supported
   /// app language. Regional variants fall back to their base language;
   /// Traditional Chinese script variants fall back to English rather than
   /// receiving Simplified text; anything unknown resolves to English.
-  static String systemDefaultCode([String? languageCode, String? scriptCode, String? countryCode]) {
+  static String systemDefaultCode([
+    String? languageCode,
+    String? scriptCode,
+    String? countryCode,
+  ]) {
     final lang = (languageCode ?? '').toLowerCase();
     switch (lang) {
       case 'en':
@@ -46,7 +56,10 @@ class AppLocalizations {
       case 'zh':
         final script = (scriptCode ?? '').toLowerCase();
         final country = (countryCode ?? '').toUpperCase();
-        if (script == 'hant' || country == 'TW' || country == 'HK' || country == 'MO') {
+        if (script == 'hant' ||
+            country == 'TW' ||
+            country == 'HK' ||
+            country == 'MO') {
           return 'en';
         }
         return 'zh';
@@ -70,7 +83,8 @@ class AppLocalizations {
   /// Keys defined for [code]. Comparing this against [keys] is what makes a
   /// missing translation detectable: [stringFor] would otherwise mask it by
   /// falling back to English.
-  static Set<String> keysFor(String code) => (_byCode[code] ?? _en).keys.toSet();
+  static Set<String> keysFor(String code) =>
+      (_byCode[code] ?? _en).keys.toSet();
 
   static const Map<String, String> _en = {
     'appTitle': 'Hair Wash Tracker',
@@ -86,7 +100,8 @@ class AppLocalizations {
     'msgCleared': 'All data has been cleared',
     'dataTitle': 'Data Management',
     'dataExportDesc': 'Save the full routine history as a versioned JSON file',
-    'dataImportDesc': 'Restore from a JSON backup; CSV backups from older versions also work',
+    'dataImportDesc':
+        'Restore from a JSON backup; CSV backups from older versions also work',
     'dataClearAll': 'Clear all data',
     'dataClearConfirm': 'Clear data',
     'dataClearDesc': 'Permanently erase all logged washes on device',
@@ -182,7 +197,8 @@ class AppLocalizations {
     'msgCleared': 'Todos los datos se han borrado',
     'dataTitle': 'Gestión de datos',
     'dataExportDesc': 'Guarda todo el historial como archivo JSON con versión',
-    'dataImportDesc': 'Restaura desde una copia JSON; también sirven los CSV de versiones anteriores',
+    'dataImportDesc':
+        'Restaura desde una copia JSON; también sirven los CSV de versiones anteriores',
     'dataClearAll': 'Borrar todos los datos',
     'dataClearConfirm': 'Borrar datos',
     'dataClearDesc': 'Borra permanentemente todos los lavados del dispositivo',
@@ -236,7 +252,8 @@ class AppLocalizations {
     'confLow': 'Confianza baja',
     'confMedium': 'Confianza media',
     'confHigh': 'Confianza alta',
-    'statsCalcDesc': 'Calculado con tu modelo de rutina EWMA y tu ritmo reciente',
+    'statsCalcDesc':
+        'Calculado con tu modelo de rutina EWMA y tu ritmo reciente',
     'statsCadence': 'Ritmo de rutina',
     'statsInterval': 'Intervalo',
     'statsEwma': 'Cadencia EWMA',
@@ -276,8 +293,10 @@ class AppLocalizations {
     'msgExported': 'Daten erfolgreich exportiert',
     'msgCleared': 'Alle Daten wurden gelöscht',
     'dataTitle': 'Datenverwaltung',
-    'dataExportDesc': 'Den gesamten Verlauf als versionierte JSON-Datei speichern',
-    'dataImportDesc': 'Aus einer JSON-Sicherung wiederherstellen; CSV aus älteren Versionen funktioniert auch',
+    'dataExportDesc':
+        'Den gesamten Verlauf als versionierte JSON-Datei speichern',
+    'dataImportDesc':
+        'Aus einer JSON-Sicherung wiederherstellen; CSV aus älteren Versionen funktioniert auch',
     'dataClearAll': 'Alle Daten löschen',
     'dataClearConfirm': 'Daten löschen',
     'dataClearDesc': 'Alle protokollierten Wäschen endgültig löschen',
@@ -303,7 +322,8 @@ class AppLocalizations {
     'setLangAuto': 'Automatisch (System)',
     'setReminders': 'Erinnerungen',
     'setReminderWashDay': 'Am Waschtag erinnern',
-    'setReminderDesc': 'Eine einzige Benachrichtigung am vorhergesagten Waschtag.',
+    'setReminderDesc':
+        'Eine einzige Benachrichtigung am vorhergesagten Waschtag.',
     'setReminderTime': 'Erinnerungszeit',
     'notifWashDayBody': 'Heute ist dein vorhergesagter Waschtag',
     'dayNote': 'Notiz',
@@ -331,7 +351,8 @@ class AppLocalizations {
     'confLow': 'Geringe Sicherheit',
     'confMedium': 'Mittlere Sicherheit',
     'confHigh': 'Hohe Sicherheit',
-    'statsCalcDesc': 'Aus deinem EWMA-Modell und deinem Waschrhythmus berechnet',
+    'statsCalcDesc':
+        'Aus deinem EWMA-Modell und deinem Waschrhythmus berechnet',
     'statsCadence': 'Waschrhythmus',
     'statsInterval': 'Intervall',
     'statsEwma': 'EWMA-Rhythmus',
@@ -371,8 +392,10 @@ class AppLocalizations {
     'msgExported': 'Données exportées avec succès',
     'msgCleared': 'Toutes les données ont été effacées',
     'dataTitle': 'Gestion des données',
-    'dataExportDesc': 'Enregistre tout l’historique dans un fichier JSON versionné',
-    'dataImportDesc': 'Restaurer depuis une sauvegarde JSON ; les CSV des versions précédentes fonctionnent aussi',
+    'dataExportDesc':
+        'Enregistre tout l’historique dans un fichier JSON versionné',
+    'dataImportDesc':
+        'Restaurer depuis une sauvegarde JSON ; les CSV des versions précédentes fonctionnent aussi',
     'dataClearAll': 'Tout effacer',
     'dataClearConfirm': 'Effacer les données',
     'dataClearDesc': 'Effacer définitivement tous les lavages enregistrés',
@@ -426,7 +449,8 @@ class AppLocalizations {
     'confLow': 'Confiance faible',
     'confMedium': 'Confiance moyenne',
     'confHigh': 'Confiance élevée',
-    'statsCalcDesc': 'Calculé à partir de votre modèle EWMA et de votre rythme récent',
+    'statsCalcDesc':
+        'Calculé à partir de votre modèle EWMA et de votre rythme récent',
     'statsCadence': 'Rythme habituel',
     'statsInterval': 'Intervalle',
     'statsEwma': 'Cadence EWMA',
@@ -467,7 +491,8 @@ class AppLocalizations {
     'msgCleared': 'Tutti i dati sono stati cancellati',
     'dataTitle': 'Gestione dati',
     'dataExportDesc': 'Salva tutto lo storico come file JSON con versione',
-    'dataImportDesc': 'Ripristina da un backup JSON; funzionano anche i CSV delle versioni precedenti',
+    'dataImportDesc':
+        'Ripristina da un backup JSON; funzionano anche i CSV delle versioni precedenti',
     'dataClearAll': 'Cancella tutti i dati',
     'dataClearConfirm': 'Cancella dati',
     'dataClearDesc': 'Cancella definitivamente tutti i lavaggi registrati',
