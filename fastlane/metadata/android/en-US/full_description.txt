@@ -1,0 +1,14 @@
+Hair Wash Tracker is a small, local-first app for keeping a gentle rhythm with your hair washing — no account, no cloud, no ads, no tracking. Everything stays on your device.
+
+Tap a day to log a wash. The app learns from your history and predicts when the next wash is due, adapting as your rhythm changes.
+
+Features:
+• Calendar log — one tap per day, with an optional note and the products you used
+• Statistics — washes per week and month, your current and best streak, and a chart of your recent intervals
+• Adaptive prediction — an EWMA model with trend and weekday affinity that rolls forward, so the suggested day is never in the past
+• Optional reminder on the predicted wash day (a single, inexact notification — no exact-alarm permissions)
+• Home-screen widget and launcher shortcut — see your last and next wash, and log today's wash without opening the app
+• Backup you own — export and import your full history as versioned JSON (CSV import supported)
+• Material 3 with dynamic color, dark mode, and six languages: English, Spanish, German, French, Italian and Chinese
+
+Free and open source (GPL-3.0). Works fully offline.

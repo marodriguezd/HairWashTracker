@@ -1,0 +1,1 @@
+First F-Droid listing, at the 1.1.1 feature set: calendar logging with notes and products per wash, weekly/monthly statistics with streaks and an interval chart, the adaptive next-wash prediction with an optional reminder, the home-screen widget and launcher shortcut, and versioned JSON backup (v2) with CSV import.
