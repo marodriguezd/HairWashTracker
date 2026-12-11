@@ -13,20 +13,27 @@ class StatisticsCalculator {
     final startOfWeek = _getStartOfWeek(date);
     // Calendar arithmetic rather than an absolute 7-day duration: across a DST
     // switch the duration lands on 23:00/01:00 and misplaces the boundary.
-    final endOfWeek =
-        DateTime(startOfWeek.year, startOfWeek.month, startOfWeek.day + 7);
+    final endOfWeek = DateTime(
+      startOfWeek.year,
+      startOfWeek.month,
+      startOfWeek.day + 7,
+    );
 
     return events
-        .where((event) =>
-            !event.date.isBefore(startOfWeek) &&
-            event.date.isBefore(endOfWeek))
+        .where(
+          (event) =>
+              !event.date.isBefore(startOfWeek) &&
+              event.date.isBefore(endOfWeek),
+        )
         .length;
   }
 
   static int getWashesForMonth(List<WashEvent> events, DateTime date) {
     return events
-        .where((event) =>
-            event.date.year == date.year && event.date.month == date.month)
+        .where(
+          (event) =>
+              event.date.year == date.year && event.date.month == date.month,
+        )
         .length;
   }
 
@@ -38,7 +45,10 @@ class StatisticsCalculator {
 
     var totalDays = 0.0;
     for (int i = 0; i < sortedEvents.length - 1; i++) {
-      totalDays += _intervalDays(sortedEvents[i].date, sortedEvents[i + 1].date);
+      totalDays += _intervalDays(
+        sortedEvents[i].date,
+        sortedEvents[i + 1].date,
+      );
     }
 
     return totalDays / (sortedEvents.length - 1);
@@ -55,7 +65,9 @@ class StatisticsCalculator {
 
     final intervals = <double>[];
     for (int i = 0; i < sortedEvents.length - 1; i++) {
-      intervals.add(_intervalDays(sortedEvents[i].date, sortedEvents[i + 1].date));
+      intervals.add(
+        _intervalDays(sortedEvents[i].date, sortedEvents[i + 1].date),
+      );
     }
 
     intervals.sort();

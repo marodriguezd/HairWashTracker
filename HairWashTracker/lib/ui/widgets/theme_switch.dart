@@ -31,9 +31,7 @@ class ThemeSwitch extends StatelessWidget {
       ],
       selected: {themeMode},
       showSelectedIcon: false,
-      style: SegmentedButton.styleFrom(
-        visualDensity: VisualDensity.compact,
-      ),
+      style: SegmentedButton.styleFrom(visualDensity: VisualDensity.compact),
       onSelectionChanged: (selection) {
         Haptics.selectionHaptic();
         context.read<AppController>().setThemeMode(selection.first);

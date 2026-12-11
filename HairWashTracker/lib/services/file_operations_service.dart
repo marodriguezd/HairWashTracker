@@ -17,8 +17,8 @@ abstract class IFileOperations {
 
 /// Hands generated files to the platform share sheet. Injectable so the
 /// temp-file cleanup can be tested without the share plugin's platform channel.
-typedef FileShareCallback = Future<void> Function(
-    List<XFile> files, String text);
+typedef FileShareCallback =
+    Future<void> Function(List<XFile> files, String text);
 
 class FileOperationsService implements IFileOperations {
   /// Current backup schema. Import accepts every version up to this one.
@@ -91,7 +91,8 @@ class FileOperationsService implements IFileOperations {
     // it is safer than restoring a partial history.
     if (version > backupVersion) {
       throw FormatException(
-          'Backup version $version is newer than the supported $backupVersion');
+        'Backup version $version is newer than the supported $backupVersion',
+      );
     }
 
     final events = decoded['events'];
@@ -130,9 +131,11 @@ class FileOperationsService implements IFileOperations {
         continue;
       }
       // Noon anchor keeps the calendar day stable across DST boundaries.
-      events.add(WashEvent(
-        date: DateTime(parsed.year, parsed.month, parsed.day, 12, 0, 0),
-      ));
+      events.add(
+        WashEvent(
+          date: DateTime(parsed.year, parsed.month, parsed.day, 12, 0, 0),
+        ),
+      );
     }
     return events;
   }

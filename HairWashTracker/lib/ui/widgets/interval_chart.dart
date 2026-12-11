@@ -46,8 +46,10 @@ class IntervalChart extends StatelessWidget {
             // Bars share the available width when they fit and scroll
             // sideways when they do not, so twelve bars never crush into
             // each other on a narrow phone.
-            final width =
-                math.max(constraints.maxWidth, shown.length * _barSlotWidth);
+            final width = math.max(
+              constraints.maxWidth,
+              shown.length * _barSlotWidth,
+            );
             return SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: SizedBox(
@@ -84,17 +86,18 @@ class IntervalChart extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     // A zero-height bar would vanish; intervals are at least one day, but
     // the floor also keeps a one-day bar visible next to a long gap.
-    final height =
-        maxDays == 0 ? 4.0 : math.max(4.0, _barAreaHeight * days / maxDays);
+    final height = maxDays == 0
+        ? 4.0
+        : math.max(4.0, _barAreaHeight * days / maxDays);
 
     return Column(
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
         Text(
           '$days',
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant),
         ),
         const SizedBox(height: 4),
         Container(
@@ -104,9 +107,7 @@ class IntervalChart extends StatelessWidget {
             // The latest interval is the one the prediction reacts to, so
             // it takes the tertiary accent while history stays primary.
             color: isLatest ? colorScheme.tertiary : colorScheme.primary,
-            borderRadius: const BorderRadius.vertical(
-              top: Radius.circular(4),
-            ),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
           ),
         ),
       ],

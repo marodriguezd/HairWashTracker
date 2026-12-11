@@ -46,7 +46,9 @@ class SharedPreferencesRepository implements IDataRepository {
   /// corrupt payload is kept, because it is the closest evidence of what the
   /// store originally held; later corruption adds nothing.
   static Future<void> _quarantine(
-      SharedPreferences prefs, String rawContent) async {
+    SharedPreferences prefs,
+    String rawContent,
+  ) async {
     if (prefs.getString(_quarantineKey) == null) {
       await prefs.setString(_quarantineKey, rawContent);
     }

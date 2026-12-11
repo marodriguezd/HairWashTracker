@@ -35,8 +35,7 @@ class MockDataRepository implements IDataRepository {
 /// A repository whose store wipe fails, as a full disk or a plugin error would.
 class ThrowingClearRepository extends MockDataRepository {
   @override
-  Future<void> clearWashEvents() async =>
-      throw Exception('store wipe failed');
+  Future<void> clearWashEvents() async => throw Exception('store wipe failed');
 }
 
 class MockFileOperations implements IFileOperations {
@@ -160,29 +159,34 @@ void main() {
       expect(mockRepository.saveCalled, isTrue);
     });
 
-    test('setWashDetails replaces details on an existing wash and persists',
-        () async {
-      await Future.delayed(Duration.zero);
-      final day = DateTime(2026, 7, 2);
-      controller.toggleWashDay(day);
-      mockRepository.saveCalled = false;
+    test(
+      'setWashDetails replaces details on an existing wash and persists',
+      () async {
+        await Future.delayed(Duration.zero);
+        final day = DateTime(2026, 7, 2);
+        controller.toggleWashDay(day);
+        mockRepository.saveCalled = false;
 
-      controller.setWashDetails(day,
-          note: 'Felt light', products: ['Shampoo', 'Hair mask']);
+        controller.setWashDetails(
+          day,
+          note: 'Felt light',
+          products: ['Shampoo', 'Hair mask'],
+        );
 
-      final event = controller.getEventsForDay(day).single;
-      expect(event.date, DateTime(2026, 7, 2, 12));
-      expect(event.note, 'Felt light');
-      expect(event.products, ['Shampoo', 'Hair mask']);
-      expect(controller.hasWashDetails(day), isTrue);
-      expect(mockRepository.saveCalled, isTrue);
-      expect(mockRepository.events.single.note, 'Felt light');
+        final event = controller.getEventsForDay(day).single;
+        expect(event.date, DateTime(2026, 7, 2, 12));
+        expect(event.note, 'Felt light');
+        expect(event.products, ['Shampoo', 'Hair mask']);
+        expect(controller.hasWashDetails(day), isTrue);
+        expect(mockRepository.saveCalled, isTrue);
+        expect(mockRepository.events.single.note, 'Felt light');
 
-      // Clearing the fields clears the details, not the wash.
-      controller.setWashDetails(day, note: '  ', products: const []);
-      expect(controller.getEventsForDay(day).single.hasDetails, isFalse);
-      expect(controller.isWashDay(day), isTrue);
-    });
+        // Clearing the fields clears the details, not the wash.
+        controller.setWashDetails(day, note: '  ', products: const []);
+        expect(controller.getEventsForDay(day).single.hasDetails, isFalse);
+        expect(controller.isWashDay(day), isTrue);
+      },
+    );
 
     test('setWashDetails never creates a wash day', () async {
       await Future.delayed(Duration.zero);
@@ -242,46 +246,65 @@ void main() {
       await controller.exportData();
 
       expect(mockFileOps.shareCalled, isTrue);
-      expect(mockFileOps.sharedFilename, startsWith('hair_wash_tracker_backup_'));
+      expect(
+        mockFileOps.sharedFilename,
+        startsWith('hair_wash_tracker_backup_'),
+      );
       expect(mockFileOps.sharedFilename, endsWith('.json'));
     });
 
-    test('averageInterval, medianInterval and nextRecommendedWashDate expose correct values', () async {
-      await Future.delayed(Duration.zero);
-      expect(controller.averageInterval, 0.0);
-      expect(controller.medianInterval, 0.0);
-      expect(controller.nextRecommendedWashDate, isNull);
+    test(
+      'averageInterval, medianInterval and nextRecommendedWashDate expose correct values',
+      () async {
+        await Future.delayed(Duration.zero);
+        expect(controller.averageInterval, 0.0);
+        expect(controller.medianInterval, 0.0);
+        expect(controller.nextRecommendedWashDate, isNull);
 
-      controller.toggleWashDay(DateTime(2026, 7, 2));
-      expect(controller.averageInterval, 0.0);
-      expect(controller.medianInterval, 0.0);
-      // Single event: uses prior of 3 days
-      expect(controller.nextRecommendedWashDate, isNotNull);
-      expect(controller.nextRecommendedWashDate!.isAfter(DateTime(2026, 7, 2, 12, 0, 0)), isTrue);
+        controller.toggleWashDay(DateTime(2026, 7, 2));
+        expect(controller.averageInterval, 0.0);
+        expect(controller.medianInterval, 0.0);
+        // Single event: uses prior of 3 days
+        expect(controller.nextRecommendedWashDate, isNotNull);
+        expect(
+          controller.nextRecommendedWashDate!.isAfter(
+            DateTime(2026, 7, 2, 12, 0, 0),
+          ),
+          isTrue,
+        );
 
-      controller.toggleWashDay(DateTime(2026, 7, 6)); // 4 days later
-      expect(controller.averageInterval, 4.0);
-      expect(controller.medianInterval, 4.0); // same as avg for 1 interval
-      // With EWMA, next wash should be after the last wash
-      expect(controller.nextRecommendedWashDate, isNotNull);
-      expect(controller.nextRecommendedWashDate!.isAfter(DateTime(2026, 7, 6, 12, 0, 0)), isTrue);
-    });
+        controller.toggleWashDay(DateTime(2026, 7, 6)); // 4 days later
+        expect(controller.averageInterval, 4.0);
+        expect(controller.medianInterval, 4.0); // same as avg for 1 interval
+        // With EWMA, next wash should be after the last wash
+        expect(controller.nextRecommendedWashDate, isNotNull);
+        expect(
+          controller.nextRecommendedWashDate!.isAfter(
+            DateTime(2026, 7, 6, 12, 0, 0),
+          ),
+          isTrue,
+        );
+      },
+    );
 
-    test('predictedWashDates returns predictions from last wash forward', () async {
-      await Future.delayed(Duration.zero);
-      expect(controller.predictedWashDates, isEmpty);
+    test(
+      'predictedWashDates returns predictions from last wash forward',
+      () async {
+        await Future.delayed(Duration.zero);
+        expect(controller.predictedWashDates, isEmpty);
 
-      controller.toggleWashDay(DateTime(2026, 7, 2));
-      controller.toggleWashDay(DateTime(2026, 7, 5)); // 3-day interval
+        controller.toggleWashDay(DateTime(2026, 7, 2));
+        controller.toggleWashDay(DateTime(2026, 7, 5)); // 3-day interval
 
-      final predicted = controller.predictedWashDates;
-      expect(predicted, isNotEmpty);
+        final predicted = controller.predictedWashDates;
+        expect(predicted, isNotEmpty);
 
-      // All predictions should be after the last wash
-      for (final date in predicted) {
-        expect(date.isAfter(DateTime(2026, 7, 5, 12, 0, 0)), isTrue);
-      }
-    });
+        // All predictions should be after the last wash
+        for (final date in predicted) {
+          expect(date.isAfter(DateTime(2026, 7, 5, 12, 0, 0)), isTrue);
+        }
+      },
+    );
 
     test('isPredictedWashDay returns true for predicted dates', () async {
       await Future.delayed(Duration.zero);
@@ -470,24 +493,26 @@ void main() {
       expect(reminders.lastEnabled, isFalse);
     });
 
-    test('toggling a wash day resyncs the reminder with the new prediction',
-        () async {
-      final reminders = FakeReminderService();
-      final withReminders = AppController(
-        repository: MockDataRepository(),
-        fileOperations: MockFileOperations(),
-        reminderService: reminders,
-      );
-      await Future.delayed(Duration.zero);
-      await withReminders.setRemindersEnabled(true);
-      reminders.syncCalls = 0;
+    test(
+      'toggling a wash day resyncs the reminder with the new prediction',
+      () async {
+        final reminders = FakeReminderService();
+        final withReminders = AppController(
+          repository: MockDataRepository(),
+          fileOperations: MockFileOperations(),
+          reminderService: reminders,
+        );
+        await Future.delayed(Duration.zero);
+        await withReminders.setRemindersEnabled(true);
+        reminders.syncCalls = 0;
 
-      withReminders.toggleWashDay(DateTime(2026, 7, 2));
-      await Future.delayed(Duration.zero);
+        withReminders.toggleWashDay(DateTime(2026, 7, 2));
+        await Future.delayed(Duration.zero);
 
-      expect(reminders.syncCalls, greaterThanOrEqualTo(1));
-      expect(reminders.lastNextWashDate, isNotNull);
-    });
+        expect(reminders.syncCalls, greaterThanOrEqualTo(1));
+        expect(reminders.lastNextWashDate, isNotNull);
+      },
+    );
 
     test('clearAllData resyncs the reminder with no prediction', () async {
       final reminders = FakeReminderService();

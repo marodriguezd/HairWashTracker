@@ -40,10 +40,10 @@ class SettingsPage extends StatelessWidget {
         Text(
           controller.tr('setLanguage'),
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: Theme.of(context).colorScheme.primary,
-                fontWeight: FontWeight.w500,
-                letterSpacing: 0.75,
-              ),
+            color: Theme.of(context).colorScheme.primary,
+            fontWeight: FontWeight.w500,
+            letterSpacing: 0.75,
+          ),
         ),
         const SizedBox(height: 8),
         Card(
@@ -55,13 +55,15 @@ class SettingsPage extends StatelessWidget {
                 Text(
                   controller.tr('setLanguageDesc'),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   initialValue: controller.languageCode,
-                  decoration: const InputDecoration(border: OutlineInputBorder()),
+                  decoration: const InputDecoration(
+                    border: OutlineInputBorder(),
+                  ),
                   items: [
                     DropdownMenuItem(
                       value: LanguagePreference.auto,
@@ -88,10 +90,10 @@ class SettingsPage extends StatelessWidget {
         Text(
           controller.tr('setAppearance'),
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: Theme.of(context).colorScheme.primary,
-                fontWeight: FontWeight.w500,
-                letterSpacing: 0.75,
-              ),
+            color: Theme.of(context).colorScheme.primary,
+            fontWeight: FontWeight.w500,
+            letterSpacing: 0.75,
+          ),
         ),
         const SizedBox(height: 8),
         const Card(
@@ -104,10 +106,10 @@ class SettingsPage extends StatelessWidget {
         Text(
           controller.tr('setAccent'),
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: Theme.of(context).colorScheme.primary,
-                fontWeight: FontWeight.w500,
-                letterSpacing: 0.75,
-              ),
+            color: Theme.of(context).colorScheme.primary,
+            fontWeight: FontWeight.w500,
+            letterSpacing: 0.75,
+          ),
         ),
         const SizedBox(height: 8),
         Consumer<AppController>(
@@ -140,35 +142,34 @@ class SettingsPage extends StatelessWidget {
                     },
                   ),
                   const Divider(height: 1, indent: 16, endIndent: 16),
-                  ...AppPresetTheme.values.map(
-                    (preset) {
-                      final selected = !controller.useDynamicColor &&
-                          controller.themePreset == preset;
-                      final seed = AppTheme.getSeedColor(preset);
-                      return _AccentTile(
-                        title: presetLabel(preset, controller),
-                        selected: selected,
-                        leading: Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: seed,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: selected
-                                  ? scheme.primary
-                                  : scheme.outlineVariant.withValues(alpha: 0.5),
-                              width: selected ? 2.5 : 1,
-                            ),
+                  ...AppPresetTheme.values.map((preset) {
+                    final selected =
+                        !controller.useDynamicColor &&
+                        controller.themePreset == preset;
+                    final seed = AppTheme.getSeedColor(preset);
+                    return _AccentTile(
+                      title: presetLabel(preset, controller),
+                      selected: selected,
+                      leading: Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: seed,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: selected
+                                ? scheme.primary
+                                : scheme.outlineVariant.withValues(alpha: 0.5),
+                            width: selected ? 2.5 : 1,
                           ),
                         ),
-                        onTap: () {
-                          Haptics.selectionHaptic();
-                          controller.setThemePreset(preset);
-                        },
-                      );
-                    },
-                  ),
+                      ),
+                      onTap: () {
+                        Haptics.selectionHaptic();
+                        controller.setThemePreset(preset);
+                      },
+                    );
+                  }),
                 ],
               ),
             );
@@ -178,10 +179,10 @@ class SettingsPage extends StatelessWidget {
         Text(
           controller.tr('setReminders'),
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: Theme.of(context).colorScheme.primary,
-                fontWeight: FontWeight.w500,
-                letterSpacing: 0.75,
-              ),
+            color: Theme.of(context).colorScheme.primary,
+            fontWeight: FontWeight.w500,
+            letterSpacing: 0.75,
+          ),
         ),
         const SizedBox(height: 8),
         Card(

@@ -22,7 +22,12 @@ class ConfirmationDialog extends StatelessWidget {
   /// Localized label with an English fallback when no [AppController] is
   /// available (e.g. bare widget tests). Defaults stay English-only so the
   /// dialog never renders blank.
-  String _label(BuildContext context, String key, String? override, String fallback) {
+  String _label(
+    BuildContext context,
+    String key,
+    String? override,
+    String fallback,
+  ) {
     if (override != null) return override;
     try {
       return Provider.of<AppController>(context, listen: false).tr(key);
