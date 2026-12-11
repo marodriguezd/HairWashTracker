@@ -1,0 +1,14 @@
+Hair Wash Tracker è una piccola app local-first per mantenere un ritmo tranquillo con il lavaggio dei capelli: nessun account, nessun cloud, nessuna pubblicità, nessun tracciamento. Tutto resta sul tuo dispositivo.
+
+Tocca un giorno per registrare un lavaggio. L'app impara dalla tua cronologia e prevede quando è il momento del prossimo, adattandosi quando il tuo ritmo cambia.
+
+Funzioni:
+• Calendario dei lavaggi: un tocco al giorno, con nota facoltativa e i prodotti usati
+• Statistiche: lavaggi per settimana e mese, la serie attuale e la migliore, e un grafico degli intervalli recenti
+• Previsione adattiva: un modello EWMA con tendenza e affinità per giorno della settimana che avanza sempre, così il giorno suggerito non è mai nel passato
+• Promemoria facoltativo il giorno del lavaggio previsto (una sola notifica non esatta, senza permessi di sveglia esatta)
+• Widget nella schermata iniziale e scorciatoia del launcher: vedi l'ultimo e il prossimo lavaggio e registra quello di oggi senza aprire l'app
+• Backup tuoi: esporta e importa tutta la cronologia in JSON versionato (importazione CSV supportata)
+• Material 3 con colore dinamico, modalità scura e sei lingue: inglese, spagnolo, tedesco, francese, italiano e cinese
+
+Software libero e open source (GPL-3.0). Funziona completamente offline.

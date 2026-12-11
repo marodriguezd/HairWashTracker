@@ -1,0 +1,40 @@
+# DRAFT recipe for the fdroiddata repository (metadata/com.marodriguezd.hairwashtracker.yml).
+# Not used by this repo's own builds. Validate the flutter srclib tag and
+# the build commands against fdroiddata's current documentation when
+# submitting; Flutter recipes there evolve with the buildserver.
+Categories:
+  - Sports & Health
+License: GPL-3.0-only
+AuthorName: Miguel Ángel Rodríguez Dalí
+AuthorEmail: ''
+SourceCode: https://github.com/marodriguezd/HairWashTracker
+IssueTracker: https://github.com/marodriguezd/HairWashTracker/issues
+Changelog: https://github.com/marodriguezd/HairWashTracker/releases
+
+AutoName: Hair Wash Tracker
+
+RepoType: git
+Repo: https://github.com/marodriguezd/HairWashTracker.git
+
+Builds:
+  - versionName: 1.1.1
+    versionCode: 4
+    commit: v1.1.1
+    subdir: HairWashTracker
+    sudo:
+      - apt-get update
+      - apt-get install -y openjdk-21-jdk-headless
+    srclibs:
+      - flutter@3.47.7
+    prebuild:
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter pub get
+    build:
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter build apk --release
+    output: build/app/outputs/flutter-apk/app-release.apk
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 1.1.1
+CurrentVersionCode: 4
