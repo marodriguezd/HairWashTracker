@@ -1,57 +1,69 @@
 # About — Hair Wash Tracker
 
-## Overview
-
-Hair Wash Tracker is a local-first mobile application for tracking a hair-wash
-routine. Users tap calendar days to log washes, review weekly and monthly
-statistics, and receive adaptive predictions for the next recommended wash.
-There is no account, no cloud, and no network usage: all data lives on the
-device with an optional versioned JSON backup through the system share sheet
-(legacy CSV copies still import).
+Local-first mobile app for tracking a hair-wash routine. Users tap
+calendar days to log washes, review weekly and monthly statistics, and
+receive adaptive predictions for the next recommended wash. There is no
+account, no cloud and no network usage: all data lives on the device,
+with an optional versioned JSON backup through the system share sheet
+(legacy 1.0.x CSV still imports).
 
 - **Status:** stable (`main` branch)
-- **Version:** `1.1.1+4` (single source: `HairWashTracker/pubspec.yaml`)
+- **Version:** lives only in `HairWashTracker/pubspec.yaml` (the
+  release workflow refuses a tag that does not match it)
 - **License:** GNU General Public License v3.0 only ([LICENSE](LICENSE))
-- **Languages:** six UI languages — English, Spanish, German, French, Italian
-  and Simplified Chinese — with matching docs (`README*.md`)
+- **Identity:** `com.marodriguezd.hairwashtracker`
+- **Languages:** six UI languages — English, Spanish, German, French,
+  Italian and Simplified Chinese — with matching docs (`README*.md`)
 
 ## Features
 
-- Interactive month calendar with wash-day marking and predicted-date hints
-- Weekly, monthly, and all-time counters plus average and median intervals
-- Current and best wash streaks, judged against the adaptive rhythm, and a bar chart of the latest intervals
-- Adaptive next-wash prediction (EWMA interval + trend + weekday affinity)
-- Optional wash-day reminder: one notification on the predicted wash day at a chosen time (off by default; inexact scheduling, permission requested only when enabled)
-- Light/dark/system themes with four seed presets and Android dynamic color
-- Adaptive navigation: bottom bar on phones, side rail on large screens
-- Optional per-wash note and products, edited by long-pressing a calendar day
-- Home-screen widget (last/next wash with a wash-today button) and a launcher shortcut that toggles today's wash
-- Versioned JSON backup export (schema v2, carrying the per-wash details),
-  JSON v1 or legacy-CSV restore, and full data wipe from the data sheet
+- Interactive month calendar with wash-day marking and predicted-date
+  hints; per-wash note and products, edited by long-pressing a day
+- Adaptive next-wash prediction (EWMA interval + trend + weekday
+  affinity), always rolled forward to today or later
+- Optional wash-day reminder: one notification on the predicted wash
+  day at a chosen time (off by default, inexact scheduling)
+- Weekly, monthly and all-time counters; average and median intervals;
+  current and best wash streaks against the adaptive rhythm; bar chart
+  of the latest intervals
+- Home-screen widget (last wash, next predicted wash, a wash-today
+  button that works with the app closed) and a launcher shortcut that
+  toggles today's wash
+- Light/dark/system themes, four seed presets and Android dynamic
+  color; adaptive navigation (bottom bar on phones, side rail on large
+  screens)
+- Versioned JSON backup (schema v2, carrying the per-wash details);
+  restores v1 backups, the bare 1.0.x JSON list and the 1.0.x CSV;
+  full data wipe. Android Auto Backup is disabled — data leaves the
+  device only through this manual backup
 
 ## Tech stack
 
 | Area | Technology |
 | --- | --- |
-| Language / SDK | Dart / Flutter 3.47 (`stable`) |
+| Language / SDK | Dart / Flutter (stable; CI pins the exact version) |
 | UI system | Material 3 (`useMaterial3`, tonal surfaces, dynamic color) |
 | State | `provider` (`AppController`, single `ChangeNotifier`) |
 | Storage | `shared_preferences` (JSON event store) |
 | Calendar | `table_calendar` |
 | Sharing / files | `share_plus`, `file_picker` |
 | Notifications / widget | `flutter_local_notifications` (+ `timezone`, `flutter_timezone`), `home_widget`, `quick_actions` |
-| Android build | AGP 9.1.0, Kotlin 2.4.0, Gradle 9.3.1, NDK (Flutter default), Java 17 |
-| Tests | `flutter_test` (172 tests) |
+| Android build | AGP 9.1.0, Kotlin 2.4.0, Gradle 9.3.1, Java 17, API 36 / minSdk 24 |
+| Tests | `flutter_test` (unit, widget and file-contract suites in `test/`) |
+
+Dependency pins that matter are documented, with their reasons, in
+`HairWashTracker/pubspec.yaml` and in [AGENTS.md](AGENTS.md) §3;
+`pubspec.lock` is committed so release builds are reproducible.
 
 ## Repository layout
 
 ```text
 README*.md                 Product documentation (EN, ES, DE, FR, IT, ZH)
 ABOUT.md                   This overview
-AGENTS.md                  Agent working contract
+AGENTS.md                  Agent working contract (rules + their enforcement)
 LICENSE                    GPL-3.0-only, full text
 HairWashTracker/           Flutter project (lib/, test/, android/, assets/)
-.github/workflows/         test, build-debug, build-release pipelines
+.github/workflows/         test, build-debug and build-release pipelines
 ```
 
 ## Getting started
@@ -68,33 +80,35 @@ flutter build apk --debug   # debug APK
 ```bash
 cd HairWashTracker
 flutter analyze             # must report no issues
-flutter test                # 172 tests, must all pass
+flutter test                # must all pass
 ```
 
-Continuous integration (`.github/workflows/`):
+Continuous integration (`.github/workflows/`, actions pinned by SHA):
 
 - `test.yml` — `flutter analyze` + `flutter test` on push/PR to `main`
 - `build-debug.yml` — debug APK on push/PR to `main`
-- `build-release.yml` — on `v*` tags (and manual dispatch): signed release
-  APK, signature and SHA-256 checks, then an emulator smoke test that installs
-  the artifact, launches it and fails if startup persistence errors appear. The
-  GitHub Release is created only after that smoke test passes.
+- `build-release.yml` — on `v*` tags (and manual dispatch): verifies
+  the tag matches the pubspec version, builds the signed release APK,
+  checks signature and SHA-256, smoke-tests the artifact on an
+  emulator (install, launch, startup persistence), and only then
+  creates the GitHub Release
+
+What CI cannot validate is listed in [AGENTS.md](AGENTS.md) §6:
+physical-device behavior, real notification delivery, the widget and
+shortcut on hardware, keystore custody, non-Android targets and any
+store listing.
 
 ## Release process
 
-Releases are cut by pushing a version tag; the release workflow builds and
-publishes `HairWashTracker-<version>.apk` with a matching `.sha256` file.
-Tags and GitHub Releases are immutable and are never created, moved, or
-deleted by automation without an explicit owner request.
-
-From the repository settings the following cannot be validated by CI: the
-keystore contents (only the resulting signature), physical-device behaviour
-(dynamic color, haptics, share sheet), non-Android targets, and any store
-listing or rollout.
+Releases are cut by pushing a version tag; the workflow publishes
+`HairWashTracker-<version>.apk` with a matching `.sha256` file once
+the smoke test passes. Tags and GitHub Releases are immutable and are
+never created, moved or deleted by automation without an explicit
+owner request.
 
 ## Contributing
 
-- Follow [AGENTS.md](AGENTS.md): minimal diffs, English `why`-comments,
+- Follow [AGENTS.md](AGENTS.md): minimal diffs, English *why*-comments,
   Material 3 tokens (no hardcoded colors, no shadow-based elevation),
   tests updated alongside behavior changes.
 - Do not commit generated output (`build/`, `.dart_tool/`, `.gradle/`),
