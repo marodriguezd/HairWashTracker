@@ -21,6 +21,7 @@ device with an optional versioned JSON backup through the system share sheet
 - Weekly, monthly, and all-time counters plus average and median intervals
 - Current and best wash streaks, judged against the adaptive rhythm, and a bar chart of the latest intervals
 - Adaptive next-wash prediction (EWMA interval + trend + weekday affinity)
+- Optional wash-day reminder: one notification on the predicted wash day at a chosen time (off by default; inexact scheduling, permission requested only when enabled)
 - Light/dark/system themes with four seed presets and Android dynamic color
 - Adaptive navigation: bottom bar on phones, side rail on large screens
 - Optional per-wash note and products, edited by long-pressing a calendar day
@@ -38,8 +39,9 @@ device with an optional versioned JSON backup through the system share sheet
 | Storage | `shared_preferences` (JSON event store) |
 | Calendar | `table_calendar` |
 | Sharing / files | `share_plus`, `file_picker` |
+| Notifications / widget | `flutter_local_notifications` (+ `timezone`, `flutter_timezone`), `home_widget`, `quick_actions` |
 | Android build | AGP 9.1.0, Kotlin 2.4.0, Gradle 9.3.1, NDK (Flutter default), Java 17 |
-| Tests | `flutter_test` (111 tests) |
+| Tests | `flutter_test` (172 tests) |
 
 ## Repository layout
 
@@ -66,7 +68,7 @@ flutter build apk --debug   # debug APK
 ```bash
 cd HairWashTracker
 flutter analyze             # must report no issues
-flutter test                # 111 tests, must all pass
+flutter test                # 172 tests, must all pass
 ```
 
 Continuous integration (`.github/workflows/`):
