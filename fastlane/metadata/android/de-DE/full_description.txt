@@ -1,0 +1,14 @@
+Hair Wash Tracker ist eine kleine, lokal-first App, um in einem ruhigen Rhythmus Haare zu waschen – ohne Konto, ohne Cloud, ohne Werbung, ohne Tracking. Alles bleibt auf Ihrem Gerät.
+
+Tippen Sie auf einen Tag, um eine Wäsche einzutragen. Die App lernt aus Ihrem Verlauf und sagt voraus, wann die nächste Wäsche fällig ist, und passt sich an, wenn sich Ihr Rhythmus ändert.
+
+Funktionen:
+• Kalender-Protokoll – ein Tipp pro Tag, mit optionaler Notiz und den verwendeten Produkten
+• Statistiken – Wäschen pro Woche und Monat, aktuelle und beste Serie sowie ein Diagramm Ihrer letzten Intervalle
+• Adaptive Vorhersage – ein EWMA-Modell mit Trend und Wochentag-Affinität, das immer vorwärts läuft, sodass der vorgeschlagene Tag nie in der Vergangenheit liegt
+• Optionale Erinnerung am vorhergesagten Waschtag (eine einzige, ungenaue Benachrichtigung – keine Berechtigung für exakte Alarme)
+• Widget auf dem Startbildschirm und Launcher-Verknüpfung – letzte und nächste Wäsche sehen und die heutige eintragen, ohne die App zu öffnen
+• Backups in Ihrer Hand – exportieren und importieren Sie Ihren gesamten Verlauf als versioniertes JSON (CSV-Import wird unterstützt)
+• Material 3 mit dynamischer Farbe, Dunkelmodus und sechs Sprachen: Englisch, Spanisch, Deutsch, Französisch, Italienisch und Chinesisch
+
+Freie und offene Software (GPL-3.0). Funktioniert vollständig offline.
