@@ -79,13 +79,12 @@ flutter build apk --debug   # debug APK
 
 ```bash
 cd HairWashTracker
-flutter analyze             # must report no issues
-flutter test                # must all pass
+bash tool/gauntlet.sh       # format check + analyze (fatal infos/warnings) + full test suite
 ```
 
 Continuous integration (`.github/workflows/`, actions pinned by SHA):
 
-- `test.yml` — `flutter analyze` + `flutter test` on push/PR to `main`
+- `test.yml` — runs exactly the gauntlet on push/PR to `main`, plus a guard step that fails any PR touching `README_ES.md`
 - `build-debug.yml` — debug APK on push/PR to `main`
 - `build-release.yml` — on `v*` tags (and manual dispatch): verifies
   the tag matches the pubspec version, builds the signed release APK,
