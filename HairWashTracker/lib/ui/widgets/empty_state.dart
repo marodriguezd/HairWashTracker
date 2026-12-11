@@ -36,17 +36,18 @@ class EmptyState extends StatelessWidget {
   });
 
   /// Creates the empty state for a history without any wash.
-  factory EmptyState.noWashes(
-    BuildContext context, {
-    VoidCallback? onAddWash,
-  }) {
+  factory EmptyState.noWashes(BuildContext context, {VoidCallback? onAddWash}) {
     return EmptyState(
       title: _lt(context, 'emptyNoWashes', 'No Washes Yet'),
-      message: _lt(context, 'emptyNoWashesMsg',
-          'Start tracking your hair wash routine to see your progress here.'),
+      message: _lt(
+        context,
+        'emptyNoWashesMsg',
+        'Start tracking your hair wash routine to see your progress here.',
+      ),
       icon: Icons.water_drop_outlined,
-      actionLabel:
-          onAddWash != null ? _lt(context, 'emptyAddFirst', 'Add First Wash') : null,
+      actionLabel: onAddWash != null
+          ? _lt(context, 'emptyAddFirst', 'Add First Wash')
+          : null,
       onAction: onAddWash,
     );
   }
@@ -68,9 +69,9 @@ class EmptyState extends StatelessWidget {
               Text(
                 title!,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: colorScheme.onSurface,
-                    ),
+                  fontWeight: FontWeight.w600,
+                  color: colorScheme.onSurface,
+                ),
                 textAlign: TextAlign.center,
               ),
             if (title != null && message != null) const SizedBox(height: 12),
@@ -78,9 +79,9 @@ class EmptyState extends StatelessWidget {
               Text(
                 message!,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                      height: 1.5,
-                    ),
+                  color: colorScheme.onSurfaceVariant,
+                  height: 1.5,
+                ),
                 textAlign: TextAlign.center,
               ),
             const SizedBox(height: 32),
@@ -109,9 +110,9 @@ class EmptyState extends StatelessWidget {
                       Text(
                         actionLabel!,
                         style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                              color: colorScheme.primary,
-                              fontWeight: FontWeight.w600,
-                            ),
+                          color: colorScheme.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ],
                   ),
@@ -142,11 +143,7 @@ class _SoftIllustration extends StatelessWidget {
           color: colorScheme.primaryContainer,
           shape: BoxShape.circle,
         ),
-        child: Icon(
-          icon,
-          size: 48,
-          color: colorScheme.onPrimaryContainer,
-        ),
+        child: Icon(icon, size: 48, color: colorScheme.onPrimaryContainer),
       ),
     );
   }

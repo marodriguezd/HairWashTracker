@@ -37,11 +37,12 @@ class StatsPage extends StatelessWidget {
           // language instead of intl's default English locale.
           final nextWashStr = nextWash != null
               ? DateFormat.MMMEd(
-                      Localizations.localeOf(context).toLanguageTag())
-                  .format(nextWash)
+                  Localizations.localeOf(context).toLanguageTag(),
+                ).format(nextWash)
               : controller.tr('statsKeepLogging');
-          final dueLabel =
-              nextWash != null ? _dueLabel(controller, nextWash) : null;
+          final dueLabel = nextWash != null
+              ? _dueLabel(controller, nextWash)
+              : null;
           final confidenceStr = switch (controller.predictionConfidence) {
             PredictionConfidence.low => controller.tr('confLow'),
             PredictionConfidence.medium => controller.tr('confMedium'),
@@ -57,26 +58,26 @@ class StatsPage extends StatelessWidget {
           final trendStr = controller.trendSlope > 0.2
               ? controller.tr('trendUp')
               : controller.trendSlope < -0.2
-                  ? controller.tr('trendDown')
-                  : controller.tr('trendFlat');
+              ? controller.tr('trendDown')
+              : controller.tr('trendFlat');
           final trendIcon = controller.trendSlope > 0.2
               ? Icons.trending_up_rounded
               : controller.trendSlope < -0.2
-                  ? Icons.trending_down_rounded
-                  : Icons.trending_flat_rounded;
+              ? Icons.trending_down_rounded
+              : Icons.trending_flat_rounded;
 
           return Center(
             child: ConstrainedBox(
-              constraints:
-                  const BoxConstraints(maxWidth: AppTheme.contentMaxWidth),
+              constraints: const BoxConstraints(
+                maxWidth: AppTheme.contentMaxWidth,
+              ),
               child: ListView(
                 padding: const EdgeInsets.all(AppTheme.spacingScreen),
                 children: [
                   Card(
                     color: colorScheme.primaryContainer,
                     shape: RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.circular(AppTheme.radiusLarge),
+                      borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
                     ),
                     child: Padding(
                       padding: const EdgeInsets.all(24.0),
@@ -96,12 +97,16 @@ class StatsPage extends StatelessWidget {
                               ),
                               Container(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 4),
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
                                 decoration: BoxDecoration(
-                                  color: colorScheme.primary
-                                      .withValues(alpha: 0.15),
+                                  color: colorScheme.primary.withValues(
+                                    alpha: 0.15,
+                                  ),
                                   borderRadius: BorderRadius.circular(
-                                      AppTheme.radiusButton),
+                                    AppTheme.radiusButton,
+                                  ),
                                 ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
@@ -146,8 +151,9 @@ class StatsPage extends StatelessWidget {
                           Text(
                             controller.tr('statsCalcDesc'),
                             style: textTheme.bodySmall?.copyWith(
-                              color: colorScheme.onPrimaryContainer
-                                  .withValues(alpha: 0.8),
+                              color: colorScheme.onPrimaryContainer.withValues(
+                                alpha: 0.8,
+                              ),
                             ),
                           ),
                         ],
@@ -197,8 +203,10 @@ class StatsPage extends StatelessWidget {
                         child: _buildMetricTile(
                           context,
                           title: controller.tr('statsAverage'),
-                          value: _formatInterval(controller.averageInterval,
-                              controller.totalWashes),
+                          value: _formatInterval(
+                            controller.averageInterval,
+                            controller.totalWashes,
+                          ),
                           icon: Icons.functions_rounded,
                           color: colorScheme.tertiary,
                         ),
@@ -208,8 +216,10 @@ class StatsPage extends StatelessWidget {
                         child: _buildMetricTile(
                           context,
                           title: controller.tr('statsMedian'),
-                          value: _formatInterval(controller.medianInterval,
-                              controller.totalWashes),
+                          value: _formatInterval(
+                            controller.medianInterval,
+                            controller.totalWashes,
+                          ),
                           icon: Icons.horizontal_rule_rounded,
                           color: colorScheme.primary,
                         ),
@@ -258,15 +268,17 @@ class StatsPage extends StatelessWidget {
                     Card(
                       color: colorScheme.surfaceContainerHigh,
                       shape: RoundedRectangleBorder(
-                        borderRadius:
-                            BorderRadius.circular(AppTheme.radiusCard),
+                        borderRadius: BorderRadius.circular(
+                          AppTheme.radiusCard,
+                        ),
                       ),
                       child: Padding(
                         padding: const EdgeInsets.all(16),
                         child: IntervalChart(
                           intervals: controller.intervalHistory,
-                          semanticsPrefix:
-                              controller.tr('statsIntervalsSummary'),
+                          semanticsPrefix: controller.tr(
+                            'statsIntervalsSummary',
+                          ),
                         ),
                       ),
                     ),
@@ -288,7 +300,9 @@ class StatsPage extends StatelessWidget {
                     ),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
-                          vertical: 16, horizontal: 8),
+                        vertical: 16,
+                        horizontal: 8,
+                      ),
                       child: Row(
                         children: [
                           Expanded(
@@ -301,8 +315,9 @@ class StatsPage extends StatelessWidget {
                           Container(
                             height: 40,
                             width: 1,
-                            color: colorScheme.outlineVariant
-                                .withValues(alpha: 0.5),
+                            color: colorScheme.outlineVariant.withValues(
+                              alpha: 0.5,
+                            ),
                           ),
                           Expanded(
                             child: _buildVolumeColumn(
@@ -314,8 +329,9 @@ class StatsPage extends StatelessWidget {
                           Container(
                             height: 40,
                             width: 1,
-                            color: colorScheme.outlineVariant
-                                .withValues(alpha: 0.5),
+                            color: colorScheme.outlineVariant.withValues(
+                              alpha: 0.5,
+                            ),
                           ),
                           Expanded(
                             child: _buildVolumeColumn(
@@ -339,8 +355,13 @@ class StatsPage extends StatelessWidget {
     if (embed) return content;
     return Scaffold(
       appBar: AppBar(
-          title: Text(
-              Provider.of<AppController>(context, listen: false).tr('pageStatistics'))),
+        title: Text(
+          Provider.of<AppController>(
+            context,
+            listen: false,
+          ).tr('pageStatistics'),
+        ),
+      ),
       body: content,
     );
   }
@@ -354,9 +375,11 @@ class StatsPage extends StatelessWidget {
   /// DST switch cannot make tomorrow read as today (or the reverse).
   static String _dueLabel(AppController controller, DateTime nextWash) {
     final now = DateTime.now();
-    final days = DateTime.utc(nextWash.year, nextWash.month, nextWash.day)
-        .difference(DateTime.utc(now.year, now.month, now.day))
-        .inDays;
+    final days = DateTime.utc(
+      nextWash.year,
+      nextWash.month,
+      nextWash.day,
+    ).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
     if (days <= 0) return controller.tr('statsDueToday');
     if (days == 1) return controller.tr('statsDueTomorrow');
     return controller.tr('statsDueInDays').replaceAll('{days}', '$days');

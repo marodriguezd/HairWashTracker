@@ -38,13 +38,17 @@ class WidgetSnapshot {
 /// Whole calendar days from [from] to [to], counted on civil dates in UTC
 /// for the same reason the statistics do: a DST switch must not make
 /// tomorrow read as today (or the reverse).
-int _civilDayDiff(DateTime from, DateTime to) =>
-    DateTime.utc(to.year, to.month, to.day)
-        .difference(DateTime.utc(from.year, from.month, from.day))
-        .inDays;
+int _civilDayDiff(DateTime from, DateTime to) => DateTime.utc(
+  to.year,
+  to.month,
+  to.day,
+).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
 
 String _lastWashLabel(
-    DateTime? lastWash, DateTime now, String Function(String key) tr) {
+  DateTime? lastWash,
+  DateTime now,
+  String Function(String key) tr,
+) {
   if (lastWash == null) return tr('widgetNoWashes');
   final days = _civilDayDiff(lastWash, now);
   if (days <= 0) return tr('statsDueToday');
@@ -53,7 +57,10 @@ String _lastWashLabel(
 }
 
 String _nextWashLabel(
-    DateTime? nextWash, DateTime now, String Function(String key) tr) {
+  DateTime? nextWash,
+  DateTime now,
+  String Function(String key) tr,
+) {
   if (nextWash == null) return tr('statsKeepLogging');
   final days = _civilDayDiff(now, nextWash);
   if (days <= 0) return tr('statsDueToday');
@@ -80,8 +87,7 @@ WidgetSnapshot computeWidgetSnapshot(
   final nextWash = events.isEmpty
       ? null
       : StatisticsCalculator.getPrediction(events).nextWashDate;
-  final washedToday =
-      lastWash != null && dayKeyOf(lastWash) == dayKeyOf(now);
+  final washedToday = lastWash != null && dayKeyOf(lastWash) == dayKeyOf(now);
   return WidgetSnapshot(
     lastWashDate: lastWash,
     nextWashDate: nextWash,
@@ -219,7 +225,7 @@ class WidgetSyncService implements IWidgetSyncService {
   final WidgetGateway _gateway;
 
   WidgetSyncService({WidgetGateway? gateway})
-      : _gateway = gateway ?? PluginWidgetGateway();
+    : _gateway = gateway ?? PluginWidgetGateway();
 
   @override
   Future<void> syncWidget({
@@ -227,8 +233,11 @@ class WidgetSyncService implements IWidgetSyncService {
     required String Function(String key) tr,
     DateTime? now,
   }) async {
-    final snapshot =
-        computeWidgetSnapshot(events, now: now ?? DateTime.now(), tr: tr);
+    final snapshot = computeWidgetSnapshot(
+      events,
+      now: now ?? DateTime.now(),
+      tr: tr,
+    );
     await _gateway.saveData(snapshot.data);
     await _gateway.requestUpdate();
   }
@@ -258,7 +267,7 @@ class PluginWidgetGateway implements WidgetGateway {
 
   @override
   Future<void> requestUpdate() => HomeWidget.updateWidget(
-        androidName: androidProviderName,
-        qualifiedAndroidName: qualifiedAndroidProviderName,
-      );
+    androidName: androidProviderName,
+    qualifiedAndroidName: qualifiedAndroidProviderName,
+  );
 }

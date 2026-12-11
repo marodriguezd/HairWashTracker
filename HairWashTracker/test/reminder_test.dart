@@ -90,10 +90,7 @@ void main() {
       service = ReminderService(gateway: gateway);
     });
 
-    Future<void> sync({
-      bool enabled = true,
-      DateTime? nextWashDate,
-    }) {
+    Future<void> sync({bool enabled = true, DateTime? nextWashDate}) {
       return service.syncReminder(
         enabled: enabled,
         timeMinutes: 9 * 60,
@@ -105,14 +102,16 @@ void main() {
       );
     }
 
-    test('enabled with a future prediction schedules exactly one reminder',
-        () async {
-      await sync(nextWashDate: DateTime(2026, 7, 10, 12));
+    test(
+      'enabled with a future prediction schedules exactly one reminder',
+      () async {
+        await sync(nextWashDate: DateTime(2026, 7, 10, 12));
 
-      expect(gateway.cancelAllCalls, 1);
-      expect(gateway.scheduled, [DateTime(2026, 7, 10, 9, 0)]);
-      expect(gateway.lastBody, 'Today is your predicted wash day');
-    });
+        expect(gateway.cancelAllCalls, 1);
+        expect(gateway.scheduled, [DateTime(2026, 7, 10, 9, 0)]);
+        expect(gateway.lastBody, 'Today is your predicted wash day');
+      },
+    );
 
     test('disabled cancels and schedules nothing', () async {
       await sync(enabled: false, nextWashDate: DateTime(2026, 7, 10, 12));
@@ -121,31 +120,35 @@ void main() {
       expect(gateway.scheduled, isEmpty);
     });
 
-    test('no prediction (empty history) cancels and schedules nothing',
-        () async {
-      await sync(nextWashDate: null);
+    test(
+      'no prediction (empty history) cancels and schedules nothing',
+      () async {
+        await sync(nextWashDate: null);
 
-      expect(gateway.cancelAllCalls, 1);
-      expect(gateway.scheduled, isEmpty);
-    });
+        expect(gateway.cancelAllCalls, 1);
+        expect(gateway.scheduled, isEmpty);
+      },
+    );
 
-    test('a prediction whose reminder time already passed is not scheduled',
-        () async {
-      // Wash day is today and it is already past the 09:00 reminder time
-      // relative to the fixed "now" used by the other tests in this group.
-      await service.syncReminder(
-        enabled: true,
-        timeMinutes: 9 * 60,
-        nextWashDate: DateTime(2026, 7, 8, 12),
-        title: 'Hair Wash Tracker',
-        body: 'Today is your predicted wash day',
-        channelName: 'Reminders',
-        now: DateTime(2026, 7, 8, 10, 0),
-      );
+    test(
+      'a prediction whose reminder time already passed is not scheduled',
+      () async {
+        // Wash day is today and it is already past the 09:00 reminder time
+        // relative to the fixed "now" used by the other tests in this group.
+        await service.syncReminder(
+          enabled: true,
+          timeMinutes: 9 * 60,
+          nextWashDate: DateTime(2026, 7, 8, 12),
+          title: 'Hair Wash Tracker',
+          body: 'Today is your predicted wash day',
+          channelName: 'Reminders',
+          now: DateTime(2026, 7, 8, 10, 0),
+        );
 
-      expect(gateway.cancelAllCalls, 1);
-      expect(gateway.scheduled, isEmpty);
-    });
+        expect(gateway.cancelAllCalls, 1);
+        expect(gateway.scheduled, isEmpty);
+      },
+    );
 
     test('cancelAll and requestPermission delegate to the gateway', () async {
       await service.cancelAll();
@@ -163,8 +166,10 @@ void main() {
 
     test('defaults to off at 09:00', () async {
       expect(await ReminderPreference.getEnabled(), isFalse);
-      expect(await ReminderPreference.getTimeMinutes(),
-          ReminderPreference.defaultTimeMinutes);
+      expect(
+        await ReminderPreference.getTimeMinutes(),
+        ReminderPreference.defaultTimeMinutes,
+      );
       expect(ReminderPreference.defaultTimeMinutes, 9 * 60);
     });
 
@@ -179,8 +184,10 @@ void main() {
     test('an out-of-range stored time falls back to the default', () async {
       SharedPreferences.setMockInitialValues({'reminder_time_minutes': 9999});
 
-      expect(await ReminderPreference.getTimeMinutes(),
-          ReminderPreference.defaultTimeMinutes);
+      expect(
+        await ReminderPreference.getTimeMinutes(),
+        ReminderPreference.defaultTimeMinutes,
+      );
     });
   });
 }

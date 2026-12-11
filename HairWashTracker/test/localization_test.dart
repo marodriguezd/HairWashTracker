@@ -6,8 +6,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   group('AppLocalizations', () {
     test('exactly six supported languages: en, es, de, fr, it, zh', () {
-      expect(AppLocalizations.supportedCodes,
-          containsAll(['en', 'es', 'de', 'fr', 'it', 'zh']));
+      expect(
+        AppLocalizations.supportedCodes,
+        containsAll(['en', 'es', 'de', 'fr', 'it', 'zh']),
+      );
       expect(AppLocalizations.supportedCodes, hasLength(6));
       expect(AppLanguage.supported, hasLength(6));
     });
@@ -44,8 +46,11 @@ void main() {
           final value = AppLocalizations.stringFor(code, key);
           if (parameterized.contains(key)) {
             expect(value, contains('{days}'), reason: '$code:$key');
-            expect(value.replaceAll('{days}', '5'), isNot(contains('{')),
-                reason: '$code:$key');
+            expect(
+              value.replaceAll('{days}', '5'),
+              isNot(contains('{')),
+              reason: '$code:$key',
+            );
           } else {
             expect(value, isNot(contains('{')), reason: '$code:$key');
           }
@@ -78,22 +83,26 @@ void main() {
       expect(AppLocalizations.stringFor('xx', 'dlgCancel'), 'Cancel');
     });
 
-    test('systemDefaultCode maps OS locales, Traditional Chinese to English',
-        () {
-      expect(AppLocalizations.systemDefaultCode('en'), 'en');
-      expect(AppLocalizations.systemDefaultCode('es'), 'es');
-      expect(AppLocalizations.systemDefaultCode('de'), 'de');
-      expect(AppLocalizations.systemDefaultCode('fr'), 'fr');
-      expect(AppLocalizations.systemDefaultCode('it'), 'it');
-      expect(AppLocalizations.systemDefaultCode('zh'), 'zh');
-      expect(AppLocalizations.systemDefaultCode('zh', 'Hant'), 'en');
-      expect(AppLocalizations.systemDefaultCode('zh', null, 'TW'), 'en');
-      expect(AppLocalizations.systemDefaultCode('pt'), 'en');
-      expect(AppLocalizations.systemDefaultCode('ja'), 'en');
-      expect(AppLocalizations.systemDefaultCode(null), 'en');
-    });
+    test(
+      'systemDefaultCode maps OS locales, Traditional Chinese to English',
+      () {
+        expect(AppLocalizations.systemDefaultCode('en'), 'en');
+        expect(AppLocalizations.systemDefaultCode('es'), 'es');
+        expect(AppLocalizations.systemDefaultCode('de'), 'de');
+        expect(AppLocalizations.systemDefaultCode('fr'), 'fr');
+        expect(AppLocalizations.systemDefaultCode('it'), 'it');
+        expect(AppLocalizations.systemDefaultCode('zh'), 'zh');
+        expect(AppLocalizations.systemDefaultCode('zh', 'Hant'), 'en');
+        expect(AppLocalizations.systemDefaultCode('zh', null, 'TW'), 'en');
+        expect(AppLocalizations.systemDefaultCode('pt'), 'en');
+        expect(AppLocalizations.systemDefaultCode('ja'), 'en');
+        expect(AppLocalizations.systemDefaultCode(null), 'en');
+      },
+    );
 
-    testWidgets('non-English locale has Material localizations', (tester) async {
+    testWidgets('non-English locale has Material localizations', (
+      tester,
+    ) async {
       SharedPreferences.setMockInitialValues({'app_language': 'es'});
 
       await tester.pumpWidget(const MyApp());

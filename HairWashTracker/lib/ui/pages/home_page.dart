@@ -23,30 +23,30 @@ class _HomePageState extends State<HomePage> {
   int _index = 0;
 
   String _titleForIndex(AppController controller, int index) => switch (index) {
-        0 => controller.tr('appTitle'),
-        1 => controller.tr('pageStatistics'),
-        _ => controller.tr('navSettings'),
-      };
+    0 => controller.tr('appTitle'),
+    1 => controller.tr('pageStatistics'),
+    _ => controller.tr('navSettings'),
+  };
 
   /// Single source for the bottom bar and the rail, so a new destination cannot
   /// drift between the two layouts.
   List<_NavTab> _tabs(AppController controller) => [
-        (
-          icon: Icons.calendar_month_outlined,
-          selectedIcon: Icons.calendar_month,
-          label: controller.tr('navCalendar'),
-        ),
-        (
-          icon: Icons.bar_chart_outlined,
-          selectedIcon: Icons.bar_chart,
-          label: controller.tr('navStats'),
-        ),
-        (
-          icon: Icons.settings_outlined,
-          selectedIcon: Icons.settings,
-          label: controller.tr('navSettings'),
-        ),
-      ];
+    (
+      icon: Icons.calendar_month_outlined,
+      selectedIcon: Icons.calendar_month,
+      label: controller.tr('navCalendar'),
+    ),
+    (
+      icon: Icons.bar_chart_outlined,
+      selectedIcon: Icons.bar_chart,
+      label: controller.tr('navStats'),
+    ),
+    (
+      icon: Icons.settings_outlined,
+      selectedIcon: Icons.settings,
+      label: controller.tr('navSettings'),
+    ),
+  ];
 
   void _select(int index) {
     Haptics.selectionHaptic();
@@ -146,8 +146,9 @@ class _AdaptiveBody extends StatelessWidget {
       child: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints:
-                const BoxConstraints(maxWidth: AppTheme.contentMaxWidth),
+            constraints: const BoxConstraints(
+              maxWidth: AppTheme.contentMaxWidth,
+            ),
             child: const SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,

@@ -13,10 +13,13 @@ class WashEvent {
   /// Products used for the wash, in the order the user entered them.
   final List<String> products;
 
-  WashEvent({required DateTime date, String? note, List<String> products = const []})
-      : date = DateTime(date.year, date.month, date.day, 12, 0, 0),
-        note = _normalizeNote(note),
-        products = List.unmodifiable(products);
+  WashEvent({
+    required DateTime date,
+    String? note,
+    List<String> products = const [],
+  }) : date = DateTime(date.year, date.month, date.day, 12, 0, 0),
+       note = _normalizeNote(note),
+       products = List.unmodifiable(products);
 
   /// Day identity of this event; matches [dayKeyOf] for any instant that day.
   int get dayKey => dayKeyOf(date);

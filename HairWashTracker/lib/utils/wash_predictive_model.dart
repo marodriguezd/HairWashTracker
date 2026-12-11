@@ -28,11 +28,20 @@ class WashPredictiveModel {
     final reference = today ?? DateTime.now();
     // Anchor at noon like every stored event so the predicted day does not
     // shift across DST or time-of-day boundaries.
-    final todayNoon = DateTime(reference.year, reference.month, reference.day, 12);
+    final todayNoon = DateTime(
+      reference.year,
+      reference.month,
+      reference.day,
+      12,
+    );
     if (events.isEmpty) {
       return PredictionResult(
-        nextWashDate: DateTime(todayNoon.year, todayNoon.month,
-            todayNoon.day + priorIntervalDays.round(), 12),
+        nextWashDate: DateTime(
+          todayNoon.year,
+          todayNoon.month,
+          todayNoon.day + priorIntervalDays.round(),
+          12,
+        ),
         predictedDates: [],
         adaptiveIntervalDays: priorIntervalDays,
         confidence: PredictionConfidence.low,
@@ -45,8 +54,9 @@ class WashPredictiveModel {
 
     final intervals = <double>[];
     for (int i = 1; i < sortedEvents.length; i++) {
-      intervals
-          .add(_intervalDays(sortedEvents[i - 1].date, sortedEvents[i].date));
+      intervals.add(
+        _intervalDays(sortedEvents[i - 1].date, sortedEvents[i].date),
+      );
     }
 
     // Outlier control: clip one-off gaps to median +/- 3*MAD before any
@@ -58,12 +68,11 @@ class WashPredictiveModel {
     final trendSlope = _computeTrendSlope(winsorized);
 
     var adjustedInterval = ewma + trendSlope * 0.5;
-    adjustedInterval =
-        adjustedInterval.clamp(minIntervalDays, maxIntervalDays);
+    adjustedInterval = adjustedInterval.clamp(minIntervalDays, maxIntervalDays);
 
     final preferredWeekday = _computePreferredWeekday(sortedEvents);
     final confidence = _computeConfidence(intervals.length, clippedCount);
-    
+
     final lastWashDate = sortedEvents.last.date;
     final intervalHours = (adjustedInterval * 24.0).round();
 
@@ -97,7 +106,11 @@ class WashPredictiveModel {
     // The 90-day horizon starts at the (possibly rolled) next wash, so a
     // stale history still yields a full window of upcoming dates.
     final maxDate = DateTime(
-        nextWashDate.year, nextWashDate.month, nextWashDate.day + 90, 12);
+      nextWashDate.year,
+      nextWashDate.month,
+      nextWashDate.day + 90,
+      12,
+    );
 
     for (int i = 0; i < 12; i++) {
       if (currentPred.isAfter(maxDate)) break;
@@ -116,8 +129,11 @@ class WashPredictiveModel {
     );
   }
 
-  static double _computeEWMA(List<double> intervals,
-      {double alpha = 0.3, double prior = priorIntervalDays}) {
+  static double _computeEWMA(
+    List<double> intervals, {
+    double alpha = 0.3,
+    double prior = priorIntervalDays,
+  }) {
     if (intervals.isEmpty) return prior;
     double ewma = prior;
     for (final interval in intervals) {
@@ -140,8 +156,9 @@ class WashPredictiveModel {
   static List<double> _winsorize(List<double> intervals) {
     if (intervals.length < 2) return List<double>.from(intervals);
     final median = _median(intervals);
-    final deviations =
-        intervals.map((x) => (x - median).abs()).toList(growable: false);
+    final deviations = intervals
+        .map((x) => (x - median).abs())
+        .toList(growable: false);
     final scale = max(_median(deviations), minScaleDays);
     final cap = median + 3 * scale;
     return intervals
@@ -160,15 +177,15 @@ class WashPredictiveModel {
 
   static double _computeTrendSlope(List<double> intervals) {
     if (intervals.length < 3) return 0.0;
-    
+
     final n = min(5, intervals.length);
     final recentIntervals = intervals.sublist(intervals.length - n);
-    
+
     double sumX = 0.0;
     double sumY = 0.0;
     double sumXY = 0.0;
     double sumX2 = 0.0;
-    
+
     for (int i = 0; i < n; i++) {
       final x = i.toDouble();
       final y = recentIntervals[i];
@@ -177,41 +194,45 @@ class WashPredictiveModel {
       sumXY += x * y;
       sumX2 += x * x;
     }
-    
+
     final denominator = (n * sumX2 - sumX * sumX);
     if (denominator == 0) return 0.0;
-    
+
     final slope = (n * sumXY - sumX * sumY) / denominator;
     return slope.clamp(-2.0, 2.0);
   }
 
   static int? _computePreferredWeekday(List<WashEvent> events) {
     if (events.length < 5) return null;
-    
+
     final counts = <int, int>{};
     for (final event in events) {
       final wd = event.date.weekday;
       counts[wd] = (counts[wd] ?? 0) + 1;
     }
-    
+
     int maxCount = 0;
     int? maxWeekday;
-    
+
     for (final entry in counts.entries) {
       if (entry.value > maxCount) {
         maxCount = entry.value;
         maxWeekday = entry.key;
       }
     }
-    
+
     if (maxCount >= events.length * 0.3) {
       return maxWeekday;
     }
-    
+
     return null;
   }
 
-  static DateTime _adjustForWeekday(DateTime baseDate, int? preferredWeekday, double intervalDays) {
+  static DateTime _adjustForWeekday(
+    DateTime baseDate,
+    int? preferredWeekday,
+    double intervalDays,
+  ) {
     if (preferredWeekday == null) return baseDate;
 
     int diff = preferredWeekday - baseDate.weekday;
@@ -252,7 +273,9 @@ class WashPredictiveModel {
   /// Confidence grows with sample size; each clipped outlier indicates a
   /// noisier history, so it downgrades the level by one step.
   static PredictionConfidence _computeConfidence(
-      int intervalCount, int clippedCount) {
+    int intervalCount,
+    int clippedCount,
+  ) {
     final PredictionConfidence base;
     if (intervalCount <= 1) {
       base = PredictionConfidence.low;
