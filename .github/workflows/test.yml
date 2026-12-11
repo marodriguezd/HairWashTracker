@@ -28,6 +28,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
       - name: Setup Flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
@@ -36,7 +38,12 @@ jobs:
           cache: true
       - name: Install dependencies
         run: flutter pub get
-      - name: Analyze code
-        run: flutter analyze
-      - name: Run tests
-        run: flutter test
+      - name: Guard — README_ES.md is never edited
+        if: github.event_name == 'pull_request'
+        run: |
+          if git diff --name-only ${{ github.event.pull_request.base.sha }}...${{ github.sha }} | grep -qx 'README_ES.md'; then
+            echo "::error::README_ES.md must not be edited (see AGENTS.md)."
+            exit 1
+          fi
+      - name: Run the gauntlet
+        run: bash tool/gauntlet.sh
