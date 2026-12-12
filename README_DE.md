@@ -23,7 +23,7 @@ keine Cloud: Die Daten bleiben auf dem Gerät.
 
 - Interaktiver Monatskalender; einen Tag antippen, um eine Wäsche einzutragen oder zu entfernen
 - Prognostizierte Waschtage auf Grundlage des gespeicherten Verlaufs
-- Wöchentliches Balkendiagramm und Monatszähler
+- Waschzähler für Woche, Monat und Gesamtzeit
 - Aktuelle und beste Waschserien, dazu ein Balkendiagramm der letzten Abstände zwischen den Wäschen
 - Adaptive Schätzung der nächsten Wäsche (EWMA-Intervall, Trend, Wochentag-Affinität)
 - Helles, dunkles und System-Design; vier Seed-Presets (Warm Coral, Lavender

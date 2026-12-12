@@ -23,7 +23,7 @@ recommandé. Ni compte, ni cloud : les données restent sur l'appareil.
 
 - Calendrier mensuel interactif ; touchez un jour pour enregistrer ou retirer un lavage
 - Dates de lavage prévues à partir de l'historique enregistré
-- Graphique hebdomadaire en barres et compteurs mensuels
+- Compteurs de lavages hebdomadaires, mensuels et de tous les temps
 - Séries de lavages actuelle et record, avec un graphique en barres des derniers intervalles entre lavages
 - Estimation adaptative du prochain lavage (intervalle EWMA, tendance, affinité par jour de semaine)
 - Thèmes clair, sombre et système ; quatre préréglages (Warm Coral, Lavender
