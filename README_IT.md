@@ -23,7 +23,7 @@ consigliato. Niente account, niente cloud: i dati restano sul dispositivo.
 
 - Calendario mensile interattivo; tocca un giorno per registrare o rimuovere un lavaggio
 - Date di lavaggio previste in base alla cronologia registrata
-- Grafico a barre settimanale e contatori mensili
+- Contatori dei lavaggi settimanali, mensili e totali
 - Serie di lavaggi attuale e migliore, con un grafico a barre degli ultimi intervalli tra i lavaggi
 - Stima adattiva del prossimo lavaggio (intervallo EWMA, tendenza, affinità per giorno della settimana)
 - Temi chiaro, scuro e di sistema; quattro preset (Warm Coral, Lavender
