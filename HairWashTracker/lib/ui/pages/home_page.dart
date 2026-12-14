@@ -19,8 +19,30 @@ class HomePage extends StatefulWidget {
   State<HomePage> createState() => _HomePageState();
 }
 
-class _HomePageState extends State<HomePage> {
+class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   int _index = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      // The widget's background callback may have logged a wash while
+      // the app was away; reload before the next in-app save can
+      // overwrite it (audit finding A3).
+      context.read<AppController>().refreshEventsFromStorage();
+    }
+  }
 
   String _titleForIndex(AppController controller, int index) => switch (index) {
     0 => controller.tr('appTitle'),
