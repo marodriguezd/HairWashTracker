@@ -149,6 +149,15 @@ class AppTheme {
       useMaterial3: true,
       colorScheme: scheme,
       visualDensity: VisualDensity.adaptivePlatformDensity,
+      // Material 3 Expressive page transitions, the same choice Project
+      // Mountain made: on Android the predictive-back builder ties the
+      // transition to the back gesture instead of playing a canned one.
+      // Other platforms keep their default builders.
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
+        },
+      ),
       scaffoldBackgroundColor: scheme.surface,
       cardTheme: CardThemeData(
         elevation: 0,
