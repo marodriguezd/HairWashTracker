@@ -55,36 +55,30 @@ void main() {
       expect(result.adaptiveIntervalDays, moreOrLessEquals(3.6, epsilon: 0.1));
     });
 
-    test(
-      '4. Three events (2 intervals): confidence medium, trend slope computable',
-      () {
-        final baseDate = DateTime(2023, 1, 1, 12);
-        final events = generateEvents(baseDate, [5, 5]);
-        final result = WashPredictiveModel.predict(events);
+    test('4. Three events (2 intervals): confidence medium, trend slope computable', () {
+      final baseDate = DateTime(2023, 1, 1, 12);
+      final events = generateEvents(baseDate, [5, 5]);
+      final result = WashPredictiveModel.predict(events);
 
-        expect(result.confidence, PredictionConfidence.medium);
-        expect(result.trendSlope, isNotNull);
-      },
-    );
+      expect(result.confidence, PredictionConfidence.medium);
+      expect(result.trendSlope, isNotNull);
+    });
 
-    test(
-      '5. Five events with uniform 3-day intervals: EWMA ≈ 3.0, confidence high',
-      () {
-        final baseDate = DateTime(2023, 1, 1, 12);
-        final events = generateEvents(baseDate, [
-          3,
-          3,
-          3,
-          3,
-        ]); // 5 events = 4 intervals
-        final result = WashPredictiveModel.predict(events);
+    test('5. Five events with uniform 3-day intervals: EWMA ≈ 3.0, confidence high', () {
+      final baseDate = DateTime(2023, 1, 1, 12);
+      final events = generateEvents(baseDate, [
+        3,
+        3,
+        3,
+        3,
+      ]); // 5 events = 4 intervals
+      final result = WashPredictiveModel.predict(events);
 
-        expect(
-          result.confidence,
-          PredictionConfidence.medium,
-        ); // 4 intervals is medium
-      },
-    );
+      expect(
+        result.confidence,
+        PredictionConfidence.medium,
+      ); // 4 intervals is medium
+    });
 
     test('6. EWMA adaptation: weights recent more', () {
       final baseDate = DateTime(2023, 1, 1, 12);
@@ -285,25 +279,22 @@ void main() {
 
       // 2 intervals
       expect(
-        WashPredictiveModel.predict(
-          generateEvents(baseDate, [3, 3]),
-        ).confidence,
+        WashPredictiveModel.predict(generateEvents(baseDate, [3, 3]))
+            .confidence,
         PredictionConfidence.medium,
       );
 
       // 4 intervals
       expect(
-        WashPredictiveModel.predict(
-          generateEvents(baseDate, [3, 3, 3, 3]),
-        ).confidence,
+        WashPredictiveModel.predict(generateEvents(baseDate, [3, 3, 3, 3]))
+            .confidence,
         PredictionConfidence.medium,
       );
 
       // 5 intervals
       expect(
-        WashPredictiveModel.predict(
-          generateEvents(baseDate, [3, 3, 3, 3, 3]),
-        ).confidence,
+        WashPredictiveModel.predict(generateEvents(baseDate, [3, 3, 3, 3, 3]))
+            .confidence,
         PredictionConfidence.high,
       );
     });

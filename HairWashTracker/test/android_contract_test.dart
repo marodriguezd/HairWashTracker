@@ -9,9 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   group('Android and release contract', () {
     test('manifest disables Android Auto Backup', () {
-      final manifest = File(
-        'android/app/src/main/AndroidManifest.xml',
-      ).readAsStringSync();
+      final manifest = File('android/app/src/main/AndroidManifest.xml')
+          .readAsStringSync();
       expect(manifest, contains('android:allowBackup="false"'));
     });
 
@@ -20,13 +19,11 @@ void main() {
       final gradle = File('android/app/build.gradle.kts').readAsStringSync();
       expect(gradle, contains('namespace = "$id"'));
       expect(gradle, contains('applicationId = "$id"'));
-      final workflow = File(
-        '../.github/workflows/build-release.yml',
-      ).readAsStringSync();
+      final workflow = File('../.github/workflows/build-release.yml')
+          .readAsStringSync();
       expect(workflow, contains('APP_ID: $id'));
-      final smoke = File(
-        '../.github/scripts/release-smoke.sh',
-      ).readAsStringSync();
+      final smoke = File('../.github/scripts/release-smoke.sh')
+          .readAsStringSync();
       expect(smoke, contains('APP_ID="$id"'));
     });
 

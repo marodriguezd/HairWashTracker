@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hair_wash_tracker/models/wash_event.dart';
 import 'package:hair_wash_tracker/providers/app_controller.dart';

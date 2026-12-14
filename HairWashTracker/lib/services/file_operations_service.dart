@@ -1,7 +1,9 @@
 import 'dart:io';
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:share_plus/share_plus.dart';
+
 import '../models/wash_event.dart';
 
 /// Backup file handling.
@@ -17,8 +19,10 @@ abstract class IFileOperations {
 
 /// Hands generated files to the platform share sheet. Injectable so the
 /// temp-file cleanup can be tested without the share plugin's platform channel.
-typedef FileShareCallback =
-    Future<void> Function(List<XFile> files, String text);
+typedef FileShareCallback = Future<void> Function(
+  List<XFile> files,
+  String text,
+);
 
 class FileOperationsService implements IFileOperations {
   /// Current backup schema. Import accepts every version up to this one.
@@ -31,7 +35,7 @@ class FileOperationsService implements IFileOperations {
 
   final FileShareCallback? _share;
 
-  FileOperationsService({FileShareCallback? share}) : _share = share;
+  FileOperationsService({this._share});
 
   @override
   Future<String> exportToJson(List<WashEvent> events) async {
