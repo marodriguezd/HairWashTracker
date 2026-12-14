@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/app_controller.dart';
+import 'focused_month_label.dart';
 import 'tonal_card.dart';
 
 class MonthlyWashesWidget extends StatelessWidget {
@@ -27,7 +28,11 @@ class MonthlyWashesWidget extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      controller.tr('monthTitle'),
+                      focusedMonthLabel(
+                        context,
+                        controller,
+                        controller.tr('monthTitle'),
+                      ),
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                         fontWeight: FontWeight.w500,
