@@ -441,6 +441,48 @@ void main() {
       expect(failing.isWashDay(DateTime(2026, 7, 2)), isTrue);
     });
 
+    test(
+      'importData drops future dates instead of anchoring the prediction ahead',
+      () async {
+        final repository = MockDataRepository();
+        final future = DateTime.now().add(const Duration(days: 30));
+        final ops = MockFileOperations()
+          ..importedEvents = [
+            WashEvent(date: DateTime(2026, 7, 2)),
+            WashEvent(date: future),
+          ];
+        final importing = AppController(
+          repository: repository,
+          fileOperations: ops,
+          pickFile: () async => '/tmp/future.json',
+        );
+        await Future.delayed(Duration.zero);
+
+        expect(await importing.importData(), isTrue);
+        expect(importing.selectedEvents, hasLength(1));
+        expect(importing.isWashDay(future), isFalse);
+        expect(repository.events, hasLength(1));
+      },
+    );
+
+    test(
+      'importData rejects a backup whose dates are all in the future',
+      () async {
+        final future = DateTime.now().add(const Duration(days: 30));
+        final ops = MockFileOperations()
+          ..importedEvents = [WashEvent(date: future)];
+        final importing = AppController(
+          repository: MockDataRepository(),
+          fileOperations: ops,
+          pickFile: () async => '/tmp/all_future.json',
+        );
+        await Future.delayed(Duration.zero);
+
+        await expectLater(importing.importData(), throwsA(isA<Exception>()));
+        expect(importing.selectedEvents, isEmpty);
+      },
+    );
+
     test('importData rejects a backup with no usable dates', () async {
       final repository = MockDataRepository();
       final ops = MockFileOperations()..importedEvents = [];
