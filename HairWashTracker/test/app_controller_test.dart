@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hair_wash_tracker/l10n/app_localizations.dart';
 import 'package:hair_wash_tracker/models/theme_preference.dart';
 import 'package:hair_wash_tracker/models/wash_event.dart';
 import 'package:hair_wash_tracker/providers/app_controller.dart';
@@ -66,6 +67,8 @@ class FakeReminderService implements IReminderService {
   int syncCalls = 0;
   int permissionRequests = 0;
   bool? lastEnabled;
+  String? lastTitle;
+  String? lastBody;
   DateTime? lastNextWashDate;
   bool lastNextWashDateWasNull = false;
 
@@ -81,6 +84,8 @@ class FakeReminderService implements IReminderService {
   }) async {
     syncCalls++;
     lastEnabled = enabled;
+    lastTitle = title;
+    lastBody = body;
     lastNextWashDate = nextWashDate;
     lastNextWashDateWasNull = nextWashDate == null;
   }
@@ -569,6 +574,39 @@ void main() {
 
         expect(reminders.syncCalls, greaterThanOrEqualTo(1));
         expect(reminders.lastNextWashDate, isNotNull);
+      },
+    );
+
+    test(
+      'changing the language republishes the reminder in the new language',
+      () async {
+        final reminders = FakeReminderService();
+        final localized = AppController(
+          repository: MockDataRepository(),
+          fileOperations: MockFileOperations(),
+          reminderService: reminders,
+        );
+        await Future.delayed(Duration.zero);
+        await localized.setRemindersEnabled(true);
+        reminders.syncCalls = 0;
+        final bodyBefore = reminders.lastBody;
+
+        await localized.setLanguageCode('de');
+
+        // The scheduled notification is composed at programming time, so
+        // the language change must re-program it (audit finding A5). The
+        // title is the app's name in every language, so the body is the
+        // discriminating string.
+        expect(reminders.syncCalls, greaterThanOrEqualTo(1));
+        expect(
+          reminders.lastTitle,
+          AppLocalizations.stringFor('de', 'appTitle'),
+        );
+        expect(
+          reminders.lastBody,
+          AppLocalizations.stringFor('de', 'notifWashDayBody'),
+        );
+        expect(reminders.lastBody, isNot(bodyBefore));
       },
     );
 

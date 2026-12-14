@@ -99,7 +99,17 @@ class AppController extends ChangeNotifier {
     } catch (e) {
       debugPrint('Error saving language: $e');
     }
-    // The await opened a window in which the controller may have been
+    if (_disposed) return;
+    // Three surfaces carry text composed in the language in effect when
+    // they were published — the scheduled reminder, the home widget and
+    // the launcher shortcut — and none of them follows an in-app
+    // language change on its own; without this republish they keep the
+    // old language until the next launch (audit finding A5). Same trio,
+    // same order as the startup load.
+    await _syncReminder();
+    await _syncWidget();
+    _publishShortcutTitle();
+    // The awaits opened a window in which the controller may have been
     // disposed; notifying then would throw.
     if (!_disposed) notifyListeners();
   }
