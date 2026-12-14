@@ -140,7 +140,6 @@ class AppTheme {
     ColorScheme? dynamicScheme,
   }) {
     final seed = getSeedColor(preset);
-    // Dynamic color (Android 12+) wins when available; otherwise use the seed-generated tonal scheme.
     final ColorScheme scheme =
         dynamicScheme ??
         ColorScheme.fromSeed(seedColor: seed, brightness: brightness);

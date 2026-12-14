@@ -141,8 +141,6 @@ class StatisticsCalculator {
     return to.difference(from).inDays.toDouble();
   }
 
-  /// Returns the full prediction result from the adaptive model.
-  /// Includes confidence level, trend slope, preferred weekday, etc.
   static PredictionResult getPrediction(List<WashEvent> events) {
     return WashPredictiveModel.predict(events);
   }
