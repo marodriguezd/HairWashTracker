@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:file_picker/file_picker.dart';
 
@@ -50,18 +50,15 @@ class AppController extends ChangeNotifier {
   List<DateTime>? _predictedDates;
 
   AppController({
-    required IDataRepository repository,
-    required IFileOperations fileOperations,
+    required this._repository,
+    required this._fileOperations,
     IReminderService? reminderService,
     IWidgetSyncService? widgetSyncService,
     IShortcutService? shortcutService,
-    FilePickerCallback? pickFile,
-  }) : _repository = repository,
-       _fileOperations = fileOperations,
-       _reminders = reminderService,
+    this._pickFile,
+  }) : _reminders = reminderService,
        _widgetSync = widgetSyncService,
-       _shortcuts = shortcutService,
-       _pickFile = pickFile {
+       _shortcuts = shortcutService {
     _registerShortcutHandler();
     _initialize();
   }
