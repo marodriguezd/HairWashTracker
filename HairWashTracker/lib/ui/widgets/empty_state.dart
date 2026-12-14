@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../../providers/app_controller.dart';
 import '../../utils/haptics.dart';
 import '../../utils/app_theme.dart';
-import 'tonal_card.dart';
 
 /// Reads a localized string, falling back to [fallback] when no
 /// [AppController] is available above this context.
@@ -87,35 +86,38 @@ class EmptyState extends StatelessWidget {
               ),
             const SizedBox(height: 32),
             if (actionLabel != null && onAction != null)
-              TonalCard(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 12,
-                ),
-                borderRadius: AppTheme.radiusCard,
-                child: InkWell(
-                  onTap: () {
-                    Haptics.mediumHaptic();
-                    onAction!();
-                  },
-                  borderRadius: BorderRadius.circular(AppTheme.radiusCard),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.add_rounded,
-                        color: colorScheme.primary,
-                        size: 20,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        actionLabel!,
-                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+              Card(
+                margin: EdgeInsets.zero,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 12,
+                  ),
+                  child: InkWell(
+                    onTap: () {
+                      Haptics.mediumHaptic();
+                      onAction!();
+                    },
+                    borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.add_rounded,
                           color: colorScheme.primary,
-                          fontWeight: FontWeight.w600,
+                          size: 20,
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 8),
+                        Text(
+                          actionLabel!,
+                          style: Theme.of(context).textTheme.labelLarge
+                              ?.copyWith(
+                                color: colorScheme.primary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -135,16 +137,19 @@ class _SoftIllustration extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    return TonalCard(
-      borderRadius: 70,
-      padding: const EdgeInsets.all(28),
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: colorScheme.primaryContainer,
-          shape: BoxShape.circle,
+    return Card(
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(70)),
+      child: Padding(
+        padding: const EdgeInsets.all(28),
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: colorScheme.primaryContainer,
+            shape: BoxShape.circle,
+          ),
+          child: Icon(icon, size: 48, color: colorScheme.onPrimaryContainer),
         ),
-        child: Icon(icon, size: 48, color: colorScheme.onPrimaryContainer),
       ),
     );
   }

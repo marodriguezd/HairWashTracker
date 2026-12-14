@@ -5,7 +5,6 @@ import 'package:hair_wash_tracker/providers/app_controller.dart';
 import '../widgets/calendar_widget.dart';
 import '../widgets/data_management_sheet.dart';
 import '../widgets/monthly_washes_widget.dart';
-import '../widgets/tonal_card.dart';
 import '../../utils/app_theme.dart';
 import '../../utils/haptics.dart';
 import 'settings_page.dart';
@@ -160,7 +159,13 @@ class _AdaptiveBody extends StatelessWidget {
                     // Swiping is owned by the calendar's own page view; an
                     // outer drag detector steals the gesture and silently
                     // drops slow drags.
-                    child: TonalCard(child: CalendarWidget()),
+                    child: Card(
+                      margin: EdgeInsets.zero,
+                      child: Padding(
+                        padding: EdgeInsets.all(16),
+                        child: CalendarWidget(),
+                      ),
+                    ),
                   ),
                   Padding(
                     padding: EdgeInsets.all(16),
