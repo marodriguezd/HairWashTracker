@@ -464,6 +464,40 @@ void main() {
       },
     );
 
+    testWidgets(
+      'Month labels name the focused month when it is not the current one',
+      (tester) async {
+        // January of next year is never the current month, so both month
+        // labels must name it instead of claiming "this month" (audit A2).
+        final now = DateTime.now();
+        final expected = 'January ${now.year + 1}';
+        controller.toggleWashDay(DateTime(now.year, now.month, 1));
+        controller.setFocusedDay(DateTime(now.year + 1, 1, 15));
+
+        await tester.pumpWidget(createTestApp(controller: controller));
+        await tester.pumpAndSettle();
+        // Scoped to the card: the calendar header names the month too.
+        expect(
+          find.descendant(
+            of: find.byType(MonthlyWashesWidget),
+            matching: find.text(expected),
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('Washes This Month'), findsNothing);
+
+        await tester.pumpWidget(
+          createTestApp(controller: controller, child: const StatsPage()),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        await tester.scrollUntilVisible(find.text('All time'), 50.0);
+        await tester.pumpAndSettle();
+        expect(find.text(expected), findsOneWidget);
+        expect(find.text('This month'), findsNothing);
+      },
+    );
+
     testWidgets('ConfirmationDialog calls onConfirm when confirmed', (
       tester,
     ) async {

@@ -5,6 +5,7 @@ import '../../providers/app_controller.dart';
 import '../../models/prediction_result.dart';
 import '../../utils/app_theme.dart';
 import '../widgets/empty_state.dart';
+import '../widgets/focused_month_label.dart';
 import '../widgets/interval_chart.dart';
 
 class StatsPage extends StatelessWidget {
@@ -337,7 +338,11 @@ class StatsPage extends StatelessWidget {
                             child: _buildVolumeColumn(
                               context,
                               count: controller.currentMonthWashes,
-                              label: controller.tr('statsThisMonth'),
+                              label: focusedMonthLabel(
+                                context,
+                                controller,
+                                controller.tr('statsThisMonth'),
+                              ),
                             ),
                           ),
                         ],
