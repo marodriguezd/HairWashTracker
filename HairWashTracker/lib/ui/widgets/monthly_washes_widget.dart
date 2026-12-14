@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 
 import '../../providers/app_controller.dart';
 import 'focused_month_label.dart';
-import 'tonal_card.dart';
 
 class MonthlyWashesWidget extends StatelessWidget {
   const MonthlyWashesWidget({super.key});
@@ -15,58 +14,63 @@ class MonthlyWashesWidget extends StatelessWidget {
 
     return Consumer<AppController>(
       builder: (context, controller, child) {
-        return TonalCard(
-          clipContent: false,
-          padding: EdgeInsets.symmetric(
-            vertical: isSmallScreen ? 20 : 28,
-            horizontal: isSmallScreen ? 28 : 36,
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      focusedMonthLabel(
-                        context,
-                        controller,
-                        controller.tr('monthTitle'),
+        return Card(
+          margin: EdgeInsets.zero,
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              vertical: isSmallScreen ? 20 : 28,
+              horizontal: isSmallScreen ? 28 : 36,
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        focusedMonthLabel(
+                          context,
+                          controller,
+                          controller.tr('monthTitle'),
+                        ),
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
+                              fontWeight: FontWeight.w500,
+                              letterSpacing: 0.25,
+                            ),
                       ),
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        fontWeight: FontWeight.w500,
-                        letterSpacing: 0.25,
+                      const SizedBox(height: 8),
+                      Text(
+                        '${controller.currentMonthWashes}',
+                        style: Theme.of(context).textTheme.displayMedium
+                            ?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: Theme.of(context).colorScheme.primary,
+                              letterSpacing: -0.5,
+                              height: 1.0,
+                            ),
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      '${controller.currentMonthWashes}',
-                      style: Theme.of(context).textTheme.displayMedium
-                          ?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: Theme.of(context).colorScheme.primary,
-                            letterSpacing: -0.5,
-                            height: 1.0,
-                          ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.primaryContainer,
-                  shape: BoxShape.circle,
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.primaryContainer,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.waves_rounded,
+                    color: Theme.of(context).colorScheme.onPrimaryContainer,
+                    size: 28,
+                  ),
                 ),
-                child: Icon(
-                  Icons.waves_rounded,
-                  color: Theme.of(context).colorScheme.onPrimaryContainer,
-                  size: 28,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },
