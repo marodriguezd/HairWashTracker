@@ -76,5 +76,9 @@ class SharedPreferencesRepository implements IDataRepository {
   Future<void> clearWashEvents() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_key);
+    // Clear-all means all: the quarantined corrupt payload is still the
+    // user's history in raw form, and leaving it behind would keep data
+    // the user explicitly asked to erase (audit finding A8).
+    await prefs.remove(_quarantineKey);
   }
 }
