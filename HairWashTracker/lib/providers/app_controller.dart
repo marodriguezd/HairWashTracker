@@ -338,6 +338,28 @@ class AppController extends ChangeNotifier {
   /// preference — so the notification can never point at a stale prediction.
   /// The notification text is localized here, at programming time, in the
   /// language currently in effect.
+  /// Re-reads the stored events and republishes them, re-deriving the
+  /// reminder and the widget from the fresh list.
+  ///
+  /// The home widget's background callback writes through its own
+  /// repository instance while the app is backgrounded; without this
+  /// reload the in-memory list stays stale and the next in-app save
+  /// silently overwrites the widget's toggle (audit finding A3). The
+  /// home page calls this when the app returns to the foreground.
+  Future<void> refreshEventsFromStorage() async {
+    if (!_initialized || _disposed) return;
+    try {
+      final stored = await _repository.loadWashEvents();
+      if (_disposed) return;
+      _setEvents(stored);
+      notifyListeners();
+      await _syncReminder();
+      await _syncWidget();
+    } catch (e) {
+      debugPrint('Error refreshing events: $e');
+    }
+  }
+
   Future<void> _syncReminder() async {
     final service = _reminders;
     if (service == null) return;
