@@ -105,8 +105,15 @@ class DataManagementSheet extends StatelessWidget {
       Haptics.successHaptic();
       showAppSnackBar(messenger, controller.tr('msgImported'));
     } catch (e) {
+      // The raw exception is diagnostics, not UI copy: the user gets the
+      // localized generic message, the detail stays in the log.
+      debugPrint('Error importing data: $e');
       Haptics.errorHaptic();
-      showAppSnackBar(messenger, 'Error importing data: $e', isError: true);
+      showAppSnackBar(
+        messenger,
+        controller.tr('msgImportError'),
+        isError: true,
+      );
     }
   }
 
@@ -119,8 +126,13 @@ class DataManagementSheet extends StatelessWidget {
       Haptics.successHaptic();
       showAppSnackBar(messenger, controller.tr('msgExported'));
     } catch (e) {
+      debugPrint('Error exporting data: $e');
       Haptics.errorHaptic();
-      showAppSnackBar(messenger, 'Error exporting data: $e', isError: true);
+      showAppSnackBar(
+        messenger,
+        controller.tr('msgExportError'),
+        isError: true,
+      );
     }
   }
 
@@ -141,10 +153,11 @@ class DataManagementSheet extends StatelessWidget {
             Haptics.heavyHaptic();
             showAppSnackBar(messenger, controller.tr('msgCleared'));
           } catch (e) {
+            debugPrint('Error clearing data: $e');
             Haptics.errorHaptic();
             showAppSnackBar(
               messenger,
-              'Error clearing data: $e',
+              controller.tr('msgClearError'),
               isError: true,
             );
           }
