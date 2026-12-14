@@ -23,7 +23,8 @@ Sin cuentas ni nube: los datos permanecen en el dispositivo.
 
 - Calendario mensual interactivo; toca un día para registrar o quitar un lavado
 - Fechas de lavado previstas a partir del historial registrado
-- Gráfico de barras semanal y contadores mensuales
+- Contadores de lavados semanales, mensuales y totales
+- Rachas actual y mejor, más un gráfico de barras de los últimos intervalos entre lavados
 - Estimación adaptativa del próximo lavado (intervalo EWMA, tendencia y
   afinidad por día de la semana)
 - Temas claro, oscuro y automático; cuatro presets (Warm Coral, Lavender
