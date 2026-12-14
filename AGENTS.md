@@ -46,9 +46,9 @@ Each pin carries its reason as a comment in `pubspec.yaml`; `pubspec.lock` is co
 
 - `dynamic_color` 2.x pairs with `material_ui` (since the Flutter 3.50.3 migration the app's `ColorScheme` is material_ui's, so 2.x is the compatible line; 1.9.0 targeted the old framework library).
 - `table_calendar` is pinned exactly to 4.0.0-dev.1: the first line built on `material_ui`; the 3.x line still uses the deprecated Material library and breaks when mixed with it (no Material ancestor, header overflow). Revisit when 4.0.0 goes stable.
-- `flutter_local_notifications` capped below 23: 23.0.4 requires compileSdk 37; the project compiles against 36.
+- `flutter_local_notifications` 23.x: the line that requires (and pairs with) compileSdk 37, adopted with the Android 17 move.
 - `shared_preferences_android >=2.5.2 <3.0.0`: the old exact pin blocked the platform-interface line carrying the R8 consumer-rules fix.
-- Toolchain: Flutter 3.50.3 / Dart 3.14.3 in CI (`FLUTTER_VERSION` in the workflows) and in pubspec (`sdk: ^3.14.3`); minSdk 24, target/compileSdk 36.
+- Toolchain: Flutter 3.50.3 / Dart 3.14.3 in CI (`FLUTTER_VERSION` in the workflows) and in pubspec (`sdk: ^3.14.3`); minSdk 24, target/compileSdk 37 (Android 17; pinned literally in `android/app/build.gradle.kts` because the Flutter tool's defaults still point at 36).
 
 ## 5. What machines cannot check
 

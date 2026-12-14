@@ -17,7 +17,9 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace = "com.marodriguezd.hairwashtracker"
-    compileSdk = flutter.compileSdkVersion
+    // API 37 (Android 17) is pinned literally: the Flutter tool's own
+    // default still points at 36, and the project targets 37 on purpose.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -44,7 +46,7 @@ android {
         // Required by flutter_local_notifications' Android implementation.
         multiDexEnabled = true
         minSdk = flutter.minSdkVersion
-        targetSdk = flutter.targetSdkVersion
+        targetSdk = 37
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
