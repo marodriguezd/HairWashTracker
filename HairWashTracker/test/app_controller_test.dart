@@ -253,39 +253,36 @@ void main() {
       expect(mockFileOps.sharedFilename, endsWith('.json'));
     });
 
-    test(
-      'averageInterval, medianInterval and nextRecommendedWashDate expose correct values',
-      () async {
-        await Future.delayed(Duration.zero);
-        expect(controller.averageInterval, 0.0);
-        expect(controller.medianInterval, 0.0);
-        expect(controller.nextRecommendedWashDate, isNull);
+    test('averageInterval, medianInterval and nextRecommendedWashDate expose correct values', () async {
+      await Future.delayed(Duration.zero);
+      expect(controller.averageInterval, 0.0);
+      expect(controller.medianInterval, 0.0);
+      expect(controller.nextRecommendedWashDate, isNull);
 
-        controller.toggleWashDay(DateTime(2026, 7, 2));
-        expect(controller.averageInterval, 0.0);
-        expect(controller.medianInterval, 0.0);
-        // Single event: uses prior of 3 days
-        expect(controller.nextRecommendedWashDate, isNotNull);
-        expect(
-          controller.nextRecommendedWashDate!.isAfter(
-            DateTime(2026, 7, 2, 12, 0, 0),
-          ),
-          isTrue,
-        );
+      controller.toggleWashDay(DateTime(2026, 7, 2));
+      expect(controller.averageInterval, 0.0);
+      expect(controller.medianInterval, 0.0);
+      // Single event: uses prior of 3 days
+      expect(controller.nextRecommendedWashDate, isNotNull);
+      expect(
+        controller.nextRecommendedWashDate!.isAfter(
+          DateTime(2026, 7, 2, 12, 0, 0),
+        ),
+        isTrue,
+      );
 
-        controller.toggleWashDay(DateTime(2026, 7, 6)); // 4 days later
-        expect(controller.averageInterval, 4.0);
-        expect(controller.medianInterval, 4.0); // same as avg for 1 interval
-        // With EWMA, next wash should be after the last wash
-        expect(controller.nextRecommendedWashDate, isNotNull);
-        expect(
-          controller.nextRecommendedWashDate!.isAfter(
-            DateTime(2026, 7, 6, 12, 0, 0),
-          ),
-          isTrue,
-        );
-      },
-    );
+      controller.toggleWashDay(DateTime(2026, 7, 6)); // 4 days later
+      expect(controller.averageInterval, 4.0);
+      expect(controller.medianInterval, 4.0); // same as avg for 1 interval
+      // With EWMA, next wash should be after the last wash
+      expect(controller.nextRecommendedWashDate, isNotNull);
+      expect(
+        controller.nextRecommendedWashDate!.isAfter(
+          DateTime(2026, 7, 6, 12, 0, 0),
+        ),
+        isTrue,
+      );
+    });
 
     test(
       'predictedWashDates returns predictions from last wash forward',

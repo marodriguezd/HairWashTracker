@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:table_calendar/table_calendar.dart';
+
 import '../../models/wash_event.dart';
 import '../../providers/app_controller.dart';
 import '../../utils/app_theme.dart';
@@ -122,10 +123,8 @@ class CalendarWidget extends StatelessWidget {
           headerStyle: HeaderStyle(
             formatButtonVisible: false,
             titleCentered: true,
-            titleTextStyle: Theme.of(context).textTheme.headlineSmall!.copyWith(
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.5,
-            ),
+            titleTextStyle: Theme.of(context).textTheme.headlineSmall!
+                .copyWith(fontWeight: FontWeight.w600, letterSpacing: 0.5),
             leftChevronIcon: Icon(
               Icons.chevron_left,
               color: colorScheme.primary,
@@ -172,10 +171,8 @@ class CalendarWidget extends StatelessWidget {
               fontWeight: FontWeight.w600,
               letterSpacing: 0.25,
             ),
-            defaultTextStyle: Theme.of(context).textTheme.bodyLarge!.copyWith(
-              color: colorScheme.onSurface,
-              letterSpacing: 0.25,
-            ),
+            defaultTextStyle: Theme.of(context).textTheme.bodyLarge!
+                .copyWith(color: colorScheme.onSurface, letterSpacing: 0.25),
             weekendTextStyle: Theme.of(context).textTheme.bodyLarge!.copyWith(
               color: colorScheme.error.withValues(alpha: 0.7),
               letterSpacing: 0.25,
