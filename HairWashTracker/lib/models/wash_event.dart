@@ -3,6 +3,20 @@ import 'package:table_calendar/table_calendar.dart';
 /// Stable calendar-day key (`YYYYMMDD`) for set lookups and deduplication.
 int dayKeyOf(DateTime date) => date.year * 10000 + date.month * 100 + date.day;
 
+/// Whole calendar days from [from]'s civil date to [to]'s civil date.
+///
+/// Comparing the civil dates in UTC, where no clock shift exists, keeps
+/// every calendar day worth exactly one day: local `Duration`
+/// arithmetic truncates a 23-hour DST day to zero and stretches a
+/// 25-hour one, which used to collapse averages twice a year. Single
+/// shared implementation — statistics, prediction, widget sync and the
+/// stats page all count days through here (audit finding C1).
+int civilDayDiff(DateTime from, DateTime to) => DateTime.utc(
+  to.year,
+  to.month,
+  to.day,
+).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
+
 class WashEvent {
   final DateTime date;
 

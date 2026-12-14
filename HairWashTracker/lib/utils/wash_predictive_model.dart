@@ -56,7 +56,7 @@ class WashPredictiveModel {
     final intervals = <double>[];
     for (int i = 1; i < sortedEvents.length; i++) {
       intervals.add(
-        _intervalDays(sortedEvents[i - 1].date, sortedEvents[i].date),
+        civilDayDiff(sortedEvents[i - 1].date, sortedEvents[i].date).toDouble(),
       );
     }
 
@@ -257,18 +257,6 @@ class WashPredictiveModel {
     }
 
     return baseDate;
-  }
-
-  /// Whole calendar days between two noon-anchored events.
-  ///
-  /// Matches the statistics calculator: comparing the civil dates in UTC,
-  /// where no clock shift exists, keeps a DST switch from shrinking a
-  /// 3-day interval to 2.96 days, which is what absolute-hour arithmetic
-  /// (`difference().inHours / 24`) produced.
-  static double _intervalDays(DateTime earlier, DateTime later) {
-    final from = DateTime.utc(earlier.year, earlier.month, earlier.day);
-    final to = DateTime.utc(later.year, later.month, later.day);
-    return to.difference(from).inDays.toDouble();
   }
 
   /// Confidence grows with sample size; each clipped outlier indicates a

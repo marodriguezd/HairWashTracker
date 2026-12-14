@@ -35,22 +35,13 @@ class WidgetSnapshot {
   });
 }
 
-/// Whole calendar days from [from] to [to], counted on civil dates in UTC
-/// for the same reason the statistics do: a DST switch must not make
-/// tomorrow read as today (or the reverse).
-int _civilDayDiff(DateTime from, DateTime to) => DateTime.utc(
-  to.year,
-  to.month,
-  to.day,
-).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
-
 String _lastWashLabel(
   DateTime? lastWash,
   DateTime now,
   String Function(String key) tr,
 ) {
   if (lastWash == null) return tr('widgetNoWashes');
-  final days = _civilDayDiff(lastWash, now);
+  final days = civilDayDiff(lastWash, now);
   if (days <= 0) return tr('statsDueToday');
   if (days == 1) return tr('widgetYesterday');
   return tr('widgetDaysAgo').replaceAll('{days}', '$days');
@@ -62,7 +53,7 @@ String _nextWashLabel(
   String Function(String key) tr,
 ) {
   if (nextWash == null) return tr('statsKeepLogging');
-  final days = _civilDayDiff(now, nextWash);
+  final days = civilDayDiff(now, nextWash);
   if (days <= 0) return tr('statsDueToday');
   if (days == 1) return tr('statsDueTomorrow');
   return tr('widgetInDays').replaceAll('{days}', '$days');
