@@ -70,6 +70,18 @@ void main() {
       expect(loadedEvents, isEmpty);
     });
 
+    test('clearWashEvents also removes the quarantined payload', () async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('wash_events', 'invalid_json_format');
+      await repository.loadWashEvents();
+      expect(prefs.getString('wash_events_quarantine'), isNotNull);
+
+      await repository.clearWashEvents();
+
+      expect(prefs.getString('wash_events'), isNull);
+      expect(prefs.getString('wash_events_quarantine'), isNull);
+    });
+
     test('loadWashEvents handles corrupt JSON gracefully', () async {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('wash_events', 'invalid_json_format');
