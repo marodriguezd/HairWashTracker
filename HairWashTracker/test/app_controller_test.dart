@@ -159,6 +159,25 @@ void main() {
       expect(mockRepository.saveCalled, isTrue);
     });
 
+    test('refreshEventsFromStorage picks up a widget-side wash instead of overwriting it', () async {
+      await Future.delayed(Duration.zero);
+      final widgetDay = DateTime(2026, 7, 2);
+      final inAppDay = DateTime(2026, 7, 5);
+
+      // The widget's background isolate writes through its own
+      // repository instance while the app is backgrounded (audit A3).
+      mockRepository.events = [WashEvent(date: widgetDay)];
+
+      await controller.refreshEventsFromStorage();
+      expect(controller.isWashDay(widgetDay), isTrue);
+
+      // The next in-app toggle must not silently drop the widget's day.
+      controller.toggleWashDay(inAppDay);
+      expect(controller.isWashDay(widgetDay), isTrue);
+      expect(controller.isWashDay(inAppDay), isTrue);
+      expect(mockRepository.events.length, 2);
+    });
+
     test(
       'setWashDetails replaces details on an existing wash and persists',
       () async {
