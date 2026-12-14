@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hair_wash_tracker/models/wash_event.dart';
 import 'package:hair_wash_tracker/services/data_repository.dart';
@@ -212,9 +213,9 @@ void main() {
           WashEvent(date: DateTime(2026, 7, 8)),
         ];
 
-        final payload =
-            jsonDecode(await fileOps.exportToJson(events))
-                as Map<String, dynamic>;
+        final payload = jsonDecode(
+          await fileOps.exportToJson(events),
+        ) as Map<String, dynamic>;
 
         expect(payload['format'], FileOperationsService.formatId);
         expect(payload['version'], FileOperationsService.backupVersion);
@@ -236,9 +237,9 @@ void main() {
         WashEvent(date: DateTime(2026, 7, 8)),
       ];
 
-      final payload =
-          jsonDecode(await fileOps.exportToJson(events))
-              as Map<String, dynamic>;
+      final payload = jsonDecode(
+        await fileOps.exportToJson(events),
+      ) as Map<String, dynamic>;
 
       expect(payload['version'], 2);
       expect(payload['events'], [

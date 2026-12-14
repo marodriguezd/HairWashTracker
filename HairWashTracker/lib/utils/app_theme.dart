@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../models/theme_preference.dart';
 
 /// Design tokens for Hair Wash Tracker.

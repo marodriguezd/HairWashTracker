@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../../utils/app_theme.dart';
 
 /// Content block on a tonal M3 surface.

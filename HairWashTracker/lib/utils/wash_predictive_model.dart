@@ -1,4 +1,5 @@
 import 'dart:math';
+
 import '../models/wash_event.dart';
 import '../models/prediction_result.dart';
 
