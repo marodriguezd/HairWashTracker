@@ -527,8 +527,19 @@ class AppController extends ChangeNotifier {
 
     final events = await _fileOperations.importFromBackup(path);
     if (_disposed) return false;
-    _rejectEmptyImport(events);
-    _setEvents(events);
+    // A backup can carry future dates (a mis-set clock, a hand edit);
+    // toggleWashDay refuses them interactively, and an import must not
+    // smuggle in what the calendar forbids — a future entry would
+    // anchor the prediction ahead of today (audit finding A4). The
+    // filter runs before the empty check, so an all-future backup is
+    // rejected like any other backup with no usable dates.
+    final todayKey = dayKeyOf(DateTime.now());
+    final usable = [
+      for (final event in events)
+        if (event.dayKey <= todayKey) event,
+    ];
+    _rejectEmptyImport(usable);
+    _setEvents(usable);
     await _saveEvents();
     await _syncReminder();
     await _syncWidget();
