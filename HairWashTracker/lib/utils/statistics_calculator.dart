@@ -45,10 +45,10 @@ class StatisticsCalculator {
 
     var totalDays = 0.0;
     for (int i = 0; i < sortedEvents.length - 1; i++) {
-      totalDays += _intervalDays(
+      totalDays += civilDayDiff(
         sortedEvents[i].date,
         sortedEvents[i + 1].date,
-      );
+      ).toDouble();
     }
 
     return totalDays / (sortedEvents.length - 1);
@@ -66,7 +66,7 @@ class StatisticsCalculator {
     final intervals = <double>[];
     for (int i = 0; i < sortedEvents.length - 1; i++) {
       intervals.add(
-        _intervalDays(sortedEvents[i].date, sortedEvents[i + 1].date),
+        civilDayDiff(sortedEvents[i].date, sortedEvents[i + 1].date).toDouble(),
       );
     }
 
@@ -93,7 +93,7 @@ class StatisticsCalculator {
 
     return [
       for (int i = 0; i < sortedEvents.length - 1; i++)
-        _intervalDays(sortedEvents[i].date, sortedEvents[i + 1].date).round(),
+        civilDayDiff(sortedEvents[i].date, sortedEvents[i + 1].date),
     ];
   }
 
@@ -128,17 +128,6 @@ class StatisticsCalculator {
       if (run > best) best = run;
     }
     return (current: run, best: best);
-  }
-
-  /// Whole calendar days between two noon-anchored events.
-  ///
-  /// `Duration.inDays` truncates a 23-hour DST day to zero, which collapsed the
-  /// average and median to 0.0 twice a year; comparing the civil dates in UTC,
-  /// where no clock shift exists, keeps every calendar day worth one day.
-  static double _intervalDays(DateTime earlier, DateTime later) {
-    final from = DateTime.utc(earlier.year, earlier.month, earlier.day);
-    final to = DateTime.utc(later.year, later.month, later.day);
-    return to.difference(from).inDays.toDouble();
   }
 
   static PredictionResult getPrediction(List<WashEvent> events) {

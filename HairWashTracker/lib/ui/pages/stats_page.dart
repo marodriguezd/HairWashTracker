@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../providers/app_controller.dart';
 import '../../models/prediction_result.dart';
+import '../../models/wash_event.dart';
 import '../../utils/app_theme.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/focused_month_label.dart';
@@ -381,11 +382,7 @@ class StatsPage extends StatelessWidget {
   /// DST switch cannot make tomorrow read as today (or the reverse).
   static String _dueLabel(AppController controller, DateTime nextWash) {
     final now = DateTime.now();
-    final days = DateTime.utc(
-      nextWash.year,
-      nextWash.month,
-      nextWash.day,
-    ).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
+    final days = civilDayDiff(now, nextWash);
     if (days <= 0) return controller.tr('statsDueToday');
     if (days == 1) return controller.tr('statsDueTomorrow');
     return controller.tr('statsDueInDays').replaceAll('{days}', '$days');
