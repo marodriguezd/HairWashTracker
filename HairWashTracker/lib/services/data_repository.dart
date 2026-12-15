@@ -34,7 +34,7 @@ class SharedPreferencesRepository implements IDataRepository {
         await _quarantine(prefs, jsonString);
         return [];
       }
-      return _parseEvents(decoded);
+      return washEventsFromJsonRows(decoded, 'wash event');
     } catch (e) {
       debugPrint('Error loading wash events: $e');
       await _quarantine(prefs, jsonString);
@@ -54,22 +54,6 @@ class SharedPreferencesRepository implements IDataRepository {
     if (prefs.getString(_quarantineKey) == null) {
       await prefs.setString(_quarantineKey, rawContent);
     }
-  }
-
-  /// One damaged row must not discard the rest of the history: the loaded list
-  /// is what the next save persists, so dropping everything here would erase
-  /// the user's record permanently.
-  static List<WashEvent> _parseEvents(List<dynamic> rows) {
-    final events = <WashEvent>[];
-    for (final row in rows) {
-      if (row is! Map) continue;
-      try {
-        events.add(WashEvent.fromJson(Map<String, dynamic>.from(row)));
-      } catch (e) {
-        debugPrint('Skipping invalid wash event: $e');
-      }
-    }
-    return events;
   }
 
   @override
