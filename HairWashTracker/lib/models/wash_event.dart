@@ -1,5 +1,3 @@
-import 'package:table_calendar/table_calendar.dart';
-
 /// Stable calendar-day key (`YYYYMMDD`) for set lookups and deduplication.
 int dayKeyOf(DateTime date) => date.year * 10000 + date.month * 100 + date.day;
 
@@ -77,7 +75,7 @@ class WashEvent {
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    return other is WashEvent && isSameDay(other.date, date);
+    return other is WashEvent && other.dayKey == dayKey;
   }
 
   @override
