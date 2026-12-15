@@ -1,8 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
 
-import '../../providers/app_controller.dart';
 import '../../utils/haptics.dart';
+import 'localized_text.dart';
 
 class ConfirmationDialog extends StatelessWidget {
   final String title;
@@ -20,9 +19,9 @@ class ConfirmationDialog extends StatelessWidget {
     this.cancelText,
   });
 
-  /// Localized label with an English fallback when no [AppController] is
-  /// available (e.g. bare widget tests). Defaults stay English-only so the
-  /// dialog never renders blank.
+  /// Localized label via [localizedOrFallback]; an explicit [override]
+  /// always wins. Defaults stay English-only so the dialog never
+  /// renders blank.
   String _label(
     BuildContext context,
     String key,
@@ -30,11 +29,7 @@ class ConfirmationDialog extends StatelessWidget {
     String fallback,
   ) {
     if (override != null) return override;
-    try {
-      return Provider.of<AppController>(context, listen: false).tr(key);
-    } catch (_) {
-      return fallback;
-    }
+    return localizedOrFallback(context, key, fallback);
   }
 
   @override
