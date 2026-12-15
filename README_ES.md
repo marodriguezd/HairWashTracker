@@ -21,7 +21,7 @@ Sin cuentas ni nube: los datos permanecen en el dispositivo.
 
 ## Descarga
 
-Descarga el APK desde la [página de versiones](https://github.com/marodriguezd/HairWashTracker/releases) e instálalo en un dispositivo Android. La compilación desde el código se explica en [Empezando](#empezando).
+Descarga el APK desde la [página de versiones](https://github.com/marodriguezd/HairWashTracker/releases) e instálalo en un dispositivo Android. La compilación desde el código se explica en [Empezando](#empezando). La versión estable actual es la 1.1.1; la 1.2.0 es una pre-release para pruebas.
 
 ## Características
 
