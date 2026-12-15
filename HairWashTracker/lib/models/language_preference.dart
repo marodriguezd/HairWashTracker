@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Persisted UI language: `'auto'` follows the system locale, otherwise one
@@ -12,6 +13,7 @@ class LanguagePreference {
       final prefs = await SharedPreferences.getInstance();
       return prefs.getString(_key) ?? auto;
     } catch (e) {
+      debugPrint('Error reading language preference: $e');
       return auto;
     }
   }
