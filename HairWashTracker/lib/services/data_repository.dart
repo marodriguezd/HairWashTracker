@@ -25,6 +25,13 @@ class SharedPreferencesRepository implements IDataRepository {
   @override
   Future<List<WashEvent>> loadWashEvents() async {
     final prefs = await SharedPreferences.getInstance();
+    // The legacy API serves reads from a per-isolate cache. The widget's
+    // background callback writes through its own isolate, and without a
+    // reload those writes stay invisible here: the running app kept its
+    // startup snapshot and its resume refresh re-read that snapshot
+    // (audit finding A3, confirmed on hardware against 1.2.0). Reloading
+    // first makes every load see the latest stored value.
+    await prefs.reload();
     final jsonString = prefs.getString(_key);
     if (jsonString == null) return [];
 

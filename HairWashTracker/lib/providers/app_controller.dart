@@ -32,6 +32,11 @@ class AppController extends ChangeNotifier {
   bool _initialized = false;
   bool _pendingWashTodayShortcut = false;
 
+  /// Set once any wash-today activation has reached the handler this
+  /// session. The end-of-load launch-action recovery consults it so the
+  /// launch that launched the app can never toggle today twice.
+  bool _shortcutActionHandled = false;
+
   /// Set when the initial load has failed for good: [_initialized] then
   /// stays false all session, and shortcut taps must be dropped rather
   /// than queued into a queue that can never drain (audit finding A9).
@@ -355,6 +360,10 @@ class AppController extends ChangeNotifier {
         _pendingWashTodayShortcut = false;
         _applyWashTodayShortcut();
       }
+      // The startup delivery can still have missed the launch action
+      // entirely (see IShortcutService.recoverLaunchAction); ask for it
+      // now that the real state is in place and can take the toggle.
+      _recoverLaunchAction();
     } catch (e) {
       debugPrint('Error loading persisted state: $e');
       _initialLoadFailed = true;
@@ -452,9 +461,24 @@ class AppController extends ChangeNotifier {
     }
   }
 
+  /// Asks the platform to repeat its launch-action read, once, at the end
+  /// of a successful initial load. Skipped when an activation already
+  /// reached the handler this session: that launch was delivered, and
+  /// asking again must not toggle today a second time.
+  void _recoverLaunchAction() {
+    final service = _shortcuts;
+    if (service == null || _shortcutActionHandled) return;
+    try {
+      service.recoverLaunchAction();
+    } catch (e) {
+      debugPrint('Error recovering the launch shortcut action: $e');
+    }
+  }
+
   void _onShortcutAction(String type) {
     if (_disposed) return;
     if (type != IShortcutService.washTodayType) return;
+    _shortcutActionHandled = true;
     if (!_initialized) {
       if (_initialLoadFailed) {
         debugPrint('Dropping a wash-today shortcut: the initial load failed');
