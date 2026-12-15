@@ -19,6 +19,10 @@ the device.
   <img src="HairWashTracker/assets/readme_home_dark.png" width="45%" alt="Home screen, dark theme">
 </p>
 
+## Download
+
+Download the APK from the [releases page](https://github.com/marodriguezd/HairWashTracker/releases) and install it on an Android device. Building from source is covered under [Getting started](#getting-started).
+
 ## Features
 
 - Interactive month calendar; tap a day to log or remove a wash
@@ -26,11 +30,14 @@ the device.
 - Weekly, monthly, and all-time wash counters
 - Current and best wash streaks, plus a bar chart of the latest intervals between washes
 - Adaptive next-wash estimate (EWMA interval, trend, weekday affinity)
-- Light, dark, and system themes; four seed presets (Warm Coral, Lavender
-  Mist, Sage Mist, Ocean Blue) plus Android dynamic color on supported devices
+- Light, dark, and system themes; four seed presets (Warm Coral, Lavender,
+  Sage, Ocean) plus Android dynamic color on supported devices
 - Adaptive navigation (bottom bar on phones, side rail on large screens)
 - Home-screen widget with last/next wash and a wash-today button, plus a launcher shortcut that logs today's wash
 - Local persistence; versioned JSON backup export and import, shared through the system share sheet (CSV backups from 1.0.x still restore)
+- Optional reminder notification on the predicted wash day
+- A note and the products used, saved with each wash
+- Interface in English, Spanish, German, French, Italian, and Chinese
 
 ## Backup format
 
@@ -59,8 +66,8 @@ envelope, and also restores the two shapes written by
 1.0.0: a bare JSON array of `{"date": ...}` objects and a single-column CSV
 with a `Date` header. The format is detected from the content, so a renamed
 file still imports. A restore replaces the whole history; a file that yields
-no dates, lacks the `format` marker, or declares a `version` newer than the
-installed app is rejected instead of loading a partial history.
+no dates, an envelope without the `format` marker, or a `version` newer than
+the installed app is rejected instead of loading a partial history.
 
 ## Statistics
 
@@ -80,6 +87,8 @@ installed app is rejected instead of loading a partial history.
 
 ## Getting started
 
+Requires Flutter 3.50.3 (Dart 3.14.3) or later.
+
 ```bash
 git clone https://github.com/marodriguezd/HairWashTracker.git
 cd HairWashTracker/HairWashTracker
@@ -87,14 +96,21 @@ flutter pub get
 flutter run
 ```
 
-Quality gates:
+The app opens on the current month's calendar.
+
+The quality gate is one command, run from `HairWashTracker/`:
 
 ```bash
-flutter analyze
-flutter test
+bash tool/gauntlet.sh
 ```
+
+It checks formatting, runs the analyzer with infos and warnings as errors, and runs the full test suite — the same steps CI runs.
 
 ## Compatibility
 
-- Android (minSdk 24, targetSdk 36)
-- Adaptive and monochrome launcher icons included
+- Android (minSdk 24, targetSdk 37)
+- Adaptive launcher icon included
+
+## License
+
+GPL-3.0-only — see [LICENSE](LICENSE) for the full text.

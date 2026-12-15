@@ -19,6 +19,10 @@ keine Cloud: Die Daten bleiben auf dem Gerät.
   <img src="HairWashTracker/assets/readme_home_dark.png" width="45%" alt="Startbildschirm, dunkles Design">
 </p>
 
+## Download
+
+Die APK von der [Release-Seite](https://github.com/marodriguezd/HairWashTracker/releases) herunterladen und auf einem Android-Gerät installieren. Der Bau aus dem Quellcode steht unter [Erste Schritte](#erste-schritte).
+
 ## Funktionen
 
 - Interaktiver Monatskalender; einen Tag antippen, um eine Wäsche einzutragen oder zu entfernen
@@ -26,11 +30,14 @@ keine Cloud: Die Daten bleiben auf dem Gerät.
 - Waschzähler für Woche, Monat und Gesamtzeit
 - Aktuelle und beste Waschserien, dazu ein Balkendiagramm der letzten Abstände zwischen den Wäschen
 - Adaptive Schätzung der nächsten Wäsche (EWMA-Intervall, Trend, Wochentag-Affinität)
-- Helles, dunkles und System-Design; vier Seed-Presets (Warm Coral, Lavender
-  Mist, Sage Mist, Ocean Blue) plus dynamische Android-Farben auf unterstützten Geräten
+- Helles, dunkles und System-Design; vier Seed-Presets (Warme Koralle,
+  Lavendel, Salbei, Ozean) plus dynamische Android-Farben auf unterstützten Geräten
 - Adaptive Navigation (untere Leiste auf Telefonen, seitliche Leiste auf großen Bildschirmen)
 - Startbildschirm-Widget mit letzter/nächster Wäsche und einer «Heute waschen»-Schaltfläche, dazu eine Launcher-Verknüpfung, die die heutige Wäsche einträgt
 - Lokale Speicherung; versionierte JSON-Sicherung exportieren und wiederherstellen über den System-Teilen-Dialog (CSV-Sicherungen aus 1.0.x lassen sich weiterhin einlesen)
+- Optionale Erinnerungsbenachrichtigung am prognostizierten Waschtag
+- Eine Notiz und die verwendeten Produkte, zu jeder Wäsche gespeichert
+- Oberfläche auf Englisch, Spanisch, Deutsch, Französisch, Italienisch und Chinesisch
 
 ## Sicherungsformat
 
@@ -60,7 +67,7 @@ Formen wieder her, die 1.0.0 geschrieben hat: ein reines JSON-Array aus
 `{"date": ...}`-Objekten und eine einspaltige CSV mit einer `Date`-Kopfzeile.
 Das Format wird am Inhalt erkannt, sodass auch eine umbenannte Datei
 importiert wird. Eine Wiederherstellung ersetzt den gesamten Verlauf; eine
-Datei, die keine Daten ergibt, keinen `format`-Marker trägt oder eine
+Datei, die keine Daten ergibt, ein Umschlag ohne `format`-Marker oder eine
 `version` meldet, die neuer ist als die installierte App, wird abgelehnt,
 statt einen Teilverlauf zu laden.
 
@@ -82,6 +89,8 @@ statt einen Teilverlauf zu laden.
 
 ## Erste Schritte
 
+Erfordert Flutter 3.50.3 (Dart 3.14.3) oder neuer.
+
 ```bash
 git clone https://github.com/marodriguezd/HairWashTracker.git
 cd HairWashTracker/HairWashTracker
@@ -89,14 +98,21 @@ flutter pub get
 flutter run
 ```
 
-Qualitätssicherung:
+Die App öffnet sich mit dem Kalender des aktuellen Monats.
+
+Das Qualitäts-Gate ist ein einziger Befehl, ausgeführt aus `HairWashTracker/`:
 
 ```bash
-flutter analyze
-flutter test
+bash tool/gauntlet.sh
 ```
+
+Es prüft die Formatierung, führt den Analyzer mit Infos und Warnungen als Fehlern aus und läuft die komplette Testsuite — dieselben Schritte wie die CI.
 
 ## Kompatibilität
 
-- Android (minSdk 24, targetSdk 36)
-- Adaptive und monochrome Launcher-Icons enthalten
+- Android (minSdk 24, targetSdk 37)
+- Adaptives Launcher-Icon enthalten
+
+## Lizenz
+
+GPL-3.0-only — der vollständige Text steht in [LICENSE](LICENSE).

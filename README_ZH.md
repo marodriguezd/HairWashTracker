@@ -18,6 +18,10 @@
   <img src="HairWashTracker/assets/readme_home_dark.png" width="45%" alt="主页，深色主题">
 </p>
 
+## 下载
+
+从[发布页面](https://github.com/marodriguezd/HairWashTracker/releases)下载 APK 并安装到 Android 设备上。从源码构建见[快速开始](#快速开始)。
+
 ## 功能
 
 - 可交互的月历；点按某天即可记录或删除一次洗发
@@ -25,11 +29,14 @@
 - 按周、按月和总计的洗发计数
 - 当前和最佳洗发连续纪录，以及最近洗发间隔的柱状图
 - 自适应预测下次洗发（EWMA 间隔、趋势、星期偏好）
-- 浅色、深色和跟随系统主题；四种预设（Warm Coral、Lavender Mist、
-  Sage Mist、Ocean Blue），在受支持的设备上支持 Android 动态取色
+- 浅色、深色和跟随系统主题；四种预设（暖珊瑚色、薰衣草紫、鼠尾草绿、
+  海洋蓝），在受支持的设备上支持 Android 动态取色
 - 自适应导航（手机底部栏，大屏侧边栏）
 - 主屏幕小部件，显示上次/下次洗发和“今天洗发”按钮，以及一个记录今天洗发的启动器快捷方式
 - 本地持久化；通过系统分享面板导出和恢复带版本号的 JSON 备份（1.0.x 的 CSV 备份仍可导入）
+- 可选的提醒通知，在预测的洗发日发送
+- 每次洗发可保存一条备注和所用产品
+- 界面提供英语、西班牙语、德语、法语、意大利语和中文
 
 ## 备份格式
 
@@ -55,7 +62,7 @@
 带有这些信息时才写入）。导入会读取该信封、版本 1 的信封，还能恢复 1.0.0
 写入的两种形式：`{"date": ...}` 对象的纯 JSON 数组，以及带 `Date` 表头的
 单列 CSV。格式根据内容识别，因此重命名后的文件仍可导入。恢复会替换整个
-历史记录；若文件没有产生任何日期、缺少 `format` 标记，或声明的 `version`
+历史记录；若文件没有产生任何日期、信封缺少 `format` 标记，或声明的 `version`
 比已安装的版本更新，则会被拒绝，而不会加载部分历史记录。
 
 ## 统计
@@ -76,6 +83,8 @@
 
 ## 快速开始
 
+需要 Flutter 3.50.3（Dart 3.14.3）或更高版本。
+
 ```bash
 git clone https://github.com/marodriguezd/HairWashTracker.git
 cd HairWashTracker/HairWashTracker
@@ -83,14 +92,21 @@ flutter pub get
 flutter run
 ```
 
-质量检查：
+应用打开后显示当前月份的日历。
+
+质量门禁只有一个命令，在 `HairWashTracker/` 目录下运行：
 
 ```bash
-flutter analyze
-flutter test
+bash tool/gauntlet.sh
 ```
+
+它检查格式、以错误级别运行分析器（info 和警告均视为错误），并运行完整的测试套件——与 CI 执行的步骤相同。
 
 ## 兼容性
 
-- Android（minSdk 24，targetSdk 36）
-- 包含自适应图标和单色启动器图标
+- Android（minSdk 24，targetSdk 37）
+- 包含自适应启动器图标
+
+## 许可证
+
+GPL-3.0-only——全文见 [LICENSE](LICENSE)。
