@@ -69,6 +69,23 @@ class AppController extends ChangeNotifier {
     _initialize();
   }
 
+  /// Runs a best-effort side effect — a preference write, a platform
+  /// sync — logging a failure instead of propagating it: the in-memory
+  /// state has already moved on, and a storage or platform error must
+  /// not break the interaction that triggered the effect. [errorLabel]
+  /// is the log line's prefix, kept specific per call site (audit
+  /// finding C4).
+  Future<void> _guarded(
+    Future<void> Function() action,
+    String errorLabel,
+  ) async {
+    try {
+      await action();
+    } catch (e) {
+      debugPrint('$errorLabel: $e');
+    }
+  }
+
   List<WashEvent> get selectedEvents => List.unmodifiable(_selectedEvents);
   DateTime get focusedDay => _focusedDay;
   AppThemeMode get themeMode => _themeMode;
@@ -100,11 +117,10 @@ class AppController extends ChangeNotifier {
 
   Future<void> setLanguageCode(String code) async {
     _languageCode = _normalizeLanguage(code);
-    try {
-      await LanguagePreference.setLanguageCode(_languageCode);
-    } catch (e) {
-      debugPrint('Error saving language: $e');
-    }
+    await _guarded(
+      () => LanguagePreference.setLanguageCode(_languageCode),
+      'Error saving language',
+    );
     if (_disposed) return;
     // Three surfaces carry text composed in the language in effect when
     // they were published — the scheduled reminder, the home widget and
@@ -241,11 +257,10 @@ class AppController extends ChangeNotifier {
 
   Future<void> setThemeMode(AppThemeMode mode) async {
     _themeMode = mode;
-    try {
-      await ThemePreference.setThemeMode(mode);
-    } catch (e) {
-      debugPrint('Error saving theme mode: $e');
-    }
+    await _guarded(
+      () => ThemePreference.setThemeMode(mode),
+      'Error saving theme mode',
+    );
     if (!_disposed) notifyListeners();
   }
 
@@ -254,27 +269,24 @@ class AppController extends ChangeNotifier {
     // Picking a seed accent opts out of system dynamic color.
     if (_useDynamicColor) {
       _useDynamicColor = false;
-      try {
-        await ThemePreference.setUseDynamicColor(false);
-      } catch (e) {
-        debugPrint('Error saving dynamic color: $e');
-      }
+      await _guarded(
+        () => ThemePreference.setUseDynamicColor(false),
+        'Error disabling dynamic color for the new preset',
+      );
     }
-    try {
-      await ThemePreference.setThemePreset(preset);
-    } catch (e) {
-      debugPrint('Error saving theme preset: $e');
-    }
+    await _guarded(
+      () => ThemePreference.setThemePreset(preset),
+      'Error saving theme preset',
+    );
     if (!_disposed) notifyListeners();
   }
 
   Future<void> setUseDynamicColor(bool value) async {
     _useDynamicColor = value;
-    try {
-      await ThemePreference.setUseDynamicColor(value);
-    } catch (e) {
-      debugPrint('Error saving dynamic color: $e');
-    }
+    await _guarded(
+      () => ThemePreference.setUseDynamicColor(value),
+      'Error saving dynamic color',
+    );
     if (!_disposed) notifyListeners();
   }
 
@@ -386,18 +398,17 @@ class AppController extends ChangeNotifier {
   Future<void> _syncReminder() async {
     final service = _reminders;
     if (service == null) return;
-    try {
-      await service.syncReminder(
+    await _guarded(
+      () => service.syncReminder(
         enabled: _remindersEnabled,
         timeMinutes: _reminderTimeMinutes,
         nextWashDate: nextRecommendedWashDate,
         title: tr('appTitle'),
         body: tr('notifWashDayBody'),
         channelName: tr('setReminders'),
-      );
-    } catch (e) {
-      debugPrint('Error syncing wash reminder: $e');
-    }
+      ),
+      'Error syncing wash reminder',
+    );
   }
 
   /// Republishes the home-screen widget data from the current state.
@@ -409,11 +420,10 @@ class AppController extends ChangeNotifier {
   Future<void> _syncWidget() async {
     final service = _widgetSync;
     if (service == null) return;
-    try {
-      await service.syncWidget(events: _selectedEvents, tr: tr);
-    } catch (e) {
-      debugPrint('Error syncing home widget: $e');
-    }
+    await _guarded(
+      () => service.syncWidget(events: _selectedEvents, tr: tr),
+      'Error syncing home widget',
+    );
   }
 
   /// Routes launcher shortcut activations into [_onShortcutAction].
@@ -468,29 +478,26 @@ class AppController extends ChangeNotifier {
     // the switch on is the only moment the user has asked to be notified,
     // so it is the only moment the app may ask.
     if (value) {
-      try {
-        await _reminders?.requestPermission();
-      } catch (e) {
-        debugPrint('Error requesting notification permission: $e');
-      }
+      await _guarded(
+        () async => _reminders?.requestPermission(),
+        'Error requesting notification permission',
+      );
     }
     _remindersEnabled = value;
-    try {
-      await ReminderPreference.setEnabled(value);
-    } catch (e) {
-      debugPrint('Error saving reminder preference: $e');
-    }
+    await _guarded(
+      () => ReminderPreference.setEnabled(value),
+      'Error saving reminder preference',
+    );
     await _syncReminder();
     if (!_disposed) notifyListeners();
   }
 
   Future<void> setReminderTime(TimeOfDay time) async {
     _reminderTimeMinutes = time.hour * 60 + time.minute;
-    try {
-      await ReminderPreference.setTimeMinutes(_reminderTimeMinutes);
-    } catch (e) {
-      debugPrint('Error saving reminder time: $e');
-    }
+    await _guarded(
+      () => ReminderPreference.setTimeMinutes(_reminderTimeMinutes),
+      'Error saving reminder time',
+    );
     await _syncReminder();
     if (!_disposed) notifyListeners();
   }
@@ -522,11 +529,10 @@ class AppController extends ChangeNotifier {
   }
 
   Future<void> _saveEvents() async {
-    try {
-      await _repository.saveWashEvents(_selectedEvents);
-    } catch (e) {
-      debugPrint('Error saving events: $e');
-    }
+    await _guarded(
+      () => _repository.saveWashEvents(_selectedEvents),
+      'Error saving events',
+    );
   }
 
   /// Writes the versioned JSON backup and hands it to the share sheet.
