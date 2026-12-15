@@ -19,6 +19,10 @@ recommandé. Ni compte, ni cloud : les données restent sur l'appareil.
   <img src="HairWashTracker/assets/readme_home_dark.png" width="45%" alt="Écran d'accueil, thème sombre">
 </p>
 
+## Téléchargement
+
+Téléchargez l'APK depuis la [page des versions](https://github.com/marodriguezd/HairWashTracker/releases) et installez-le sur un appareil Android. La compilation depuis les sources est décrite dans [Démarrage](#démarrage).
+
 ## Fonctionnalités
 
 - Calendrier mensuel interactif ; touchez un jour pour enregistrer ou retirer un lavage
@@ -26,11 +30,14 @@ recommandé. Ni compte, ni cloud : les données restent sur l'appareil.
 - Compteurs de lavages hebdomadaires, mensuels et de tous les temps
 - Séries de lavages actuelle et record, avec un graphique en barres des derniers intervalles entre lavages
 - Estimation adaptative du prochain lavage (intervalle EWMA, tendance, affinité par jour de semaine)
-- Thèmes clair, sombre et système ; quatre préréglages (Warm Coral, Lavender
-  Mist, Sage Mist, Ocean Blue) plus couleur dynamique Android sur les appareils compatibles
+- Thèmes clair, sombre et système ; quatre préréglages (Corail chaud,
+  Lavande, Sauge, Océan) plus couleur dynamique Android sur les appareils compatibles
 - Navigation adaptative (barre inférieure sur téléphone, rail latéral sur grand écran)
 - Widget d'écran d'accueil avec dernier/prochain lavage et un bouton « Laver aujourd'hui », plus un raccourci de lanceur qui enregistre le lavage du jour
 - Persistance locale ; export et restauration d’une sauvegarde JSON versionnée via la feuille de partage système (les sauvegardes CSV de 1.0.x restent importables)
+- Notification de rappel facultative le jour de lavage prévu
+- Une note et les produits utilisés, enregistrés avec chaque lavage
+- Interface en anglais, espagnol, allemand, français, italien et chinois
 
 ## Format de sauvegarde
 
@@ -59,8 +66,8 @@ celle de la version 1, et restaure aussi les deux formes écrites par 1.0.0 :
 un simple tableau JSON d'objets `{"date": ...}` et un CSV à une seule colonne
 avec un en-tête `Date`. Le format est détecté à partir du contenu, donc un
 fichier renommé s'importe quand même. Une restauration remplace tout
-l'historique ; un fichier qui ne donne aucune date, qui n'a pas le marqueur
-`format` ou qui déclare une `version` plus récente que l'application
+l'historique ; un fichier qui ne donne aucune date, une enveloppe sans le
+marqueur `format` ou une `version` plus récente que l'application
 installée est rejeté au lieu de charger un historique partiel.
 
 ## Statistiques
@@ -81,6 +88,8 @@ installée est rejeté au lieu de charger un historique partiel.
 
 ## Démarrage
 
+Requiert Flutter 3.50.3 (Dart 3.14.3) ou plus récent.
+
 ```bash
 git clone https://github.com/marodriguezd/HairWashTracker.git
 cd HairWashTracker/HairWashTracker
@@ -88,14 +97,21 @@ flutter pub get
 flutter run
 ```
 
-Contrôles qualité :
+L'application s'ouvre sur le calendrier du mois en cours.
+
+Le contrôle qualité tient en une seule commande, depuis `HairWashTracker/` :
 
 ```bash
-flutter analyze
-flutter test
+bash tool/gauntlet.sh
 ```
+
+Il vérifie le formatage, exécute l'analyseur avec les infos et avertissements traités comme des erreurs, et lance la suite de tests complète — les mêmes étapes que la CI.
 
 ## Compatibilité
 
-- Android (minSdk 24, targetSdk 36)
-- Icônes de lancement adaptatives et monochromes incluses
+- Android (minSdk 24, targetSdk 37)
+- Icône de lancement adaptative incluse
+
+## Licence
+
+GPL-3.0-only — voir [LICENSE](LICENSE) pour le texte complet.
