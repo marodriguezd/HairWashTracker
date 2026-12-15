@@ -466,24 +466,26 @@ void main() {
       );
     });
 
-    test('shareFile deletes the temp copy after a successful share', () async {
+    test('shareFile keeps the exported copy for the receiver', () async {
       String? sharedPath;
       final ops = FileOperationsService(
         share: (files, text) async {
-          final file = File(files.single.path);
-          // The receiver must be able to read the file while sharing runs.
-          expect(file.existsSync(), isTrue);
-          sharedPath = file.path;
+          sharedPath = files.single.path;
         },
       );
 
-      await ops.shareFile('{}', 'cleanup_ok.json');
+      await ops.shareFile('{}', 'kept_copy.json');
 
+      // The share future resolves when the sheet is dispatched, not when
+      // the receiving app reads the file, so the copy must outlive the
+      // call (audit finding A6).
       expect(sharedPath, isNotNull);
-      expect(File(sharedPath!).existsSync(), isFalse);
+      expect(File(sharedPath!).existsSync(), isTrue);
+      expect(sharedPath, contains('hair_wash_tracker_exports'));
+      await File(sharedPath!).delete();
     });
 
-    test('shareFile deletes the temp copy when sharing fails', () async {
+    test('shareFile keeps the exported copy when sharing fails', () async {
       String? attemptedPath;
       final ops = FileOperationsService(
         share: (files, text) async {
@@ -493,12 +495,33 @@ void main() {
       );
 
       await expectLater(
-        ops.shareFile('{}', 'cleanup_fail.json'),
+        ops.shareFile('{}', 'kept_on_failure.json'),
         throwsA(isA<Exception>()),
       );
 
       expect(attemptedPath, isNotNull);
-      expect(File(attemptedPath!).existsSync(), isFalse);
+      expect(File(attemptedPath!).existsSync(), isTrue);
+      await File(attemptedPath!).delete();
+    });
+
+    test('shareFile sweeps export copies older than a day', () async {
+      final exportsDir = Directory(
+        '${Directory.systemTemp.path}/hair_wash_tracker_exports',
+      );
+      await exportsDir.create(recursive: true);
+      final stale = File('${exportsDir.path}/stale.json');
+      await stale.writeAsString('{}');
+      await stale.setLastModified(
+        DateTime.now().subtract(const Duration(days: 2)),
+      );
+      final ops = FileOperationsService(share: (files, text) async {});
+
+      await ops.shareFile('{}', 'fresh.json');
+
+      expect(stale.existsSync(), isFalse);
+      final fresh = File('${exportsDir.path}/fresh.json');
+      expect(fresh.existsSync(), isTrue);
+      await fresh.delete();
     });
   });
 }
