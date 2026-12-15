@@ -31,6 +31,11 @@ class AppController extends ChangeNotifier {
   bool _initialized = false;
   bool _pendingWashTodayShortcut = false;
 
+  /// Set when the initial load has failed for good: [_initialized] then
+  /// stays false all session, and shortcut taps must be dropped rather
+  /// than queued into a queue that can never drain (audit finding A9).
+  bool _initialLoadFailed = false;
+
   List<WashEvent> _selectedEvents = [];
   DateTime _focusedDay = DateTime.now();
   AppThemeMode _themeMode = AppThemeMode.system;
@@ -339,6 +344,13 @@ class AppController extends ChangeNotifier {
       }
     } catch (e) {
       debugPrint('Error loading persisted state: $e');
+      _initialLoadFailed = true;
+      if (_pendingWashTodayShortcut) {
+        _pendingWashTodayShortcut = false;
+        debugPrint(
+          'Dropping the queued wash-today shortcut: the initial load failed',
+        );
+      }
     }
   }
 
@@ -433,6 +445,10 @@ class AppController extends ChangeNotifier {
     if (_disposed) return;
     if (type != IShortcutService.washTodayType) return;
     if (!_initialized) {
+      if (_initialLoadFailed) {
+        debugPrint('Dropping a wash-today shortcut: the initial load failed');
+        return;
+      }
       _pendingWashTodayShortcut = true;
       return;
     }
