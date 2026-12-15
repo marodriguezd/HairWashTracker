@@ -1,0 +1,1 @@
+Pre-release for testing (the stable release remains 1.1.1). Fixes the two defects found while testing 1.2.0 on a device: the "Wash today" launcher shortcut now records the wash on a cold start, and a wash logged from the home-screen widget is reflected when you return to the app instead of only after a restart.

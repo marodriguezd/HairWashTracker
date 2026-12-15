@@ -6,6 +6,7 @@ import 'package:hair_wash_tracker/models/wash_event.dart';
 import 'package:hair_wash_tracker/services/data_repository.dart';
 import 'package:hair_wash_tracker/services/file_operations_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
 void main() {
   group('SharedPreferencesRepository Tests', () {
@@ -141,6 +142,35 @@ void main() {
       expect(loadedEvents.map((e) => e.date), [
         DateTime(2026, 7, 2, 12),
         DateTime(2026, 7, 5, 12),
+      ]);
+    });
+
+    test('loadWashEvents sees writes made by another isolate', () async {
+      await repository.saveWashEvents([
+        WashEvent(date: DateTime(2026, 7, 2, 12)),
+      ]);
+
+      // The widget's background callback rewrites the store from its own
+      // isolate: at the platform level that is a store write this
+      // isolate's cached preferences instance has not seen. The A3 resume
+      // refresh only works if the load re-reads the store instead of
+      // serving the cache (confirmed broken on hardware against 1.2.0).
+      final store = SharedPreferencesStorePlatform.instance;
+      final storedKey = (await store.getAll()).keys.single;
+      final external = [
+        WashEvent(date: DateTime(2026, 7, 2, 12)),
+        WashEvent(date: DateTime(2026, 7, 9, 12)),
+      ];
+      await store.setValue(
+        'String',
+        storedKey,
+        jsonEncode(external.map((e) => e.toJson()).toList()),
+      );
+
+      final loadedEvents = await repository.loadWashEvents();
+      expect(loadedEvents.map((e) => e.date), [
+        DateTime(2026, 7, 2, 12),
+        DateTime(2026, 7, 9, 12),
       ]);
     });
   });

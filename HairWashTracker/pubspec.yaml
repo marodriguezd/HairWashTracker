@@ -1,7 +1,7 @@
 name: hair_wash_tracker
 description: "Local-first tracker for a hair-wash routine: calendar logging, statistics and adaptive next-wash predictions."
 publish_to: 'none'
-version: 1.2.0+5
+version: 1.2.1+6
 
 environment:
   # Pinned to the toolchain the project builds and tests with (Flutter
@@ -68,6 +68,10 @@ dev_dependencies:
   # Direct only so the reminder tests can register a stand-in platform
   # instance; the app itself talks to flutter_local_notifications.
   flutter_local_notifications_platform_interface: ^13.0.0
+  # Direct only so the repository tests can write to the preference store
+  # behind the app's cached instance, simulating the widget isolate's
+  # writes; the app itself talks to shared_preferences.
+  shared_preferences_platform_interface: ^2.4.2
   flutter_lints: ^6.0.0
   flutter_launcher_icons: ^0.14.4
 

@@ -49,9 +49,21 @@ class FakeShortcutService implements IShortcutService {
   void Function(String type)? handler;
   String? publishedTitle;
 
+  /// The launch action the platform still holds, reported when the
+  /// controller asks it to repeat the launch-action read.
+  String? launchAction;
+  int recoverCalls = 0;
+
   @override
   void initialize(void Function(String type) onAction) {
     handler = onAction;
+  }
+
+  @override
+  void recoverLaunchAction() {
+    recoverCalls++;
+    final action = launchAction;
+    if (action != null) handler?.call(action);
   }
 
   @override
@@ -397,6 +409,79 @@ void main() {
         controller.dispose();
       },
     );
+
+    test(
+      'a launch action the startup delivery missed is recovered after load',
+      () async {
+        // The cold-start failure seen on hardware against 1.2.0: the
+        // platform's startup read raced the activity attach, answered
+        // nothing, and the handler was never called — yet the platform
+        // still holds the launch action. The end-of-load recovery asks
+        // again and the wash lands on the loaded history.
+        final shortcuts = FakeShortcutService()
+          ..launchAction = IShortcutService.washTodayType;
+        final controller = AppController(
+          repository: FakeRepository([_wash(-4)]),
+          fileOperations: FakeFileOperations(),
+          shortcutService: shortcuts,
+        );
+        await Future.delayed(Duration.zero);
+        await Future.delayed(Duration.zero);
+
+        expect(shortcuts.recoverCalls, 1);
+        expect(controller.selectedEvents.length, 2);
+        expect(controller.isWashDay(DateTime.now()), isTrue);
+        expect(controller.isWashDay(_day(-4)), isTrue);
+        controller.dispose();
+      },
+    );
+
+    test(
+      'the recovery never double-applies a delivered launch action',
+      () async {
+        final gate = Completer<void>();
+        final repository = FakeRepository([_wash(-4)])..loadGate = gate;
+        final shortcuts = FakeShortcutService()
+          ..launchAction = IShortcutService.washTodayType;
+        final controller = AppController(
+          repository: repository,
+          fileOperations: FakeFileOperations(),
+          shortcutService: shortcuts,
+        );
+
+        // This launch WAS delivered during the load and queued; the platform
+        // still holding the action must not toggle today back off.
+        shortcuts.handler!(IShortcutService.washTodayType);
+        gate.complete();
+        await Future.delayed(Duration.zero);
+        await Future.delayed(Duration.zero);
+
+        expect(shortcuts.recoverCalls, 0);
+        expect(controller.selectedEvents.length, 2);
+        expect(controller.isWashDay(DateTime.now()), isTrue);
+        controller.dispose();
+      },
+    );
+
+    test('no recovery is attempted after a failed initial load', () async {
+      final gate = Completer<void>();
+      final repository = _ThrowingLoadRepository()..loadGate = gate;
+      final shortcuts = FakeShortcutService()
+        ..launchAction = IShortcutService.washTodayType;
+      final controller = AppController(
+        repository: repository,
+        fileOperations: FakeFileOperations(),
+        shortcutService: shortcuts,
+      );
+      gate.complete();
+      await Future.delayed(Duration.zero);
+      await Future.delayed(Duration.zero);
+
+      expect(shortcuts.recoverCalls, 0);
+      expect(controller.selectedEvents, isEmpty);
+      expect(controller.isWashDay(DateTime.now()), isFalse);
+      controller.dispose();
+    });
   });
 }
 

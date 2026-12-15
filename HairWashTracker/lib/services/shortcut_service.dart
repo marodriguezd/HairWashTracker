@@ -16,6 +16,18 @@ abstract class IShortcutService {
   /// the caller must tolerate (and queue) early activations.
   void initialize(void Function(String type) onAction);
 
+  /// Re-asks the platform for the shortcut action that launched the app.
+  ///
+  /// The plugin reads the launch action while [initialize] runs, and that
+  /// read races the platform side on a cold start: the activity may not be
+  /// attached yet, in which case the read answers nothing and nobody asks
+  /// again — the tap is lost (reproduced on hardware against 1.2.0, where
+  /// the shortcut only worked with the app already running). Calling this
+  /// once the app is up repeats the read at a moment when both sides are
+  /// known to be ready. The platform consumes the action as it answers,
+  /// so a launch that was already delivered is never reported twice.
+  void recoverLaunchAction();
+
   /// Publishes the shortcut item with its localized [washTodayTitle].
   ///
   /// Separate from [initialize] because the title follows the in-app
@@ -27,9 +39,20 @@ abstract class IShortcutService {
 /// [IShortcutService] backed by the `quick_actions` plugin.
 class ShortcutService implements IShortcutService {
   final QuickActions _quickActions = const QuickActions();
+  void Function(String type)? _onAction;
 
   @override
   void initialize(void Function(String type) onAction) {
+    _onAction = onAction;
+    _quickActions.initialize(onAction);
+  }
+
+  @override
+  void recoverLaunchAction() {
+    final onAction = _onAction;
+    if (onAction == null) return;
+    // Initializing again is what makes the plugin repeat its launch-action
+    // read; the handler registration itself is idempotent.
     _quickActions.initialize(onAction);
   }
 
