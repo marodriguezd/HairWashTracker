@@ -3,6 +3,19 @@
 All notable changes to Hair Wash Tracker are documented here. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.2.2] - 2026-12-15
+
+Pre-release for testing. The current stable release remains 1.1.1.
+
+### Fixed
+
+- The "Wash today" launcher shortcut now truly records the wash on a
+  cold start. The 1.2.1 attempt did not cure it: with the app
+  instrumented on a real device, the platform was seen delivering the
+  same launch action twice, and because the shortcut toggles the day,
+  the second delivery undid the first. Repeated deliveries of one
+  launch are now treated as the single tap they are.
+
 ## [1.2.1] - 2026-12-15
 
 Pre-release for testing. The current stable release remains 1.1.1.

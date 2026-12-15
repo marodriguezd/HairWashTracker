@@ -33,6 +33,14 @@ class FakeWidgetSyncService implements IWidgetSyncService {
   int syncCalls = 0;
   List<WashEvent>? lastEvents;
 
+  /// When set, [syncWidget] waits for it, holding the controller's
+  /// initial load in its post-initialized phase.
+  Completer<void>? syncGate;
+
+  /// Completed when [syncWidget] is entered, so a test can act while
+  /// the load is provably parked in the gated sync.
+  final Completer<void> syncEntered = Completer<void>();
+
   @override
   Future<void> syncWidget({
     required List<WashEvent> events,
@@ -41,6 +49,8 @@ class FakeWidgetSyncService implements IWidgetSyncService {
   }) async {
     syncCalls++;
     lastEvents = List.of(events);
+    if (!syncEntered.isCompleted) syncEntered.complete();
+    await syncGate?.future;
   }
 }
 
@@ -413,11 +423,9 @@ void main() {
     test(
       'a launch action the startup delivery missed is recovered after load',
       () async {
-        // The cold-start failure seen on hardware against 1.2.0: the
-        // platform's startup read raced the activity attach, answered
-        // nothing, and the handler was never called — yet the platform
-        // still holds the launch action. The end-of-load recovery asks
-        // again and the wash lands on the loaded history.
+        // The safety-net case: no delivery ever reached the handler, yet
+        // the platform still holds the launch action. The end-of-load
+        // recovery asks again and the wash lands on the loaded history.
         final shortcuts = FakeShortcutService()
           ..launchAction = IShortcutService.washTodayType;
         final controller = AppController(
@@ -459,6 +467,48 @@ void main() {
         expect(shortcuts.recoverCalls, 0);
         expect(controller.selectedEvents.length, 2);
         expect(controller.isWashDay(DateTime.now()), isTrue);
+        controller.dispose();
+      },
+    );
+
+    test(
+      'a launch action delivered twice during startup applies once',
+      () async {
+        // The cold-start failure traced on hardware against 1.2.1: the
+        // platform delivered the launch action twice, ~120 ms apart —
+        // once during the load (queued) and once after the state flipped
+        // to initialized but before the load's tail finished (applied at
+        // once). The queued application then toggled today back off and
+        // the wash was lost. The widget sync gate holds the load in
+        // exactly that window.
+        final loadGate = Completer<void>();
+        final syncGate = Completer<void>();
+        final widgetSync = FakeWidgetSyncService()..syncGate = syncGate;
+        final repository = FakeRepository([_wash(-4)])..loadGate = loadGate;
+        final shortcuts = FakeShortcutService();
+        final controller = AppController(
+          repository: repository,
+          fileOperations: FakeFileOperations(),
+          shortcutService: shortcuts,
+          widgetSyncService: widgetSync,
+        );
+
+        shortcuts.handler!(IShortcutService.washTodayType);
+        loadGate.complete();
+        // The widget sync is only entered after the state flips to
+        // initialized, so the load is now provably parked mid-tail.
+        await widgetSync.syncEntered.future;
+
+        // Initialized, but the load has not finished: the duplicate
+        // delivery of the same launch arrives here.
+        shortcuts.handler!(IShortcutService.washTodayType);
+        syncGate.complete();
+        await Future.delayed(Duration.zero);
+        await Future.delayed(Duration.zero);
+
+        expect(controller.selectedEvents.length, 2);
+        expect(controller.isWashDay(DateTime.now()), isTrue);
+        expect(controller.isWashDay(_day(-4)), isTrue);
         controller.dispose();
       },
     );
