@@ -479,6 +479,14 @@ class AppController extends ChangeNotifier {
     if (_disposed) return;
     if (type != IShortcutService.washTodayType) return;
     _shortcutActionHandled = true;
+    if (_pendingWashTodayShortcut) {
+      // The platform can deliver the same cold-start launch twice (see
+      // IShortcutService.initialize); the tap is already queued and lands
+      // once when the load completes, so the repeat must not apply on its
+      // own — two toggles would cancel each other and the wash would be
+      // lost, which is exactly what 1.2.0 and 1.2.1 did on hardware.
+      return;
+    }
     if (!_initialized) {
       if (_initialLoadFailed) {
         debugPrint('Dropping a wash-today shortcut: the initial load failed');
