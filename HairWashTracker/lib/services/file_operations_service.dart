@@ -17,8 +17,8 @@ abstract class IFileOperations {
   Future<void> shareFile(String content, String filename);
 }
 
-/// Hands generated files to the platform share sheet. Injectable so the
-/// temp-file cleanup can be tested without the share plugin's platform channel.
+/// Hands generated files to the platform share sheet. Injectable so
+/// sharing can be tested without the share plugin's platform channel.
 typedef FileShareCallback = Future<void> Function(
   List<XFile> files,
   String text,
@@ -144,25 +144,52 @@ class FileOperationsService implements IFileOperations {
     return events;
   }
 
+  /// How long an exported copy is kept for the receiving app. The share
+  /// future resolves when the sheet is dispatched, not when the target
+  /// reads the file, so deleting on completion (as this used to do) could
+  /// pull the backup from under a slow receiver (audit finding A6).
+  static const Duration _exportLifetime = Duration(hours: 24);
+
   @override
   Future<void> shareFile(String content, String filename) async {
-    final directory = Directory.systemTemp;
+    final directory = await _exportsDirectory();
+    await _sweepStaleExports(directory);
     final file = File('${directory.path}/$filename');
     await file.writeAsString(content);
+    final files = [XFile(file.path)];
+    final share = _share;
+    if (share != null) {
+      await share(files, 'Hair Wash Data');
+    } else {
+      await SharePlus.instance.share(
+        ShareParams(files: files, text: 'Hair Wash Data'),
+      );
+    }
+  }
+
+  /// A dedicated temp subfolder, so the sweep below can never touch
+  /// anything but this app's own export copies.
+  static Future<Directory> _exportsDirectory() async {
+    final directory = Directory(
+      '${Directory.systemTemp.path}/hair_wash_tracker_exports',
+    );
+    await directory.create(recursive: true);
+    return directory;
+  }
+
+  /// Best-effort removal of export copies older than [_exportLifetime];
+  /// the OS reclaims the temp area eventually regardless, so a failed
+  /// sweep must never fail the share itself.
+  static Future<void> _sweepStaleExports(Directory directory) async {
     try {
-      final files = [XFile(file.path)];
-      final share = _share;
-      if (share != null) {
-        await share(files, 'Hair Wash Data');
-      } else {
-        await SharePlus.instance.share(
-          ShareParams(files: files, text: 'Hair Wash Data'),
-        );
+      final cutoff = DateTime.now().subtract(_exportLifetime);
+      await for (final entity in directory.list()) {
+        if (entity is! File) continue;
+        final modified = (await entity.stat()).modified;
+        if (modified.isBefore(cutoff)) await entity.delete();
       }
-    } finally {
-      // Export copies are single-use; leaving them in temp leaks storage on
-      // every share, and the receiving app has already consumed the file.
-      if (await file.exists()) await file.delete();
+    } catch (e) {
+      debugPrint('Error sweeping stale exports: $e');
     }
   }
 }
