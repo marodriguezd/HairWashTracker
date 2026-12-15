@@ -338,6 +338,34 @@ void main() {
       },
     );
 
+    test('a shortcut action around a failed initial load is dropped, never queued forever', () async {
+      final gate = Completer<void>();
+      final repository = _ThrowingLoadRepository()..loadGate = gate;
+      final shortcuts = FakeShortcutService();
+      final controller = AppController(
+        repository: repository,
+        fileOperations: FakeFileOperations(),
+        shortcutService: shortcuts,
+      );
+
+      // The tap arrives while the doomed load is still running and is
+      // queued as usual; the failure must drop it, not hold it in a
+      // queue that can never drain (audit finding A9).
+      shortcuts.handler!(IShortcutService.washTodayType);
+      gate.complete();
+      await Future.delayed(Duration.zero);
+      await Future.delayed(Duration.zero);
+      expect(controller.selectedEvents, isEmpty);
+      expect(controller.isWashDay(DateTime.now()), isFalse);
+
+      // A later tap in the same session is dropped on arrival too.
+      shortcuts.handler!(IShortcutService.washTodayType);
+      await Future.delayed(Duration.zero);
+      expect(controller.selectedEvents, isEmpty);
+      expect(controller.isWashDay(DateTime.now()), isFalse);
+      controller.dispose();
+    });
+
     test(
       'an action delivered during the initial load is queued and applied',
       () async {
@@ -370,4 +398,22 @@ void main() {
       },
     );
   });
+}
+
+/// A repository whose load can be gated and always fails, as a corrupt
+/// store or a platform error would leave it.
+class _ThrowingLoadRepository implements IDataRepository {
+  Completer<void>? loadGate;
+
+  @override
+  Future<List<WashEvent>> loadWashEvents() async {
+    await loadGate?.future;
+    throw Exception('store load failed');
+  }
+
+  @override
+  Future<void> saveWashEvents(List<WashEvent> events) async {}
+
+  @override
+  Future<void> clearWashEvents() async {}
 }
