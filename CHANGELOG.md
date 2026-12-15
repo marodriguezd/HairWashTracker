@@ -1,0 +1,74 @@
+# Changelog
+
+All notable changes to Hair Wash Tracker are documented here. The format
+follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [1.2.0] - 2026-12-15
+
+Pre-release for testing. The current stable release remains 1.1.1.
+
+### Changed
+
+- Rebuilt on Flutter 3.50.3 and Dart 3.14.3; the app now targets
+  Android 17 (API 37).
+- Page transitions follow Material 3 Expressive, including predictive
+  back on Android, and the app's cards are now the stock Material
+  component.
+- When you browse to another month, the calendar header names that
+  month instead of repeating the current one.
+- Import, export and clear-data errors now appear as readable messages
+  in your language instead of raw system errors.
+
+### Fixed
+
+- A wash logged from the home-screen widget could be overwritten when
+  the app came back to the foreground; stored events are now reloaded
+  on resume.
+- Backups containing future dates no longer skew the prediction;
+  those dates are dropped on import.
+- Changing the app language now also updates the reminder, the widget
+  and the launcher shortcut.
+- The exported backup file remains available to the receiving app
+  after the share sheet closes.
+- If notification setup fails once, it is retried instead of leaving
+  reminders off for the session.
+- Clearing all data now also removes the quarantined copy of a
+  corrupt store.
+- The launcher shortcut no longer swallows taps after a failed first
+  load.
+
+## [1.1.1] - 2026-12-10
+
+### Changed
+
+- New application identity, `com.marodriguezd.hairwashtracker`,
+  aligned with the author's other apps (earlier builds were
+  `io.github.marodriguezd.*`). Android treats the new identity as a
+  different app: 1.1.1 installs alongside 1.1.0 instead of updating
+  it, so moving a history across takes a backup export and import.
+
+## [1.1.0] - 2026-12-10
+
+### Added
+
+- A note and the products used, saved with each wash; the backup
+  format moves to schema version 2 to carry them.
+- Optional reminder notification on the predicted wash day.
+- Home-screen widget with last/next wash and a wash-today button,
+  plus a launcher shortcut that logs today's wash.
+- Current and best wash streaks, and a bar chart of the latest
+  intervals between washes.
+
+## [1.0.1] - 2026-10-21
+
+### Added
+
+- Versioned JSON backup export and import.
+
+## [1.0.0] - 2026-10-19
+
+### Added
+
+- First public release: wash logging on a month calendar, weekly,
+  monthly and all-time counters, and the adaptive next-wash
+  prediction (EWMA interval, trend, weekday affinity).
