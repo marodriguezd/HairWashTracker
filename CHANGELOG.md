@@ -3,6 +3,21 @@
 All notable changes to Hair Wash Tracker are documented here. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.2.1] - 2026-12-15
+
+Pre-release for testing. The current stable release remains 1.1.1.
+
+### Fixed
+
+- The "Wash today" launcher shortcut now records the wash on a cold
+  start: the platform's startup delivery of the shortcut action could
+  race the app's startup and be lost, so the app asks for the launch
+  action again once it has loaded.
+- A wash logged from the home-screen widget is now reflected when the
+  app returns to the foreground: event loads re-read the store instead
+  of serving the app's cached copy, which the widget's writes never
+  reached.
+
 ## [1.2.0] - 2026-12-15
 
 Pre-release for testing. The current stable release remains 1.1.1.
