@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_local_notifications_platform_interface/flutter_local_notifications_platform_interface.dart';
 import 'package:hair_wash_tracker/models/reminder_preference.dart';
 import 'package:hair_wash_tracker/services/reminder_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -159,6 +160,37 @@ void main() {
     });
   });
 
+  group('PluginNotificationGateway initialization', () {
+    setUp(() {
+      // A plain platform instance (not the Android subtype) makes the
+      // plugin resolve no platform implementation under tests, so
+      // requestPermission returns false without channel traffic; the
+      // initialization attempts are what this group asserts.
+      FlutterLocalNotificationsPlatform.instance = _FakeNotificationsPlatform();
+    });
+
+    // A gateway whose platform initialization fails a set number of
+    // times before succeeding, as a transient platform error would.
+    test('a failed initialization is retried on the next call', () async {
+      final gateway = _FlakyInitGateway(failures: 1);
+
+      // requestPermission drives _ensureInitialized and then resolves
+      // no Android implementation under tests, so it returns false
+      // without further platform traffic.
+      expect(await gateway.requestPermission(), isFalse);
+      expect(gateway.initAttempts, 1);
+
+      expect(await gateway.requestPermission(), isFalse);
+      // The second call retried the initialization instead of treating
+      // the gateway as initialized after the failure (audit A7).
+      expect(gateway.initAttempts, 2);
+
+      // Once initialized, later calls do not initialize again.
+      expect(await gateway.requestPermission(), isFalse);
+      expect(gateway.initAttempts, 2);
+    });
+  });
+
   group('ReminderPreference', () {
     setUp(() {
       SharedPreferences.setMockInitialValues({});
@@ -191,3 +223,25 @@ void main() {
     });
   });
 }
+
+/// [PluginNotificationGateway] whose plugin initialization fails
+/// [failures] times before succeeding.
+class _FlakyInitGateway extends PluginNotificationGateway {
+  _FlakyInitGateway({required this.failures});
+
+  final int failures;
+  int initAttempts = 0;
+
+  @override
+  Future<void> initializePlugin() async {
+    initAttempts++;
+    if (initAttempts <= failures) {
+      throw Exception('platform init failed');
+    }
+  }
+}
+
+/// Stand-in platform instance for the gateway tests: extending the
+/// platform class passes its token check, and not being the Android
+/// subtype is precisely what the tests rely on.
+class _FakeNotificationsPlatform extends FlutterLocalNotificationsPlatform {}

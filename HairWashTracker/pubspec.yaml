@@ -65,6 +65,9 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  # Direct only so the reminder tests can register a stand-in platform
+  # instance; the app itself talks to flutter_local_notifications.
+  flutter_local_notifications_platform_interface: ^13.0.0
   flutter_lints: ^6.0.0
   flutter_launcher_icons: ^0.14.4
 
