@@ -127,7 +127,6 @@ class PluginNotificationGateway implements NotificationGateway {
   /// no-op and the reminder simply never posts.
   Future<void> _ensureInitialized() async {
     if (_initialized) return;
-    _initialized = true;
     try {
       tz_data.initializeTimeZones();
       try {
@@ -136,14 +135,26 @@ class PluginNotificationGateway implements NotificationGateway {
       } catch (e) {
         debugPrint('Error resolving local timezone: $e');
       }
-      await _plugin.initialize(
-        settings: const InitializationSettings(
-          android: AndroidInitializationSettings('@mipmap/launcher_icon'),
-        ),
-      );
+      await initializePlugin();
+      // The flag is set only on success: setting it before the attempt
+      // (as this used to do) poisoned the whole process after a single
+      // failure — no later sync ever retried, and the reminder silently
+      // never posted (audit finding A7).
+      _initialized = true;
     } catch (e) {
       debugPrint('Error initializing notifications: $e');
     }
+  }
+
+  /// The plugin call itself, extracted so tests can simulate a platform
+  /// initialization that fails once and later succeeds.
+  @visibleForTesting
+  Future<void> initializePlugin() async {
+    await _plugin.initialize(
+      settings: const InitializationSettings(
+        android: AndroidInitializationSettings('@mipmap/launcher_icon'),
+      ),
+    );
   }
 
   @override
