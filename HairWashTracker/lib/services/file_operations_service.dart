@@ -69,7 +69,9 @@ class FileOperationsService implements IFileOperations {
       throw const FormatException('The backup file is empty');
     }
     if (trimmed.startsWith('{')) return _importEnvelope(trimmed);
-    if (trimmed.startsWith('[')) return _importEvents(jsonDecode(trimmed));
+    if (trimmed.startsWith('[')) {
+      return washEventsFromJsonRows(jsonDecode(trimmed), 'backup row');
+    }
     return _importCsv(content);
   }
 
@@ -103,23 +105,10 @@ class FileOperationsService implements IFileOperations {
     if (events is! List) {
       throw const FormatException('Backup envelope has no events list');
     }
-    return _importEvents(events);
+    return washEventsFromJsonRows(events, 'backup row');
   }
 
   /// One unreadable entry must not block restoring the rest.
-  List<WashEvent> _importEvents(List<dynamic> rows) {
-    final events = <WashEvent>[];
-    for (final row in rows) {
-      if (row is! Map) continue;
-      try {
-        events.add(WashEvent.fromJson(Map<String, dynamic>.from(row)));
-      } catch (e) {
-        debugPrint('Skipping invalid backup row: $e');
-      }
-    }
-    return events;
-  }
-
   /// 1.0.x CSV: a `Date` header followed by `yyyy-MM-dd` rows.
   List<WashEvent> _importCsv(String content) {
     final events = <WashEvent>[];

@@ -1,5 +1,27 @@
+import 'package:flutter/foundation.dart';
+
 /// Stable calendar-day key (`YYYYMMDD`) for set lookups and deduplication.
 int dayKeyOf(DateTime date) => date.year * 10000 + date.month * 100 + date.day;
+
+/// Tolerantly parses decoded JSON [rows] into wash events, shared by the
+/// storage load and the backup import (audit finding C7).
+///
+/// One damaged row must not discard the rest of the history: the loaded
+/// list is what the next save persists, so dropping everything on a bad
+/// row would erase the user's record permanently. [source] names the
+/// origin in the skip log line ('wash event', 'backup row').
+List<WashEvent> washEventsFromJsonRows(List<dynamic> rows, String source) {
+  final events = <WashEvent>[];
+  for (final row in rows) {
+    if (row is! Map) continue;
+    try {
+      events.add(WashEvent.fromJson(Map<String, dynamic>.from(row)));
+    } catch (e) {
+      debugPrint('Skipping invalid $source: $e');
+    }
+  }
+  return events;
+}
 
 /// Whole calendar days from [from]'s civil date to [to]'s civil date.
 ///
