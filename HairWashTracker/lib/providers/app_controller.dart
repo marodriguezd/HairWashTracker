@@ -14,6 +14,7 @@ import '../services/shortcut_service.dart';
 import '../services/widget_sync_service.dart';
 import '../utils/haptics.dart';
 import '../utils/statistics_calculator.dart';
+import '../utils/wash_predictive_model.dart';
 import '../models/prediction_result.dart';
 
 /// Resolves the user's picked backup file, or `null` when the picker was
@@ -145,7 +146,7 @@ class AppController extends ChangeNotifier {
       StatisticsCalculator.getIntervalsDays(_selectedEvents);
 
   PredictionResult get prediction =>
-      _prediction ??= StatisticsCalculator.getPrediction(_selectedEvents);
+      _prediction ??= WashPredictiveModel.predict(_selectedEvents);
 
   DateTime? get nextRecommendedWashDate =>
       _selectedEvents.isEmpty ? null : prediction.nextWashDate;
