@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Persisted wash-day reminder settings. Mirrors the [ThemePreference]
@@ -18,6 +19,7 @@ class ReminderPreference {
       final prefs = await SharedPreferences.getInstance();
       return prefs.getBool(_enabledKey) ?? false;
     } catch (e) {
+      debugPrint('Error reading reminder enabled preference: $e');
       return false;
     }
   }
@@ -38,6 +40,7 @@ class ReminderPreference {
       }
       return value;
     } catch (e) {
+      debugPrint('Error reading reminder time preference: $e');
       return defaultTimeMinutes;
     }
   }

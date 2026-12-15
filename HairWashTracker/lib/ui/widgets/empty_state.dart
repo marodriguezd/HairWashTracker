@@ -1,19 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
 
-import '../../providers/app_controller.dart';
 import '../../utils/haptics.dart';
 import '../../utils/app_theme.dart';
-
-/// Reads a localized string, falling back to [fallback] when no
-/// [AppController] is available above this context.
-String _lt(BuildContext context, String key, String fallback) {
-  try {
-    return Provider.of<AppController>(context, listen: false).tr(key);
-  } catch (_) {
-    return fallback;
-  }
-}
+import 'localized_text.dart';
 
 /// Placeholder shown when the statistics have nothing to summarize yet.
 ///
@@ -38,15 +27,15 @@ class EmptyState extends StatelessWidget {
   /// Creates the empty state for a history without any wash.
   factory EmptyState.noWashes(BuildContext context, {VoidCallback? onAddWash}) {
     return EmptyState(
-      title: _lt(context, 'emptyNoWashes', 'No Washes Yet'),
-      message: _lt(
+      title: localizedOrFallback(context, 'emptyNoWashes', 'No Washes Yet'),
+      message: localizedOrFallback(
         context,
         'emptyNoWashesMsg',
         'Start tracking your hair wash routine to see your progress here.',
       ),
       icon: Icons.water_drop_outlined,
       actionLabel: onAddWash != null
-          ? _lt(context, 'emptyAddFirst', 'Add First Wash')
+          ? localizedOrFallback(context, 'emptyAddFirst', 'Add First Wash')
           : null,
       onAction: onAddWash,
     );

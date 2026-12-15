@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 enum AppThemeMode { system, light, dark }
@@ -19,6 +20,7 @@ class ThemePreference {
         orElse: () => AppThemeMode.system,
       );
     } catch (e) {
+      debugPrint('Error reading theme mode preference: $e');
       return AppThemeMode.system;
     }
   }
@@ -38,6 +40,7 @@ class ThemePreference {
         orElse: () => AppPresetTheme.warmCoral,
       );
     } catch (e) {
+      debugPrint('Error reading theme preset preference: $e');
       return AppPresetTheme.warmCoral;
     }
   }
@@ -54,6 +57,7 @@ class ThemePreference {
       final prefs = await SharedPreferences.getInstance();
       return prefs.getBool(_dynamicKey) ?? true;
     } catch (e) {
+      debugPrint('Error reading dynamic color preference: $e');
       return true;
     }
   }
