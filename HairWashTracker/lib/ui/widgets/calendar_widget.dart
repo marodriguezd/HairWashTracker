@@ -162,15 +162,9 @@ class CalendarWidget extends StatelessWidget {
           calendarStyle: CalendarStyle(
             outsideDaysVisible: false,
             markersMaxCount: 0,
-            todayDecoration: BoxDecoration(
-              color: colorScheme.primary.withValues(alpha: 0.15),
-              shape: BoxShape.circle,
-            ),
-            todayTextStyle: Theme.of(context).textTheme.bodyLarge!.copyWith(
-              color: colorScheme.primary,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.25,
-            ),
+            // No todayDecoration/todayTextStyle here: the todayBuilder
+            // below fully replaces today's cell, so CalendarStyle values
+            // for today never render (audit finding C5).
             defaultTextStyle: Theme.of(context).textTheme.bodyLarge!
                 .copyWith(color: colorScheme.onSurface, letterSpacing: 0.25),
             weekendTextStyle: Theme.of(context).textTheme.bodyLarge!.copyWith(
