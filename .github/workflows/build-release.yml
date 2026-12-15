@@ -188,24 +188,42 @@ jobs:
             release/*.apk
             release/*.sha256
           name: Hair Wash Tracker ${{ github.ref_name }}
+          prerelease: true
           body: |
-            A new identity, nothing else: from this release the app is
-            `com.marodriguezd.hairwashtracker`, aligned with the author's
-            other apps (earlier builds were `io.github.marodriguezd.*`).
+            Hair Wash Tracker 1.2.0 is a pre-release for testing. The
+            current stable release remains 1.1.1. This build installs
+            over 1.1.1 and keeps your data.
 
-            IMPORTANT - read before installing: Android treats the new
-            identity as a different app, so this build does NOT update
-            1.1.0 in place; it installs alongside it and starts empty.
-            To keep your history:
+            ## Changed
 
-            1. In the old app, export a backup (Settings - Export backup).
-            2. Install this 1.1.1 build.
-            3. In the new app, import the backup (Settings - Import backup).
-            4. Check your history is there, then uninstall the old app.
+            - Rebuilt on Flutter 3.50.3 and Dart 3.14.3; the app now
+              targets Android 17 (API 37).
+            - Page transitions follow Material 3 Expressive, including
+              predictive back on Android, and the app's cards are now
+              the stock Material component.
+            - When you browse to another month, the calendar header
+              names that month instead of repeating the current one.
+            - Import, export and clear-data errors now appear as
+              readable messages in your language instead of raw system
+              errors.
 
-            Nothing else changes: same features, same local data format
-            (backup schema version 2; version 1 backups, the bare 1.0.x
-            JSON list and the 1.0.x CSV still import).
+            ## Fixed
+
+            - A wash logged from the home-screen widget could be
+              overwritten when the app came back to the foreground;
+              stored events are now reloaded on resume.
+            - Backups containing future dates no longer skew the
+              prediction; those dates are dropped on import.
+            - Changing the app language now also updates the reminder,
+              the widget and the launcher shortcut.
+            - The exported backup file remains available to the
+              receiving app after the share sheet closes.
+            - If notification setup fails once, it is retried instead
+              of leaving reminders off for the session.
+            - Clearing all data now also removes the quarantined copy
+              of a corrupt store.
+            - The launcher shortcut no longer swallows taps after a
+              failed first load.
 
             The APK is signed with the project release key; a SHA-256
             checksum is attached. Requires Android 7.0 (API 24) or newer.
