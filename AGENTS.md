@@ -14,7 +14,7 @@ One command is the whole quality gate — run it from `HairWashTracker/` before 
 bash tool/gauntlet.sh
 ```
 
-It runs, in order: `dart format --output=none --set-exit-if-changed lib test`, `flutter analyze --fatal-infos --fatal-warnings`, and the full `flutter test`. CI runs exactly this on every push/PR to `main` (`.github/workflows/test.yml`), plus a guard step that fails any PR touching `README_ES.md`. A change is done when the gauntlet is green locally and in CI; device-visible changes also need a debug APK checked on hardware (*discipline only* — no machine can see a phone).
+It runs, in order: `dart format --output=none --set-exit-if-changed lib test`, `flutter analyze --fatal-infos --fatal-warnings`, and the full `flutter test`. CI runs exactly this on every push/PR to `main` (`.github/workflows/test.yml`). A change is done when the gauntlet is green locally and in CI; device-visible changes also need a debug APK checked on hardware (*discipline only* — no machine can see a phone).
 
 ## 3. Rules and their enforcement
 
@@ -30,7 +30,6 @@ It runs, in order: `dart format --output=none --set-exit-if-changed lib test`, `
 | Material 3 from tokens; no dark-mode surface overrides | `test/theme_test.dart` |
 | Identity `com.marodriguezd.hairwashtracker` (changed once, deliberately, in 1.1.1 — never again); `allowBackup="false"`; no hardcoded `Color(0x…)` in `lib/ui/` | `test/android_contract_test.dart` |
 | No `BoxShadow` in `lib/`; `HapticFeedback` only inside `utils/haptics.dart`; no elastic/bounce curves; no single-word layout-marker comments (`// Bar`, `// Header`) | `test/guardrails_test.dart` |
-| `README_ES.md` is never edited | Guard step in `.github/workflows/test.yml` |
 | Tag must equal the pubspec version or the release refuses to build | `.github/workflows/build-release.yml` ("Verify tag matches app version") |
 
 Still *discipline only* (no honest mechanism exists):
