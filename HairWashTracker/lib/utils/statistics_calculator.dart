@@ -1,5 +1,4 @@
 import '../models/wash_event.dart';
-import '../models/prediction_result.dart';
 import 'wash_predictive_model.dart';
 
 class StatisticsCalculator {
@@ -118,7 +117,8 @@ class StatisticsCalculator {
       return (current: events.length, best: events.length);
     }
 
-    final target = getPrediction(events).adaptiveIntervalDays.round();
+    final target = WashPredictiveModel.predict(events).adaptiveIntervalDays
+        .round();
     final limit = target + streakGraceDays;
 
     var run = 1;
@@ -128,10 +128,6 @@ class StatisticsCalculator {
       if (run > best) best = run;
     }
     return (current: run, best: best);
-  }
-
-  static PredictionResult getPrediction(List<WashEvent> events) {
-    return WashPredictiveModel.predict(events);
   }
 
   static DateTime _getStartOfWeek(DateTime date) {

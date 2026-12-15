@@ -5,7 +5,7 @@ import 'package:home_widget/home_widget.dart';
 import '../l10n/app_localizations.dart';
 import '../models/language_preference.dart';
 import '../models/wash_event.dart';
-import '../utils/statistics_calculator.dart';
+import '../utils/wash_predictive_model.dart';
 import 'data_repository.dart';
 
 /// URI the widget's wash-today button broadcasts; the background callback
@@ -77,7 +77,7 @@ WidgetSnapshot computeWidgetSnapshot(
   }
   final nextWash = events.isEmpty
       ? null
-      : StatisticsCalculator.getPrediction(events).nextWashDate;
+      : WashPredictiveModel.predict(events).nextWashDate;
   final washedToday = lastWash != null && dayKeyOf(lastWash) == dayKeyOf(now);
   return WidgetSnapshot(
     lastWashDate: lastWash,
