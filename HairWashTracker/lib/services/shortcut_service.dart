@@ -13,7 +13,11 @@ abstract class IShortcutService {
   /// Registered up front, before any state exists: on a cold start from
   /// the shortcut the platform delivers the action as soon as the handler
   /// exists, which can be long before the caller has loaded its state, so
-  /// the caller must tolerate (and queue) early activations.
+  /// the caller must tolerate (and queue) early activations. The platform
+  /// may also deliver the same cold-start action TWICE — its attach-time
+  /// push and its initialize-time read race each other (traced on hardware
+  /// against 1.2.1: two deliveries ~120 ms apart) — so the caller must
+  /// treat repeated activations of one launch as a single tap.
   void initialize(void Function(String type) onAction);
 
   /// Re-asks the platform for the shortcut action that launched the app.
@@ -21,11 +25,12 @@ abstract class IShortcutService {
   /// The plugin reads the launch action while [initialize] runs, and that
   /// read races the platform side on a cold start: the activity may not be
   /// attached yet, in which case the read answers nothing and nobody asks
-  /// again — the tap is lost (reproduced on hardware against 1.2.0, where
-  /// the shortcut only worked with the app already running). Calling this
-  /// once the app is up repeats the read at a moment when both sides are
-  /// known to be ready. The platform consumes the action as it answers,
-  /// so a launch that was already delivered is never reported twice.
+  /// again — the tap is lost. Calling this once the app is up repeats the
+  /// read at a moment when both sides are known to be ready, as a safety
+  /// net for a launch action that never arrived at all. (The net is not
+  /// the cure for the cold-start failure traced on hardware: that was the
+  /// same action arriving twice and toggling today back off. The caller
+  /// dedupes deliveries, so an answer repeated here is harmless.)
   void recoverLaunchAction();
 
   /// Publishes the shortcut item with its localized [washTodayTitle].

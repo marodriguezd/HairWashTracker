@@ -1,0 +1,1 @@
+Fixed: the "Wash today" launcher shortcut now truly records the wash on a cold start (the platform could deliver the launch action twice and the two toggles cancelled out; repeated deliveries of one launch are now treated as a single tap).
