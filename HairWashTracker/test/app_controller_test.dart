@@ -349,7 +349,7 @@ void main() {
 
     test('themePreset loading and updating works', () async {
       await Future.delayed(Duration.zero);
-      expect(controller.themePreset, AppPresetTheme.obsidian);
+      expect(controller.themePreset, AppPresetTheme.verdigris);
 
       controller.setThemePreset(AppPresetTheme.lavenderMist);
       expect(controller.themePreset, AppPresetTheme.lavenderMist);

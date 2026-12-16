@@ -31,7 +31,7 @@ Die APK von der [Release-Seite](https://github.com/marodriguezd/HairWashTracker/
 - Aktuelle und beste Waschserien, dazu ein Balkendiagramm der letzten Abstände zwischen den Wäschen
 - Adaptive Schätzung der nächsten Wäsche (EWMA-Intervall, Trend, Wochentag-Affinität)
 - Helles, dunkles und System-Design; dreizehn Akzentpaletten, angeführt von
-  Obsidian, der mit Project Mountain geteilten Hauspalette, plus dynamische
+  Grünspan, der mit Project Mountain geteilten Hauspalette, plus dynamische
   Android-Farben auf unterstützten Geräten
 - Adaptive Navigation (untere Leiste auf Telefonen, seitliche Leiste auf großen Bildschirmen)
 - Startbildschirm-Widget mit letzter/nächster Wäsche und einer «Heute waschen»-Schaltfläche, dazu eine Launcher-Verknüpfung, die die heutige Wäsche einträgt

@@ -4,12 +4,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 enum AppThemeMode { system, light, dark }
 
 /// Accent presets. The first nine are Project Mountain's theme
-/// families, adopted as the house identity across the fleet; Obsidian
+/// families, adopted as the house identity across the fleet; Verdigris
 /// leads because it is the default. The last four are this app's
 /// original presets, kept as options — their stored names are part of
 /// the persisted preference format and must not change.
 enum AppPresetTheme {
-  obsidian,
+  verdigris,
   mocha,
   blossom,
   midnight,
@@ -53,14 +53,14 @@ class ThemePreference {
     try {
       final prefs = await SharedPreferences.getInstance();
       final value = prefs.getString(_presetKey);
-      if (value == null) return AppPresetTheme.obsidian;
+      if (value == null) return AppPresetTheme.verdigris;
       return AppPresetTheme.values.firstWhere(
         (e) => e.name == value,
-        orElse: () => AppPresetTheme.obsidian,
+        orElse: () => AppPresetTheme.verdigris,
       );
     } catch (e) {
       debugPrint('Error reading theme preset preference: $e');
-      return AppPresetTheme.obsidian;
+      return AppPresetTheme.verdigris;
     }
   }
 
@@ -70,7 +70,7 @@ class ThemePreference {
   }
 
   /// Whether system dynamic color is used instead of the seed preset.
-  /// Defaults to false so fresh installs land on the Obsidian house
+  /// Defaults to false so fresh installs land on the Verdigris house
   /// palette; a stored true (the user picked "System" in Settings)
   /// still wins.
   static Future<bool> getUseDynamicColor() async {
