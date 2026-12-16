@@ -131,6 +131,35 @@ class AppTheme {
     final ColorScheme scheme =
         dynamicScheme ?? ThemePalettes.schemeOf(preset, brightness);
 
+    // Selected-state surfaces (the navigation bar's indicator pill, the
+    // segmented button's active segment) are painted with
+    // secondaryContainer by stock Material 3 components. In the ported
+    // Mountain scheme that role comes from the secondary seed rendered
+    // with the expressive variant, which rotates the seed's hue — teal
+    // lands on orange, so selected states read brown. Mountain never
+    // shows this because its navigation is custom glass; stock
+    // components expose it. The correction stays at the component
+    // layer: the scheme itself remains Mountain's, and selected states
+    // take their container from the family's own secondary seed
+    // rendered with the tonal spot variant — the variant Material You
+    // itself uses — so the hue stays the family's. A dynamic
+    // (wallpaper) scheme already carries tonal containers and keeps
+    // its own secondaryContainer untouched.
+    final Color selectionContainer;
+    final Color onSelectionContainer;
+    if (dynamicScheme != null) {
+      selectionContainer = scheme.secondaryContainer;
+      onSelectionContainer = scheme.onSecondaryContainer;
+    } else {
+      final tonalSecondary = ColorScheme.fromSeed(
+        seedColor: ThemePalettes.of(preset, brightness).secondarySeedColor,
+        brightness: brightness,
+        dynamicSchemeVariant: DynamicSchemeVariant.tonalSpot,
+      );
+      selectionContainer = tonalSecondary.primaryContainer;
+      onSelectionContainer = tonalSecondary.onPrimaryContainer;
+    }
+
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
@@ -168,11 +197,35 @@ class AppTheme {
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: scheme.surfaceContainer,
-        indicatorColor: scheme.secondaryContainer,
+        indicatorColor: selectionContainer,
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? IconThemeData(color: onSelectionContainer)
+              : null,
+        ),
       ),
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: scheme.surface,
-        indicatorColor: scheme.secondaryContainer,
+        indicatorColor: selectionContainer,
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? selectionContainer
+                : null,
+          ),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? onSelectionContainer
+                : null,
+          ),
+          iconColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? onSelectionContainer
+                : null,
+          ),
+        ),
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: scheme.inverseSurface,
