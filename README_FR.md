@@ -30,8 +30,9 @@ Téléchargez l'APK depuis la [page des versions](https://github.com/marodriguez
 - Compteurs de lavages hebdomadaires, mensuels et de tous les temps
 - Séries de lavages actuelle et record, avec un graphique en barres des derniers intervalles entre lavages
 - Estimation adaptative du prochain lavage (intervalle EWMA, tendance, affinité par jour de semaine)
-- Thèmes clair, sombre et système ; quatre préréglages (Corail chaud,
-  Lavande, Sauge, Océan) plus couleur dynamique Android sur les appareils compatibles
+- Thèmes clair, sombre et système ; treize palettes d'accent menées par
+  Obsidienne, la palette maison partagée avec Project Mountain, plus couleur
+  dynamique Android sur les appareils compatibles
 - Navigation adaptative (barre inférieure sur téléphone, rail latéral sur grand écran)
 - Widget d'écran d'accueil avec dernier/prochain lavage et un bouton « Laver aujourd'hui », plus un raccourci de lanceur qui enregistre le lavage du jour
 - Persistance locale ; export et restauration d’une sauvegarde JSON versionnée via la feuille de partage système (les sauvegardes CSV de 1.0.x restent importables)

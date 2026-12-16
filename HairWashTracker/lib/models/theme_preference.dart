@@ -3,7 +3,26 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 enum AppThemeMode { system, light, dark }
 
-enum AppPresetTheme { warmCoral, lavenderMist, sageMist, oceanBlue }
+/// Accent presets. The first nine are Project Mountain's theme
+/// families, adopted as the house identity across the fleet; Obsidian
+/// leads because it is the default. The last four are this app's
+/// original presets, kept as options — their stored names are part of
+/// the persisted preference format and must not change.
+enum AppPresetTheme {
+  obsidian,
+  mocha,
+  blossom,
+  midnight,
+  dawn,
+  twilight,
+  forest,
+  sunset,
+  arctic,
+  warmCoral,
+  lavenderMist,
+  sageMist,
+  oceanBlue,
+}
 
 class ThemePreference {
   static const String _key = 'theme_mode';
@@ -34,14 +53,14 @@ class ThemePreference {
     try {
       final prefs = await SharedPreferences.getInstance();
       final value = prefs.getString(_presetKey);
-      if (value == null) return AppPresetTheme.warmCoral;
+      if (value == null) return AppPresetTheme.obsidian;
       return AppPresetTheme.values.firstWhere(
         (e) => e.name == value,
-        orElse: () => AppPresetTheme.warmCoral,
+        orElse: () => AppPresetTheme.obsidian,
       );
     } catch (e) {
       debugPrint('Error reading theme preset preference: $e');
-      return AppPresetTheme.warmCoral;
+      return AppPresetTheme.obsidian;
     }
   }
 
@@ -51,11 +70,13 @@ class ThemePreference {
   }
 
   /// Whether system dynamic color is used instead of the seed preset.
-  /// Defaults to true so fresh installs follow the wallpaper accent.
+  /// Defaults to false so fresh installs land on the Obsidian house
+  /// palette; a stored true (the user picked "System" in Settings)
+  /// still wins.
   static Future<bool> getUseDynamicColor() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      return prefs.getBool(_dynamicKey) ?? true;
+      return prefs.getBool(_dynamicKey) ?? false;
     } catch (e) {
       debugPrint('Error reading dynamic color preference: $e');
       return true;
