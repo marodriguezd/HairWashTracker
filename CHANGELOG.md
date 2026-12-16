@@ -3,6 +3,25 @@
 All notable changes to Hair Wash Tracker are documented here. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.3.0] - 2026-12-16
+
+Pre-release for testing. The current stable release remains 1.2.2.
+
+### Added
+
+- Nine accent palettes ported from Project Mountain, each with light
+  and dark variants: Verdigris, Mocha, Blossom, Midnight, Dawn,
+  Twilight, Forest, Sunset and Arctic. Every palette now carries its
+  own primary, secondary and tertiary seed colors.
+
+### Changed
+
+- Verdigris is the default palette, and system dynamic color is off by
+  default, so a fresh install shows the house palette. A preset chosen
+  earlier, or an explicit "System" choice, still applies.
+- The four original presets (Warm Coral, Lavender, Sage, Ocean) remain
+  available as single-hue palettes.
+
 ## [1.2.2] - 2026-12-15
 
 Pre-release for testing. The current stable release remains 1.1.1.
