@@ -1,0 +1,1 @@
+Fixed: selected states (the navigation bar's active pill and the segmented button's selected segment) rendered brown on the Verdigris palette, because the expressive scheme variant rotates the teal secondary seed to orange. They now use the secondary seed's tonal container — deep teal on Verdigris — and every palette keeps its own hue for selection.

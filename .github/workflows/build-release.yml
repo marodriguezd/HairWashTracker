@@ -190,29 +190,29 @@ jobs:
           name: Hair Wash Tracker ${{ github.ref_name }}
           prerelease: true
           body: |
-            Hair Wash Tracker 1.3.0 is a pre-release for testing. The
-            current stable release remains 1.2.2. This build installs
-            over 1.2.2 and keeps your data.
+            Hair Wash Tracker 1.3.1 is a pre-release for testing. The
+            current stable release remains 1.3.0. This build installs
+            over 1.3.0 and keeps your data.
 
-            ## Added
+            ## Fixed
 
-            - Nine accent palettes ported from Project Mountain, each
-              in light and dark: Verdigris, Mocha, Blossom, Midnight,
-              Dawn, Twilight, Forest, Sunset and Arctic. Every palette
-              carries its own primary, secondary and tertiary seed
-              colors, so an accent is a small color family rather than
-              a single hue spread across every role.
-
-            ## Changed
-
-            - Verdigris — slate grey with teal and indigo — is the new
-              default palette, and system dynamic color is off by
-              default, so a fresh install shows the house palette
-              instead of the wallpaper accent. Picking \"System\" in
-              Settings still follows your wallpaper, and a preset you
-              chose on an earlier release keeps applying unchanged.
-            - The four original presets (Warm Coral, Lavender, Sage
-              and Ocean) remain available in the picker.
+            - Selected states no longer render brown. The palette
+              system shipped in 1.3.0 derives its secondary container
+              — the color stock Material 3 paints behind the active
+              navigation destination and the selected segment of a
+              segmented button — from the teal secondary seed with
+              the expressive scheme variant, and that variant rotates
+              the hue to orange. On the Verdigris palette the
+              navigation pill and the selected appearance segment
+              therefore came out ochre brown instead of teal.
+              Selected states now take their container from the
+              active palette's own secondary seed rendered with the
+              tonal spot variant, so on Verdigris they read deep
+              teal in dark mode and pale aqua in light mode, and
+              every other palette keeps its own hue for selection.
+              The palette schemes themselves are unchanged, and a
+              wallpaper (dynamic) color choice keeps its own
+              container exactly as before.
 
             The APK is signed with the project release key; a SHA-256
             checksum is attached. Requires Android 7.0 (API 24) or newer.
