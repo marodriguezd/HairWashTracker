@@ -12,15 +12,33 @@ import '../widgets/theme_switch.dart';
 /// Settings page: language, appearance (theme mode + accent color) and
 /// wash-day reminders.
 ///
-/// Accent defaults to the system wallpaper color on Android 12+.
-/// Picking a preset seed opts out of dynamic color; re-selecting
-/// "System" opts back in.
+/// Accent defaults to the Obsidian house palette. Picking a preset
+/// seed opts out of dynamic color; selecting "System" opts back into
+/// the wallpaper color on Android 12+.
 class SettingsPage extends StatelessWidget {
   final bool embed;
   const SettingsPage({super.key, this.embed = false});
 
   static String presetLabel(AppPresetTheme preset, AppController controller) {
     switch (preset) {
+      case AppPresetTheme.obsidian:
+        return controller.tr('presetObsidian');
+      case AppPresetTheme.mocha:
+        return controller.tr('presetMocha');
+      case AppPresetTheme.blossom:
+        return controller.tr('presetBlossom');
+      case AppPresetTheme.midnight:
+        return controller.tr('presetMidnight');
+      case AppPresetTheme.dawn:
+        return controller.tr('presetDawn');
+      case AppPresetTheme.twilight:
+        return controller.tr('presetTwilight');
+      case AppPresetTheme.forest:
+        return controller.tr('presetForest');
+      case AppPresetTheme.sunset:
+        return controller.tr('presetSunset');
+      case AppPresetTheme.arctic:
+        return controller.tr('presetArctic');
       case AppPresetTheme.warmCoral:
         return controller.tr('presetWarmCoral');
       case AppPresetTheme.lavenderMist:
