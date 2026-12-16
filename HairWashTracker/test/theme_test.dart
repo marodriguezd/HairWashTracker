@@ -119,6 +119,67 @@ void main() {
         }
       }
     });
+
+    // Regression guard for the 1.3.0 device finding: the expressive
+    // variant rotates the teal secondary seed to orange, and stock
+    // components paint selected states with secondaryContainer, so the
+    // navigation pill and the segmented button's active segment came
+    // out brown. Selected states must instead carry the secondary
+    // seed's own hue, via its tonal spot container.
+    test('selected states take the tonal container of the secondary seed', () {
+      for (final brightness in Brightness.values) {
+        final theme = AppTheme.getTheme(AppPresetTheme.verdigris, brightness);
+        final tonalSecondary = ColorScheme.fromSeed(
+          seedColor: const Color(0xFF0D9488),
+          brightness: brightness,
+          dynamicSchemeVariant: DynamicSchemeVariant.tonalSpot,
+        );
+        expect(
+          theme.navigationBarTheme.indicatorColor,
+          tonalSecondary.primaryContainer,
+          reason: brightness.name,
+        );
+        expect(
+          theme.navigationBarTheme.indicatorColor,
+          isNot(theme.colorScheme.secondaryContainer),
+          reason: brightness.name,
+        );
+        final segmented = theme.segmentedButtonTheme.style!;
+        expect(
+          segmented.backgroundColor!.resolve({WidgetState.selected}),
+          tonalSecondary.primaryContainer,
+          reason: brightness.name,
+        );
+        expect(
+          segmented.backgroundColor!.resolve(<WidgetState>{}),
+          isNull,
+          reason: brightness.name,
+        );
+        expect(
+          segmented.foregroundColor!.resolve({WidgetState.selected}),
+          tonalSecondary.onPrimaryContainer,
+          reason: brightness.name,
+        );
+      }
+    });
+
+    test('a dynamic scheme keeps its own secondaryContainer for selection', () {
+      const dynamic = ColorScheme.dark(
+        secondaryContainer: Color(0xFF224466),
+        onSecondaryContainer: Color(0xFFDDEEFF),
+      );
+      final theme = AppTheme.getTheme(
+        AppPresetTheme.verdigris,
+        Brightness.dark,
+        dynamicScheme: dynamic,
+      );
+      expect(theme.navigationBarTheme.indicatorColor, const Color(0xFF224466));
+      final segmented = theme.segmentedButtonTheme.style!;
+      expect(
+        segmented.backgroundColor!.resolve({WidgetState.selected}),
+        const Color(0xFF224466),
+      );
+    });
   });
 
   group('ThemePreference Persistence Tests', () {
