@@ -5,12 +5,12 @@ import '../../models/theme_palette.dart';
 // Dark palettes, ported literally from Project Mountain's theme system
 // (the house identity): the same nine families with the same seeds.
 // Mountain's own fallback pair is not ported: HairWashTracker's default
-// is the Obsidian family itself. The four original HairWashTracker
+// is the Verdigris family itself. The four original HairWashTracker
 // presets close the file as single-hue palettes — all three seeds equal
 // — which is the closest expression of their old single-seed schemes
 // inside the palette system.
 
-const ThemeColorPalette obsidianDarkPalette = ThemeColorPalette(
+const ThemeColorPalette verdigrisDarkPalette = ThemeColorPalette(
   seedColor: Color(0xFF374151),
   secondarySeedColor: Color(0xFF0D9488),
   tertiarySeedColor: Color(0xFF6366F1),

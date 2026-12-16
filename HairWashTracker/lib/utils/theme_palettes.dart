@@ -15,9 +15,9 @@ abstract final class ThemePalettes {
     ({ThemeColorPalette light, ThemeColorPalette dark})
   >
   _byPreset = {
-    AppPresetTheme.obsidian: (
-      light: obsidianLightPalette,
-      dark: obsidianDarkPalette,
+    AppPresetTheme.verdigris: (
+      light: verdigrisLightPalette,
+      dark: verdigrisDarkPalette,
     ),
     AppPresetTheme.mocha: (light: mochaLightPalette, dark: mochaDarkPalette),
     AppPresetTheme.blossom: (

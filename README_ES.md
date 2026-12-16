@@ -30,7 +30,7 @@ Descarga el APK desde la [página de versiones](https://github.com/marodriguezd/
 - Contadores de lavados semanales, mensuales y totales
 - Rachas actual y mejor, más un gráfico de barras de los últimos intervalos entre lavados
 - Estimación adaptativa del próximo lavado (intervalo EWMA, tendencia y afinidad por día de la semana)
-- Temas claro, oscuro y automático; trece paletas de acento encabezadas por Obsidiana, la paleta de la casa compartida con Project Mountain, más color dinámico de Android en dispositivos compatibles
+- Temas claro, oscuro y automático; trece paletas de acento encabezadas por Verdigrís, la paleta de la casa compartida con Project Mountain, más color dinámico de Android en dispositivos compatibles
 - Navegación adaptativa (barra inferior en móviles, rail lateral en pantallas grandes)
 - Widget de pantalla de inicio con el último y el próximo lavado y un botón de lavar hoy, más un atajo del lanzador que registra el lavado de hoy
 - Persistencia local; exportación e importación de copias JSON versionadas, compartidas mediante el diálogo de compartir del sistema (las copias CSV de 1.0.x se siguen restaurando)
