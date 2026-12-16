@@ -1,0 +1,1 @@
+New look: nine accent palettes ported from Project Mountain (Verdigris, Mocha, Blossom, Midnight, Dawn, Twilight, Forest, Sunset, Arctic), each with light and dark variants and its own primary, secondary and tertiary colors. Verdigris is the new default and dynamic color is off by default; the four original presets remain available.
