@@ -1,13 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/theme_preference.dart';
+import 'theme_palettes.dart';
 
 /// Design tokens for Hair Wash Tracker.
 ///
 /// Colors are always resolved through the Material 3 [ColorScheme]; widgets
 /// never hardcode a brand color, so dynamic color and contrast modes apply.
-/// Only the seed colors live here, because each preset needs a stable,
-/// theme-independent swatch for the settings picker.
+/// Preset schemes come from the palette registry in `theme_palettes.dart`
+/// (Project Mountain's theme system, the house identity); only the primary
+/// seed is read here, because the settings picker needs a stable,
+/// theme-independent swatch per preset.
 class AppTheme {
   /// MD3 shape tokens (spec): medium 12, large 16, xl 28, full pill
   static const double radiusCard = 12.0;
@@ -117,33 +120,16 @@ class AppTheme {
     ),
   );
 
-  static const Color _warmCoralSeed = Color(0xFFE07A5F);
-  static const Color _lavenderSeed = Color(0xFF9B5DE5);
-  static const Color _sageSeed = Color(0xFF588157);
-  static const Color _oceanSeed = Color(0xFF0077B6);
-
-  static Color getSeedColor(AppPresetTheme preset) {
-    switch (preset) {
-      case AppPresetTheme.warmCoral:
-        return _warmCoralSeed;
-      case AppPresetTheme.lavenderMist:
-        return _lavenderSeed;
-      case AppPresetTheme.sageMist:
-        return _sageSeed;
-      case AppPresetTheme.oceanBlue:
-        return _oceanSeed;
-    }
-  }
+  static Color getSeedColor(AppPresetTheme preset) =>
+      ThemePalettes.of(preset, Brightness.light).seedColor;
 
   static ThemeData getTheme(
     AppPresetTheme preset,
     Brightness brightness, {
     ColorScheme? dynamicScheme,
   }) {
-    final seed = getSeedColor(preset);
     final ColorScheme scheme =
-        dynamicScheme ??
-        ColorScheme.fromSeed(seedColor: seed, brightness: brightness);
+        dynamicScheme ?? ThemePalettes.schemeOf(preset, brightness);
 
     return ThemeData(
       useMaterial3: true,

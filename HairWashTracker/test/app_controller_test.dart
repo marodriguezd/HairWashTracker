@@ -349,15 +349,15 @@ void main() {
 
     test('themePreset loading and updating works', () async {
       await Future.delayed(Duration.zero);
-      expect(controller.themePreset, AppPresetTheme.warmCoral);
+      expect(controller.themePreset, AppPresetTheme.obsidian);
 
       controller.setThemePreset(AppPresetTheme.lavenderMist);
       expect(controller.themePreset, AppPresetTheme.lavenderMist);
     });
 
-    test('dynamic color defaults to system and preset opts out', () async {
+    test('dynamic color defaults to off and preset opts out', () async {
       await Future.delayed(Duration.zero);
-      expect(controller.useDynamicColor, isTrue);
+      expect(controller.useDynamicColor, isFalse);
 
       controller.setThemePreset(AppPresetTheme.oceanBlue);
       expect(controller.useDynamicColor, isFalse);
