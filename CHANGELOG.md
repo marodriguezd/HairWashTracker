@@ -3,6 +3,22 @@
 All notable changes to Hair Wash Tracker are documented here. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.3.1] - 2026-12-16
+
+Pre-release for testing. The current stable release remains 1.3.0.
+
+### Fixed
+
+- Selected states (the navigation bar's active destination pill and
+  the segmented button's selected segment) rendered brown on the
+  Verdigris palette: the expressive scheme variant rotates the teal
+  secondary seed to orange, and stock Material 3 paints selection
+  with that container. Selected states now take their container from
+  the active palette's secondary seed rendered with the tonal spot
+  variant, so they keep the family's hue — deep teal on Verdigris.
+  The palette schemes themselves are unchanged, and dynamic
+  (wallpaper) color keeps its own container.
+
 ## [1.3.0] - 2026-12-16
 
 Pre-release for testing. The current stable release remains 1.2.2.
