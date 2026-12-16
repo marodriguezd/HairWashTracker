@@ -30,7 +30,7 @@ Download the APK from the [releases page](https://github.com/marodriguezd/HairWa
 - Weekly, monthly, and all-time wash counters
 - Current and best wash streaks, plus a bar chart of the latest intervals between washes
 - Adaptive next-wash estimate (EWMA interval, trend, weekday affinity)
-- Light, dark, and system themes; thirteen accent palettes led by Obsidian,
+- Light, dark, and system themes; thirteen accent palettes led by Verdigris,
   the house palette shared with Project Mountain, plus Android dynamic color
   on supported devices
 - Adaptive navigation (bottom bar on phones, side rail on large screens)

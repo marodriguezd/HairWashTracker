@@ -84,19 +84,19 @@ void main() {
   });
 
   group('Mountain palette system', () {
-    test('Obsidian carries the exact Mountain seeds in both brightnesses', () {
+    test('Verdigris carries the exact Mountain seeds in both brightnesses', () {
       for (final brightness in Brightness.values) {
-        final palette = ThemePalettes.of(AppPresetTheme.obsidian, brightness);
+        final palette = ThemePalettes.of(AppPresetTheme.verdigris, brightness);
         expect(palette.seedColor, const Color(0xFF374151));
         expect(palette.secondarySeedColor, const Color(0xFF0D9488));
         expect(palette.tertiarySeedColor, const Color(0xFF6366F1));
       }
     });
 
-    test('each role of the Obsidian scheme comes from its own seed', () {
+    test('each role of the Verdigris scheme comes from its own seed', () {
       for (final brightness in Brightness.values) {
         final scheme = ThemePalettes.schemeOf(
-          AppPresetTheme.obsidian,
+          AppPresetTheme.verdigris,
           brightness,
         );
         Color roleFrom(Color seed) => ColorScheme.fromSeed(
@@ -131,25 +131,22 @@ void main() {
       expect(updatedMode, AppThemeMode.dark);
     });
 
-    test('getThemePreset defaults to obsidian and persists updates', () async {
+    test('getThemePreset defaults to verdigris and persists updates', () async {
       final defaultPreset = await ThemePreference.getThemePreset();
-      expect(defaultPreset, AppPresetTheme.obsidian);
+      expect(defaultPreset, AppPresetTheme.verdigris);
 
       await ThemePreference.setThemePreset(AppPresetTheme.sageMist);
       final updatedPreset = await ThemePreference.getThemePreset();
       expect(updatedPreset, AppPresetTheme.sageMist);
     });
 
-    test(
-      'a stored pre-Obsidian preset still resolves after the port',
-      () async {
-        // Installs that picked a preset before the Mountain families
-        // arrived stored its enum name; the port must keep reading it.
-        SharedPreferences.setMockInitialValues({'theme_preset': 'warmCoral'});
-        final preset = await ThemePreference.getThemePreset();
-        expect(preset, AppPresetTheme.warmCoral);
-      },
-    );
+    test('a preset stored before the palette port still resolves', () async {
+      // Installs that picked a preset before the Mountain families
+      // arrived stored its enum name; the port must keep reading it.
+      SharedPreferences.setMockInitialValues({'theme_preset': 'warmCoral'});
+      final preset = await ThemePreference.getThemePreset();
+      expect(preset, AppPresetTheme.warmCoral);
+    });
 
     test('getUseDynamicColor defaults to false and persists updates', () async {
       final defaultVal = await ThemePreference.getUseDynamicColor();

@@ -12,7 +12,7 @@ import '../widgets/theme_switch.dart';
 /// Settings page: language, appearance (theme mode + accent color) and
 /// wash-day reminders.
 ///
-/// Accent defaults to the Obsidian house palette. Picking a preset
+/// Accent defaults to the Verdigris house palette. Picking a preset
 /// seed opts out of dynamic color; selecting "System" opts back into
 /// the wallpaper color on Android 12+.
 class SettingsPage extends StatelessWidget {
@@ -21,8 +21,8 @@ class SettingsPage extends StatelessWidget {
 
   static String presetLabel(AppPresetTheme preset, AppController controller) {
     switch (preset) {
-      case AppPresetTheme.obsidian:
-        return controller.tr('presetObsidian');
+      case AppPresetTheme.verdigris:
+        return controller.tr('presetVerdigris');
       case AppPresetTheme.mocha:
         return controller.tr('presetMocha');
       case AppPresetTheme.blossom:
