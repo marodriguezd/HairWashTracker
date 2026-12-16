@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hair_wash_tracker/models/theme_preference.dart';
 import 'package:hair_wash_tracker/utils/app_theme.dart';
+import 'package:hair_wash_tracker/utils/theme_palettes.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -82,6 +83,44 @@ void main() {
     });
   });
 
+  group('Mountain palette system', () {
+    test('Obsidian carries the exact Mountain seeds in both brightnesses', () {
+      for (final brightness in Brightness.values) {
+        final palette = ThemePalettes.of(AppPresetTheme.obsidian, brightness);
+        expect(palette.seedColor, const Color(0xFF374151));
+        expect(palette.secondarySeedColor, const Color(0xFF0D9488));
+        expect(palette.tertiarySeedColor, const Color(0xFF6366F1));
+      }
+    });
+
+    test('each role of the Obsidian scheme comes from its own seed', () {
+      for (final brightness in Brightness.values) {
+        final scheme = ThemePalettes.schemeOf(
+          AppPresetTheme.obsidian,
+          brightness,
+        );
+        Color roleFrom(Color seed) => ColorScheme.fromSeed(
+          seedColor: seed,
+          brightness: brightness,
+          dynamicSchemeVariant: DynamicSchemeVariant.expressive,
+        ).primary;
+        expect(scheme.primary, roleFrom(const Color(0xFF374151)));
+        expect(scheme.secondary, roleFrom(const Color(0xFF0D9488)));
+        expect(scheme.tertiary, roleFrom(const Color(0xFF6366F1)));
+      }
+    });
+
+    test('every preset builds a theme in both brightnesses', () {
+      for (final preset in AppPresetTheme.values) {
+        for (final brightness in Brightness.values) {
+          final theme = AppTheme.getTheme(preset, brightness);
+          expect(theme.brightness, brightness, reason: preset.name);
+          expect(theme.colorScheme.primary, isNotNull, reason: preset.name);
+        }
+      }
+    });
+  });
+
   group('ThemePreference Persistence Tests', () {
     test('getThemeMode defaults to system and persists updates', () async {
       final defaultMode = await ThemePreference.getThemeMode();
@@ -92,22 +131,33 @@ void main() {
       expect(updatedMode, AppThemeMode.dark);
     });
 
-    test('getThemePreset defaults to warmCoral and persists updates', () async {
+    test('getThemePreset defaults to obsidian and persists updates', () async {
       final defaultPreset = await ThemePreference.getThemePreset();
-      expect(defaultPreset, AppPresetTheme.warmCoral);
+      expect(defaultPreset, AppPresetTheme.obsidian);
 
       await ThemePreference.setThemePreset(AppPresetTheme.sageMist);
       final updatedPreset = await ThemePreference.getThemePreset();
       expect(updatedPreset, AppPresetTheme.sageMist);
     });
 
-    test('getUseDynamicColor defaults to true and persists updates', () async {
-      final defaultVal = await ThemePreference.getUseDynamicColor();
-      expect(defaultVal, isTrue);
+    test(
+      'a stored pre-Obsidian preset still resolves after the port',
+      () async {
+        // Installs that picked a preset before the Mountain families
+        // arrived stored its enum name; the port must keep reading it.
+        SharedPreferences.setMockInitialValues({'theme_preset': 'warmCoral'});
+        final preset = await ThemePreference.getThemePreset();
+        expect(preset, AppPresetTheme.warmCoral);
+      },
+    );
 
-      await ThemePreference.setUseDynamicColor(false);
+    test('getUseDynamicColor defaults to false and persists updates', () async {
+      final defaultVal = await ThemePreference.getUseDynamicColor();
+      expect(defaultVal, isFalse);
+
+      await ThemePreference.setUseDynamicColor(true);
       final updatedVal = await ThemePreference.getUseDynamicColor();
-      expect(updatedVal, isFalse);
+      expect(updatedVal, isTrue);
     });
   });
 }

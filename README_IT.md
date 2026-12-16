@@ -30,8 +30,9 @@ Scarica l'APK dalla [pagina delle release](https://github.com/marodriguezd/HairW
 - Contatori dei lavaggi settimanali, mensili e totali
 - Serie di lavaggi attuale e migliore, con un grafico a barre degli ultimi intervalli tra i lavaggi
 - Stima adattiva del prossimo lavaggio (intervallo EWMA, tendenza, affinità per giorno della settimana)
-- Temi chiaro, scuro e di sistema; quattro preset (Corallo caldo, Lavanda,
-  Salvia, Oceano) più colore dinamico Android sui dispositivi supportati
+- Temi chiaro, scuro e di sistema; tredici palette di accento guidate da
+  Ossidiana, la palette della casa condivisa con Project Mountain, più
+  colore dinamico Android sui dispositivi supportati
 - Navigazione adattiva (barra inferiore sui telefoni, barra laterale sugli schermi grandi)
 - Widget nella schermata home con ultimo/prossimo lavaggio e un pulsante «Lava oggi», più una scorciatoia del launcher che registra il lavaggio di oggi
 - Persistenza locale; esportazione e ripristino di un backup JSON con versione tramite il foglio di condivisione del sistema (i backup CSV della 1.0.x restano importabili)

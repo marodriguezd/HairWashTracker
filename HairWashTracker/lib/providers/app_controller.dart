@@ -45,9 +45,9 @@ class AppController extends ChangeNotifier {
   List<WashEvent> _selectedEvents = [];
   DateTime _focusedDay = DateTime.now();
   AppThemeMode _themeMode = AppThemeMode.system;
-  AppPresetTheme _themePreset = AppPresetTheme.warmCoral;
+  AppPresetTheme _themePreset = AppPresetTheme.obsidian;
   String _languageCode = LanguagePreference.auto;
-  bool _useDynamicColor = true;
+  bool _useDynamicColor = false;
   bool _remindersEnabled = false;
   int _reminderTimeMinutes = ReminderPreference.defaultTimeMinutes;
   bool _disposed = false;

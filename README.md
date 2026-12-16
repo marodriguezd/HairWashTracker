@@ -30,8 +30,9 @@ Download the APK from the [releases page](https://github.com/marodriguezd/HairWa
 - Weekly, monthly, and all-time wash counters
 - Current and best wash streaks, plus a bar chart of the latest intervals between washes
 - Adaptive next-wash estimate (EWMA interval, trend, weekday affinity)
-- Light, dark, and system themes; four seed presets (Warm Coral, Lavender,
-  Sage, Ocean) plus Android dynamic color on supported devices
+- Light, dark, and system themes; thirteen accent palettes led by Obsidian,
+  the house palette shared with Project Mountain, plus Android dynamic color
+  on supported devices
 - Adaptive navigation (bottom bar on phones, side rail on large screens)
 - Home-screen widget with last/next wash and a wash-today button, plus a launcher shortcut that logs today's wash
 - Local persistence; versioned JSON backup export and import, shared through the system share sheet (CSV backups from 1.0.x still restore)
