@@ -20,7 +20,7 @@
 
 ## 下载
 
-从[发布页面](https://github.com/marodriguezd/HairWashTracker/releases)下载 APK 并安装到 Android 设备上。从源码构建见[快速开始](#快速开始)。当前稳定版为 1.3.0；1.3.1 是供测试的预发布版本。
+从[发布页面](https://github.com/marodriguezd/HairWashTracker/releases)下载 APK 并安装到 Android 设备上。从源码构建见[快速开始](#快速开始)。当前稳定版为 1.3.1；1.3.2 是供测试的预发布版本。
 
 ## 功能
 
