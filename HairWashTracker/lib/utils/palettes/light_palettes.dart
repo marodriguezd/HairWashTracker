@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../models/theme_palette.dart';
 
-// Light palettes, ported literally from Project Mountain's theme system
-// (the house identity): the same nine families with the same seeds —
+// Light palettes, ported from Project Mountain's theme system (the
+// house identity): the same nine families with the same seeds —
 // Mountain defines identical seed triples for light and dark and lets
 // the brightness drive the tonal mapping. Mountain's own fallback pair
 // is not ported: HairWashTracker's default is the Verdigris family
@@ -11,11 +11,17 @@ import '../../models/theme_palette.dart';
 // single-hue palettes — all three seeds equal — which is the closest
 // expression of their old single-seed schemes inside the palette
 // system.
+//
+// Verdigris crosses its secondary and tertiary seeds in both
+// brightnesses, matching how Mountain's rendered dark scheme assigns
+// the two role groups; see dark_palettes.dart. No light render of
+// Mountain's was available to sample, so the light family carries no
+// role overrides.
 
 const ThemeColorPalette verdigrisLightPalette = ThemeColorPalette(
   seedColor: Color(0xFF374151),
-  secondarySeedColor: Color(0xFF0D9488),
-  tertiarySeedColor: Color(0xFF6366F1),
+  secondarySeedColor: Color(0xFF6366F1),
+  tertiarySeedColor: Color(0xFF0D9488),
 );
 
 const ThemeColorPalette mochaLightPalette = ThemeColorPalette(

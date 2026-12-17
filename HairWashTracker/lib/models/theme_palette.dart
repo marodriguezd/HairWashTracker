@@ -1,5 +1,43 @@
 import 'package:material_ui/material_ui.dart';
 
+/// Explicit role values that replace the generated ones for a palette.
+///
+/// Generation cannot reach every rendered value of the reference app:
+/// Project Mountain's shipped Verdigris scheme was sampled role by role
+/// from its real interface (17 Dec 2026), and a few roles land off what
+/// any seed produces. A palette that must match a measured reference
+/// pins those roles here; every other role still comes from its seeds.
+class PaletteRoleOverrides {
+  const PaletteRoleOverrides({
+    this.onSurface,
+    this.surfaceContainerHigh,
+    this.secondaryContainer,
+    this.tertiaryContainer,
+    this.onTertiaryContainer,
+    this.outline,
+    this.errorContainer,
+  });
+
+  final Color? onSurface;
+  final Color? surfaceContainerHigh;
+  final Color? secondaryContainer;
+  final Color? tertiaryContainer;
+  final Color? onTertiaryContainer;
+  final Color? outline;
+  final Color? errorContainer;
+
+  /// Returns [scheme] with each pinned role replaced.
+  ColorScheme apply(ColorScheme scheme) => scheme.copyWith(
+    onSurface: onSurface,
+    surfaceContainerHigh: surfaceContainerHigh,
+    secondaryContainer: secondaryContainer,
+    tertiaryContainer: tertiaryContainer,
+    onTertiaryContainer: onTertiaryContainer,
+    outline: outline,
+    errorContainer: errorContainer,
+  );
+}
+
 /// A theme family's three seed colors, ported from Project Mountain's
 /// theme system: the primary seed drives the surfaces and the primary
 /// role, while the secondary and tertiary seeds drive their own roles,
@@ -9,11 +47,16 @@ class ThemeColorPalette {
     required this.seedColor,
     required this.secondarySeedColor,
     required this.tertiarySeedColor,
+    this.roleOverrides,
   });
 
   final Color seedColor;
   final Color secondarySeedColor;
   final Color tertiarySeedColor;
+
+  /// Measured role values that generation cannot reach; see
+  /// [PaletteRoleOverrides]. Null for purely generated palettes.
+  final PaletteRoleOverrides? roleOverrides;
 
   /// Builds the full scheme the Mountain way: one expressive
   /// `ColorScheme.fromSeed` per seed, taking each role group from its
@@ -34,7 +77,7 @@ class ThemeColorPalette {
       brightness: brightness,
       dynamicSchemeVariant: DynamicSchemeVariant.expressive,
     );
-    return ColorScheme(
+    final generated = ColorScheme(
       brightness: brightness,
       primary: primaryScheme.primary,
       onPrimary: primaryScheme.onPrimary,
@@ -83,5 +126,6 @@ class ThemeColorPalette {
       inversePrimary: primaryScheme.inversePrimary,
       surfaceTint: primaryScheme.surfaceTint,
     );
+    return roleOverrides?.apply(generated) ?? generated;
   }
 }
