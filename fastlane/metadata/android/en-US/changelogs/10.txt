@@ -1,0 +1,1 @@
+Changed: the Verdigris palette now matches Project Mountain's app as it actually renders (sampled role by role from its real interface): mint secondary, warm-orange tertiary, exact sampled surfaces and containers, and selected states in the same primary container green as Mountain's own selected pill and chip.

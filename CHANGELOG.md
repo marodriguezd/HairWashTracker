@@ -3,6 +3,23 @@
 All notable changes to Hair Wash Tracker are documented here. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.3.2] - 2026-12-17
+
+Pre-release for testing. The current stable release remains 1.3.1.
+
+### Changed
+
+- The Verdigris palette now matches Project Mountain's app as it
+  actually renders, not its palette file: Mountain's shipped dark
+  scheme was sampled role by role from its real interface, and its
+  secondary group is the mint the indigo seed generates while its
+  tertiary is the warm orange the teal seed generates. The palette's
+  secondary and tertiary seeds are crossed accordingly, the sampled
+  container and surface values are pinned exactly, cards sit on the
+  low container step, and selected states use the primaryContainer
+  pair Mountain's own selected pill and chip render with. Other
+  palettes are unchanged.
+
 ## [1.3.1] - 2026-12-16
 
 Pre-release for testing. The current stable release remains 1.3.0.
