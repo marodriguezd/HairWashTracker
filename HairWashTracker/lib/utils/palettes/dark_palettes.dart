@@ -2,18 +2,36 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../models/theme_palette.dart';
 
-// Dark palettes, ported literally from Project Mountain's theme system
-// (the house identity): the same nine families with the same seeds.
+// Dark palettes, ported from Project Mountain's theme system (the
+// house identity): the same nine families with the same seeds.
 // Mountain's own fallback pair is not ported: HairWashTracker's default
 // is the Verdigris family itself. The four original HairWashTracker
 // presets close the file as single-hue palettes — all three seeds equal
 // — which is the closest expression of their old single-seed schemes
 // inside the palette system.
+//
+// Verdigris is the one exception to a literal seed port: Mountain's
+// shipped app renders a scheme its palette file does not produce, so
+// this family follows the rendered scheme instead, sampled role by
+// role from Mountain's real interface on 17 Dec 2026. In the render,
+// the secondary role group is the mint the indigo seed generates and
+// the tertiary group is the warm orange the teal seed generates, so
+// the two seeds are crossed here; the roles no seed reaches are pinned
+// in roleOverrides with the sampled values.
 
 const ThemeColorPalette verdigrisDarkPalette = ThemeColorPalette(
   seedColor: Color(0xFF374151),
-  secondarySeedColor: Color(0xFF0D9488),
-  tertiarySeedColor: Color(0xFF6366F1),
+  secondarySeedColor: Color(0xFF6366F1),
+  tertiarySeedColor: Color(0xFF0D9488),
+  roleOverrides: PaletteRoleOverrides(
+    onSurface: Color(0xFFFFFFFF),
+    surfaceContainerHigh: Color(0xFF24282B),
+    secondaryContainer: Color(0xFF404E40),
+    tertiaryContainer: Color(0xFF503227),
+    onTertiaryContainer: Color(0xFFFFB86A),
+    outline: Color(0xFF545560),
+    errorContainer: Color(0xFF560D16),
+  ),
 );
 
 const ThemeColorPalette mochaDarkPalette = ThemeColorPalette(
