@@ -269,7 +269,7 @@ class StatsPage extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Card(
-                      color: colorScheme.surfaceContainerHigh,
+                      color: colorScheme.surfaceContainerLow,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(
                           AppTheme.radiusCard,
@@ -297,7 +297,7 @@ class StatsPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Card(
-                    color: colorScheme.surfaceContainerHigh,
+                    color: colorScheme.surfaceContainerLow,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(AppTheme.radiusCard),
                     ),
@@ -400,7 +400,7 @@ class StatsPage extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Card(
-      color: colorScheme.surfaceContainerHigh,
+      color: colorScheme.surfaceContainerLow,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppTheme.radiusCard),
       ),

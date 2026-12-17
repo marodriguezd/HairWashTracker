@@ -132,33 +132,17 @@ class AppTheme {
         dynamicScheme ?? ThemePalettes.schemeOf(preset, brightness);
 
     // Selected-state surfaces (the navigation bar's indicator pill, the
-    // segmented button's active segment) are painted with
-    // secondaryContainer by stock Material 3 components. In the ported
-    // Mountain scheme that role comes from the secondary seed rendered
-    // with the expressive variant, which rotates the seed's hue — teal
-    // lands on orange, so selected states read brown. Mountain never
-    // shows this because its navigation is custom glass; stock
-    // components expose it. The correction stays at the component
-    // layer: the scheme itself remains Mountain's, and selected states
-    // take their container from the family's own secondary seed
-    // rendered with the tonal spot variant — the variant Material You
-    // itself uses — so the hue stays the family's. A dynamic
-    // (wallpaper) scheme already carries tonal containers and keeps
-    // its own secondaryContainer untouched.
-    final Color selectionContainer;
-    final Color onSelectionContainer;
-    if (dynamicScheme != null) {
-      selectionContainer = scheme.secondaryContainer;
-      onSelectionContainer = scheme.onSecondaryContainer;
-    } else {
-      final tonalSecondary = ColorScheme.fromSeed(
-        seedColor: ThemePalettes.of(preset, brightness).secondarySeedColor,
-        brightness: brightness,
-        dynamicSchemeVariant: DynamicSchemeVariant.tonalSpot,
-      );
-      selectionContainer = tonalSecondary.primaryContainer;
-      onSelectionContainer = tonalSecondary.onPrimaryContainer;
-    }
+    // segmented button's active segment) default to secondaryContainer
+    // in stock Material 3 components. Project Mountain's own interface
+    // paints its selected pill and selected chip with primaryContainer
+    // instead — sampled from the real app on 17 Dec 2026 (#295017 with
+    // #C0F0A5 text on Verdigris dark) — so selected states here take
+    // the scheme's primaryContainer pair for every scheme, dynamic
+    // included. That also keeps the rotated expressive
+    // secondaryContainer (brown on Verdigris, the 1.3.0 device
+    // finding) out of selection entirely.
+    final Color selectionContainer = scheme.primaryContainer;
+    final Color onSelectionContainer = scheme.onPrimaryContainer;
 
     return ThemeData(
       useMaterial3: true,
@@ -176,7 +160,10 @@ class AppTheme {
       scaffoldBackgroundColor: scheme.surface,
       cardTheme: CardThemeData(
         elevation: 0,
-        color: scheme.surfaceContainerHigh,
+        // Cards sit on the low container step, the step Mountain's own
+        // cards render on (#1A1B23 on Verdigris dark); the high step is
+        // reserved for elevated pieces such as dialogs.
+        color: scheme.surfaceContainerLow,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(radiusCard),
         ),
