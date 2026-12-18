@@ -1,0 +1,1 @@
+Fixed: the home-screen widget's wash button could render as an empty pill with no label on launchers with tighter two-row heights; the widget layout now fits its declared minimum height and a contract test holds that budget.
