@@ -3,6 +3,19 @@
 All notable changes to Hair Wash Tracker are documented here. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.3.3] - 2026-12-18
+
+Pre-release for testing. The current stable release remains 1.3.2.
+
+### Fixed
+
+- The home-screen widget's wash button rendered as an empty pill on
+  launchers that grant two rows less height than the layout assumed:
+  the column overflowed and the button, last in the column, was
+  squeezed until its label had no room to paint. The layout's
+  vertical metrics now fit the provider's declared minimum height,
+  and a contract test holds that budget.
+
 ## [1.3.2] - 2026-12-17
 
 Pre-release for testing. The current stable release remains 1.3.1.
