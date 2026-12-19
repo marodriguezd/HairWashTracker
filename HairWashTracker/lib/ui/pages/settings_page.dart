@@ -64,48 +64,41 @@ class SettingsPage extends StatelessWidget {
             letterSpacing: 0.75,
           ),
         ),
-        const SizedBox(height: 8),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(AppTheme.spacingScreen),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  controller.tr('setLanguageDesc'),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+        const SizedBox(height: 12),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              controller.tr('setLanguageDesc'),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              initialValue: controller.languageCode,
+              decoration: const InputDecoration(border: OutlineInputBorder()),
+              items: [
+                DropdownMenuItem(
+                  value: LanguagePreference.auto,
+                  child: Text(controller.tr('setLangAuto')),
                 ),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<String>(
-                  initialValue: controller.languageCode,
-                  decoration: const InputDecoration(
-                    border: OutlineInputBorder(),
+                ...AppLanguage.supported.map(
+                  (lang) => DropdownMenuItem(
+                    value: lang.code,
+                    child: Text(lang.nativeName),
                   ),
-                  items: [
-                    DropdownMenuItem(
-                      value: LanguagePreference.auto,
-                      child: Text(controller.tr('setLangAuto')),
-                    ),
-                    ...AppLanguage.supported.map(
-                      (lang) => DropdownMenuItem(
-                        value: lang.code,
-                        child: Text(lang.nativeName),
-                      ),
-                    ),
-                  ],
-                  onChanged: (value) {
-                    if (value == null) return;
-                    Haptics.selectionHaptic();
-                    controller.setLanguageCode(value);
-                  },
                 ),
               ],
+              onChanged: (value) {
+                if (value == null) return;
+                Haptics.selectionHaptic();
+                controller.setLanguageCode(value);
+              },
             ),
-          ),
+          ],
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 32),
         Text(
           controller.tr('setAppearance'),
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
@@ -114,14 +107,9 @@ class SettingsPage extends StatelessWidget {
             letterSpacing: 0.75,
           ),
         ),
-        const SizedBox(height: 8),
-        const Card(
-          child: Padding(
-            padding: EdgeInsets.all(AppTheme.spacingScreen),
-            child: ThemeSwitch(),
-          ),
-        ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 12),
+        const ThemeSwitch(),
+        const SizedBox(height: 32),
         Text(
           controller.tr('setAccent'),
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
@@ -130,71 +118,69 @@ class SettingsPage extends StatelessWidget {
             letterSpacing: 0.75,
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
         Consumer<AppController>(
           builder: (context, controller, _) {
             final scheme = Theme.of(context).colorScheme;
-            return Card(
-              child: Column(
-                children: [
-                  _AccentTile(
-                    title: controller.tr('setAccentSystem'),
-                    subtitle: controller.tr('setAccentSystemDesc'),
-                    selected: controller.useDynamicColor,
+            return Column(
+              children: [
+                _AccentTile(
+                  title: controller.tr('setAccentSystem'),
+                  subtitle: controller.tr('setAccentSystemDesc'),
+                  selected: controller.useDynamicColor,
+                  leading: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: LinearGradient(
+                        colors: [
+                          scheme.primary,
+                          scheme.secondary,
+                          scheme.tertiary,
+                        ],
+                      ),
+                    ),
+                  ),
+                  onTap: () {
+                    Haptics.selectionHaptic();
+                    controller.setUseDynamicColor(true);
+                  },
+                ),
+                const Divider(height: 1, indent: 16, endIndent: 16),
+                ...AppPresetTheme.values.map((preset) {
+                  final selected =
+                      !controller.useDynamicColor &&
+                      controller.themePreset == preset;
+                  final seed = AppTheme.getSeedColor(preset);
+                  return _AccentTile(
+                    title: presetLabel(preset, controller),
+                    selected: selected,
                     leading: Container(
                       width: 40,
                       height: 40,
                       decoration: BoxDecoration(
+                        color: seed,
                         shape: BoxShape.circle,
-                        gradient: LinearGradient(
-                          colors: [
-                            scheme.primary,
-                            scheme.secondary,
-                            scheme.tertiary,
-                          ],
+                        border: Border.all(
+                          color: selected
+                              ? scheme.primary
+                              : scheme.outlineVariant.withValues(alpha: 0.5),
+                          width: selected ? 2.5 : 1,
                         ),
                       ),
                     ),
                     onTap: () {
                       Haptics.selectionHaptic();
-                      controller.setUseDynamicColor(true);
+                      controller.setThemePreset(preset);
                     },
-                  ),
-                  const Divider(height: 1, indent: 16, endIndent: 16),
-                  ...AppPresetTheme.values.map((preset) {
-                    final selected =
-                        !controller.useDynamicColor &&
-                        controller.themePreset == preset;
-                    final seed = AppTheme.getSeedColor(preset);
-                    return _AccentTile(
-                      title: presetLabel(preset, controller),
-                      selected: selected,
-                      leading: Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: seed,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: selected
-                                ? scheme.primary
-                                : scheme.outlineVariant.withValues(alpha: 0.5),
-                            width: selected ? 2.5 : 1,
-                          ),
-                        ),
-                      ),
-                      onTap: () {
-                        Haptics.selectionHaptic();
-                        controller.setThemePreset(preset);
-                      },
-                    );
-                  }),
-                ],
-              ),
+                  );
+                }),
+              ],
             );
           },
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 32),
         Text(
           controller.tr('setReminders'),
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
@@ -203,42 +189,40 @@ class SettingsPage extends StatelessWidget {
             letterSpacing: 0.75,
           ),
         ),
-        const SizedBox(height: 8),
-        Card(
-          child: Column(
-            children: [
-              SwitchListTile(
-                title: Text(controller.tr('setReminderWashDay')),
-                subtitle: Text(controller.tr('setReminderDesc')),
-                value: controller.remindersEnabled,
-                onChanged: (value) {
+        const SizedBox(height: 12),
+        Column(
+          children: [
+            SwitchListTile(
+              title: Text(controller.tr('setReminderWashDay')),
+              subtitle: Text(controller.tr('setReminderDesc')),
+              value: controller.remindersEnabled,
+              onChanged: (value) {
+                Haptics.selectionHaptic();
+                controller.setRemindersEnabled(value);
+              },
+            ),
+            if (controller.remindersEnabled) ...[
+              const Divider(height: 1, indent: 16, endIndent: 16),
+              ListTile(
+                leading: const Icon(Icons.schedule_outlined),
+                title: Text(controller.tr('setReminderTime')),
+                trailing: Text(
+                  controller.reminderTime.format(context),
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                onTap: () async {
                   Haptics.selectionHaptic();
-                  controller.setRemindersEnabled(value);
+                  final picked = await showTimePicker(
+                    context: context,
+                    initialTime: controller.reminderTime,
+                  );
+                  if (picked != null) {
+                    controller.setReminderTime(picked);
+                  }
                 },
               ),
-              if (controller.remindersEnabled) ...[
-                const Divider(height: 1, indent: 16, endIndent: 16),
-                ListTile(
-                  leading: const Icon(Icons.schedule_outlined),
-                  title: Text(controller.tr('setReminderTime')),
-                  trailing: Text(
-                    controller.reminderTime.format(context),
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  onTap: () async {
-                    Haptics.selectionHaptic();
-                    final picked = await showTimePicker(
-                      context: context,
-                      initialTime: controller.reminderTime,
-                    );
-                    if (picked != null) {
-                      controller.setReminderTime(picked);
-                    }
-                  },
-                ),
-              ],
             ],
-          ),
+          ],
         ),
       ],
     );

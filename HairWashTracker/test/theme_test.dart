@@ -11,8 +11,11 @@ void main() {
   });
 
   group('AppTheme and M3 Design Tokens Tests', () {
-    test('Shape tokens conform to M3 specifications', () {
-      expect(AppTheme.radiusCard, 12.0);
+    test('Shape tokens follow M3, except the card radius', () {
+      // The card radius deliberately departs from the M3 spec's 12dp:
+      // the house line takes Project Mountain's measured container
+      // radius (about 24dp on its rendered cards) instead.
+      expect(AppTheme.radiusCard, 24.0);
       expect(AppTheme.radiusLarge, 16.0);
       expect(AppTheme.radiusButton, 999.0);
       expect(AppTheme.radiusDialog, 28.0);
