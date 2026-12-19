@@ -3,6 +3,16 @@
 All notable changes to Hair Wash Tracker are documented here. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.4.1] - 2026-12-19
+
+Pre-release for testing. The current stable release remains 1.3.3.
+
+### Fixed
+
+- The bottom navigation's selected destination now fills its whole
+  segment as a rounded block with the icon and label inside it,
+  replacing the stock oval pill indicator the 1.4.0 bar shipped with.
+
 ## [1.4.0] - 2026-12-19
 
 Pre-release for testing. The current stable release remains 1.3.3.
