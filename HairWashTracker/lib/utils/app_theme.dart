@@ -27,95 +27,108 @@ class AppTheme {
 
   /// The M3 type scale is brightness-independent: on-surface colors come from
   /// the [ColorScheme], so one definition serves both themes.
+  ///
+  /// The display face is Syne, Project Mountain's typographic line adapted
+  /// to this scale: display, headline and titleLarge styles render in Syne
+  /// with Mountain's weights and tight tracking, the remaining titles firm
+  /// up to w600 in the platform sans, and body and label tracking follows
+  /// Mountain's tighter values instead of the stock M3 ones.
   static const TextTheme _textTheme = TextTheme(
     displayLarge: TextStyle(
+      fontFamily: 'Syne',
       fontSize: 57,
-      fontWeight: FontWeight.w300,
-      letterSpacing: -0.25,
+      fontWeight: FontWeight.w700,
+      letterSpacing: -1.0,
       height: 1.12,
     ),
     displayMedium: TextStyle(
+      fontFamily: 'Syne',
       fontSize: 45,
-      fontWeight: FontWeight.w600,
-      letterSpacing: 0,
+      fontWeight: FontWeight.w700,
+      letterSpacing: -0.5,
       height: 1.16,
     ),
     displaySmall: TextStyle(
+      fontFamily: 'Syne',
       fontSize: 36,
-      fontWeight: FontWeight.w700,
+      fontWeight: FontWeight.w600,
       letterSpacing: 0,
       height: 1.22,
     ),
     headlineLarge: TextStyle(
+      fontFamily: 'Syne',
       fontSize: 32,
-      fontWeight: FontWeight.w600,
-      letterSpacing: 0,
+      fontWeight: FontWeight.w700,
+      letterSpacing: -0.5,
       height: 1.25,
     ),
     headlineMedium: TextStyle(
+      fontFamily: 'Syne',
       fontSize: 28,
       fontWeight: FontWeight.w600,
       letterSpacing: 0,
       height: 1.29,
     ),
     headlineSmall: TextStyle(
+      fontFamily: 'Syne',
       fontSize: 24,
-      fontWeight: FontWeight.w500,
+      fontWeight: FontWeight.w600,
       letterSpacing: 0,
       height: 1.33,
     ),
     titleLarge: TextStyle(
+      fontFamily: 'Syne',
       fontSize: 22,
-      fontWeight: FontWeight.w500,
-      letterSpacing: 0,
+      fontWeight: FontWeight.w700,
+      letterSpacing: -0.2,
       height: 1.27,
     ),
     titleMedium: TextStyle(
       fontSize: 16,
-      fontWeight: FontWeight.w500,
+      fontWeight: FontWeight.w600,
       letterSpacing: 0.15,
       height: 1.5,
     ),
     titleSmall: TextStyle(
       fontSize: 14,
-      fontWeight: FontWeight.w500,
+      fontWeight: FontWeight.w600,
       letterSpacing: 0.1,
       height: 1.43,
     ),
     bodyLarge: TextStyle(
       fontSize: 16,
       fontWeight: FontWeight.w400,
-      letterSpacing: 0.5,
+      letterSpacing: 0.15,
       height: 1.5,
     ),
     bodyMedium: TextStyle(
       fontSize: 14,
       fontWeight: FontWeight.w400,
-      letterSpacing: 0.25,
+      letterSpacing: 0.1,
       height: 1.43,
     ),
     bodySmall: TextStyle(
       fontSize: 12,
       fontWeight: FontWeight.w400,
-      letterSpacing: 0.4,
+      letterSpacing: 0.2,
       height: 1.33,
     ),
     labelLarge: TextStyle(
       fontSize: 14,
-      fontWeight: FontWeight.w500,
-      letterSpacing: 0.1,
+      fontWeight: FontWeight.w600,
+      letterSpacing: 0.4,
       height: 1.43,
     ),
     labelMedium: TextStyle(
       fontSize: 12,
       fontWeight: FontWeight.w500,
-      letterSpacing: 0.5,
+      letterSpacing: 0.3,
       height: 1.33,
     ),
     labelSmall: TextStyle(
       fontSize: 11,
-      fontWeight: FontWeight.w500,
-      letterSpacing: 0.5,
+      fontWeight: FontWeight.w600,
+      letterSpacing: 0.8,
       height: 1.45,
     ),
   );
@@ -230,7 +243,6 @@ class AppTheme {
         centerTitle: true,
         foregroundColor: scheme.onSurface,
         titleTextStyle: _textTheme.titleLarge?.copyWith(
-          fontWeight: FontWeight.w500,
           color: scheme.onSurface,
         ),
       ),
