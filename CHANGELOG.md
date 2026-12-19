@@ -3,6 +3,21 @@
 All notable changes to Hair Wash Tracker are documented here. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.4.0] - 2026-12-19
+
+Pre-release for testing. The current stable release remains 1.3.3.
+
+### Changed
+
+- Headlines and titles now use the Syne display typeface with Project
+  Mountain's weights and tracking; body text keeps the system sans.
+- Settings groups rest flat on the background instead of inside filled
+  cards.
+- Content cards take Mountain's wider 24dp corner radius.
+- The bottom navigation is now a floating frosted glass island with
+  backdrop blur, a translucent tint, a hairline border and
+  selected-only labels.
+
 ## [1.3.3] - 2026-12-18
 
 Pre-release for testing. The current stable release remains 1.3.2.
