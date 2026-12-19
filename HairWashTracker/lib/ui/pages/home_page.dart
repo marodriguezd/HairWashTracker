@@ -4,6 +4,7 @@ import 'package:hair_wash_tracker/providers/app_controller.dart';
 
 import '../widgets/calendar_widget.dart';
 import '../widgets/data_management_sheet.dart';
+import '../widgets/frosted_navigation_bar.dart';
 import '../widgets/monthly_washes_widget.dart';
 import '../../utils/app_theme.dart';
 import '../../utils/haptics.dart';
@@ -122,8 +123,12 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
         return Scaffold(
           appBar: appBar,
+          // The body runs under the floating bar so its backdrop blur
+          // has live content to frost; each page leaves enough room at
+          // the end of its scroll for the last item to clear the island.
+          extendBody: true,
           body: body,
-          bottomNavigationBar: NavigationBar(
+          bottomNavigationBar: FrostedNavigationBar(
             selectedIndex: _index,
             onDestinationSelected: _select,
             destinations: [
@@ -193,6 +198,9 @@ class _AdaptiveBody extends StatelessWidget {
                     padding: EdgeInsets.all(16),
                     child: MonthlyWashesWidget(),
                   ),
+                  // Room for the monthly card to scroll clear of the
+                  // floating navigation island above the bottom edge.
+                  SizedBox(height: frostedNavigationBarClearance + 12),
                 ],
               ),
             ),
