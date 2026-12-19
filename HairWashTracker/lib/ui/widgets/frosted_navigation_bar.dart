@@ -9,9 +9,13 @@ const double frostedNavigationBarClearance = 88.0;
 
 /// The compact bottom navigation as a floating frosted-glass island,
 /// following Project Mountain's navigation treatment adapted to this
-/// app: a stock [NavigationBar] with a transparent background rides
-/// inside a rounded island that blurs whatever scrolls beneath it
-/// (the shell sets `extendBody`, so content passes under the island).
+/// app: the island blurs whatever scrolls beneath it (the shell sets
+/// `extendBody`, so content passes under the island), and inside it the
+/// selected destination is not Material's small oval pill but a filled
+/// rounded block that takes up its whole segment — icon and label
+/// inside it — the way Mountain's bar marks the current section.
+/// Unselected destinations show icon and label with no fill, in the
+/// scheme's variant tone.
 ///
 /// The tint is the scheme's `surfaceContainer` at the alpha Mountain
 /// uses for its glass (0.60 dark, 0.76 light), so every preset and the
@@ -36,7 +40,10 @@ class FrostedNavigationBar extends StatelessWidget {
   });
 
   static const double _islandRadius = 28.0;
-  static const double _barHeight = 72.0;
+
+  /// Mountain's bar height; its selected block fills it edge to edge
+  /// but for a few dp of air, which the segment padding reproduces.
+  static const double _barHeight = 64.0;
 
   @override
   Widget build(BuildContext context) {
@@ -48,15 +55,20 @@ class FrostedNavigationBar extends StatelessWidget {
     final bar = MediaQuery.removePadding(
       context: context,
       removeBottom: true,
-      child: NavigationBar(
+      child: SizedBox(
         height: _barHeight,
-        backgroundColor: Colors.transparent,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
-        selectedIndex: selectedIndex,
-        onDestinationSelected: onDestinationSelected,
-        destinations: destinations,
+        child: Row(
+          children: [
+            for (var i = 0; i < destinations.length; i++)
+              Expanded(
+                child: _DestinationSegment(
+                  destination: destinations[i],
+                  selected: i == selectedIndex,
+                  onTap: () => onDestinationSelected(i),
+                ),
+              ),
+          ],
+        ),
       ),
     );
 
@@ -84,6 +96,76 @@ class FrostedNavigationBar extends StatelessWidget {
                   filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
                   child: tinted,
                 ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One destination's segment of the island. The selected segment is a
+/// filled squircle block in the scheme's primary container pair that
+/// spans the segment (a few dp of air on each side); the rest are bare
+/// icon-and-label columns. Every destination keeps the same geometry,
+/// so the block reads as the segment itself lighting up rather than a
+/// badge pasted over one icon.
+class _DestinationSegment extends StatelessWidget {
+  final NavigationDestination destination;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _DestinationSegment({
+    required this.destination,
+    required this.selected,
+    required this.onTap,
+  });
+
+  static const double _blockRadius = 18.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final contentColor = selected
+        ? scheme.onPrimaryContainer
+        : scheme.onSurfaceVariant;
+
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: destination.label,
+      child: Padding(
+        padding: const EdgeInsets.all(4),
+        child: Material(
+          color: selected ? scheme.primaryContainer : Colors.transparent,
+          shape: RoundedSuperellipseBorder(
+            borderRadius: BorderRadius.circular(_blockRadius),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: ExcludeSemantics(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  IconTheme(
+                    data: IconThemeData(color: contentColor, size: 24),
+                    child: selected
+                        ? (destination.selectedIcon ?? destination.icon)
+                        : destination.icon,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    destination.label,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: contentColor,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );
