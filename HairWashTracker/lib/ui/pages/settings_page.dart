@@ -7,6 +7,7 @@ import '../../models/theme_preference.dart';
 import '../../providers/app_controller.dart';
 import '../../utils/app_theme.dart';
 import '../../utils/haptics.dart';
+import '../widgets/frosted_navigation_bar.dart';
 import '../widgets/theme_switch.dart';
 
 /// Settings page: language, appearance (theme mode + accent color) and
@@ -54,7 +55,16 @@ class SettingsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = context.watch<AppController>();
     final Widget list = ListView(
-      padding: const EdgeInsets.all(AppTheme.spacingScreen),
+      // Embedded, this list scrolls under the shell's floating
+      // navigation island, so it needs extra room at the end for the
+      // last row to clear the bar; the standalone route keeps the
+      // plain screen padding on every side.
+      padding: EdgeInsets.fromLTRB(
+        AppTheme.spacingScreen,
+        AppTheme.spacingScreen,
+        AppTheme.spacingScreen,
+        AppTheme.spacingScreen + (embed ? frostedNavigationBarClearance : 0),
+      ),
       children: [
         Text(
           controller.tr('setLanguage'),

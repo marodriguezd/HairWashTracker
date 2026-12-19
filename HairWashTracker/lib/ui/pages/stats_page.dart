@@ -8,6 +8,7 @@ import '../../models/wash_event.dart';
 import '../../utils/app_theme.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/focused_month_label.dart';
+import '../widgets/frosted_navigation_bar.dart';
 import '../widgets/interval_chart.dart';
 
 class StatsPage extends StatelessWidget {
@@ -23,13 +24,23 @@ class StatsPage extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
+    // Embedded, this page scrolls under the shell's floating navigation
+    // island, so its lists need extra room at the end for the last item
+    // to clear the bar; the standalone route keeps the plain padding.
+    final listPadding = EdgeInsets.fromLTRB(
+      AppTheme.spacingScreen,
+      AppTheme.spacingScreen,
+      AppTheme.spacingScreen,
+      AppTheme.spacingScreen + (embed ? frostedNavigationBarClearance : 0),
+    );
+
     Widget content = SafeArea(
       child: Consumer<AppController>(
         builder: (context, controller, child) {
           if (controller.totalWashes == 0) {
             return Center(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(AppTheme.spacingScreen),
+                padding: listPadding,
                 child: EmptyState.noWashes(context, onAddWash: onAddWash),
               ),
             );
@@ -75,7 +86,7 @@ class StatsPage extends StatelessWidget {
                 maxWidth: AppTheme.contentMaxWidth,
               ),
               child: ListView(
-                padding: const EdgeInsets.all(AppTheme.spacingScreen),
+                padding: listPadding,
                 children: [
                   Card(
                     color: colorScheme.primaryContainer,
