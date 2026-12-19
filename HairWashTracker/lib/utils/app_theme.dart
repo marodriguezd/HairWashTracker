@@ -12,8 +12,10 @@ import 'theme_palettes.dart';
 /// seed is read here, because the settings picker needs a stable,
 /// theme-independent swatch per preset.
 class AppTheme {
-  /// MD3 shape tokens (spec): medium 12, large 16, xl 28, full pill
-  static const double radiusCard = 12.0;
+  /// Shape tokens. The card radius follows Project Mountain's containers
+  /// as measured on its real interface (about 24dp on its task cards),
+  /// not the MD3 spec's medium 12; large 16, xl 28, full pill.
+  static const double radiusCard = 24.0;
   static const double radiusLarge = 16.0;
   static const double radiusButton = 999.0;
   static const double radiusDialog = 28.0;
