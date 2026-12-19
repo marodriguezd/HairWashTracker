@@ -21,7 +21,7 @@ the device.
 
 ## Download
 
-Download the APK from the [releases page](https://github.com/marodriguezd/HairWashTracker/releases) and install it on an Android device. Building from source is covered under [Getting started](#getting-started). The current stable release is 1.3.3.
+Download the APK from the [releases page](https://github.com/marodriguezd/HairWashTracker/releases) and install it on an Android device. Building from source is covered under [Getting started](#getting-started). The current stable release is 1.3.3; the latest pre-release is 1.4.0.
 
 ## Features
 
