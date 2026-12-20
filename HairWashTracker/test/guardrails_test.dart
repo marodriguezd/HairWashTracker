@@ -8,12 +8,24 @@ import 'package:flutter_test/flutter_test.dart';
 // no shadow-based elevation, haptics only through the Haptics facade,
 // no elastic/bounce motion curves, and no single-word layout-marker
 // comments (// Bar, // Header, ...).
+//
+// Generated files are out of scope: their content is machine output that
+// regeneration rewrites verbatim (the freezed banner is a single-word
+// comment, for instance), so a style rule for hand-written code cannot
+// bind them without forbidding the generators themselves.
+bool _isGenerated(File file) {
+  final path = file.path;
+  return path.endsWith('.freezed.dart') ||
+      path.endsWith('.g.dart') ||
+      path.contains('app_localizations_generated');
+}
+
 void main() {
   group('style guardrails', () {
     final dartFiles = Directory('lib')
         .listSync(recursive: true)
         .whereType<File>()
-        .where((f) => f.path.endsWith('.dart'))
+        .where((f) => f.path.endsWith('.dart') && !_isGenerated(f))
         .toList();
 
     test('no BoxShadow anywhere in lib', () {
