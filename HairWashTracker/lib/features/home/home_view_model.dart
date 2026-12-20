@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_view_model.dart';
-import '../../l10n/app_localizations_generated.dart';
+import '../../l10n/app_localizations.dart';
 import '../../domain/models/wash_event.dart';
 import '../../data/repositories/preferences_repository.dart';
 import '../../data/repositories/wash_repository.dart';
@@ -105,12 +105,11 @@ class HomeViewModel extends ChangeNotifier {
   ///
   /// The texts this ViewModel composes — the reminder, the widget
   /// republication, the shortcut title — are produced outside the
-  /// widget tree, where `AppLocalizationsGenerated.of` cannot reach,
+  /// widget tree, where `AppLocalizations.of` cannot reach,
   /// so they resolve through the per-locale lookup in the same
   /// effective language the pages render in.
-  AppLocalizationsGenerated get _strings => lookupAppLocalizationsGenerated(
-    Locale(_appViewModel.effectiveLanguageCode),
-  );
+  AppLocalizations get _strings =>
+      lookupAppLocalizations(Locale(_appViewModel.effectiveLanguageCode));
 
   /// Runs a best-effort side effect — a preference write, a platform
   /// sync — logging a failure instead of propagating it: the in-memory

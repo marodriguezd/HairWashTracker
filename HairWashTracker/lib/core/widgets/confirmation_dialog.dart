@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../l10n/app_localizations_generated.dart';
+import '../../l10n/app_localizations.dart';
 import '../../utils/haptics.dart';
 import 'localized_text.dart';
 
@@ -25,7 +25,7 @@ class ConfirmationDialog extends StatelessWidget {
   /// renders blank.
   String _label(
     BuildContext context,
-    String Function(AppLocalizationsGenerated strings) select,
+    String Function(AppLocalizations strings) select,
     String? override,
     String fallback,
   ) {

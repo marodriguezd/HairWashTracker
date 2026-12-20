@@ -2,8 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show Locale, WidgetsFlutterBinding;
 import 'package:home_widget/home_widget.dart';
 
+import '../../l10n/app_language.dart';
 import '../../l10n/app_localizations.dart';
-import '../../l10n/app_localizations_generated.dart';
 import '../../domain/models/language_preference.dart';
 import '../../domain/models/wash_event.dart';
 import '../../domain/wash_predictive_model.dart';
@@ -40,7 +40,7 @@ class WidgetSnapshot {
 String _lastWashLabel(
   DateTime? lastWash,
   DateTime now,
-  AppLocalizationsGenerated strings,
+  AppLocalizations strings,
 ) {
   if (lastWash == null) return strings.widgetNoWashes;
   final days = civilDayDiff(lastWash, now);
@@ -52,7 +52,7 @@ String _lastWashLabel(
 String _nextWashLabel(
   DateTime? nextWash,
   DateTime now,
-  AppLocalizationsGenerated strings,
+  AppLocalizations strings,
 ) {
   if (nextWash == null) return strings.statsKeepLogging;
   final days = civilDayDiff(now, nextWash);
@@ -71,11 +71,11 @@ String _nextWashLabel(
 /// no digits of their own).
 const int _templateSentinel = 987654321;
 
-String _daysAgoTemplate(AppLocalizationsGenerated strings) => strings
+String _daysAgoTemplate(AppLocalizations strings) => strings
     .widgetDaysAgo(_templateSentinel)
     .replaceAll('$_templateSentinel', '{days}');
 
-String _inDaysTemplate(AppLocalizationsGenerated strings) => strings
+String _inDaysTemplate(AppLocalizations strings) => strings
     .widgetInDays(_templateSentinel)
     .replaceAll('$_templateSentinel', '{days}');
 
@@ -87,7 +87,7 @@ String _inDaysTemplate(AppLocalizationsGenerated strings) => strings
 WidgetSnapshot computeWidgetSnapshot(
   List<WashEvent> events, {
   required DateTime now,
-  required AppLocalizationsGenerated strings,
+  required AppLocalizations strings,
 }) {
   DateTime? lastWash;
   for (final event in events) {
@@ -166,7 +166,7 @@ Future<void> toggleWashTodayViaRepository({
   await repository.saveWashEvents(toggled);
   await widgetSync.syncWidget(
     events: toggled,
-    strings: lookupAppLocalizationsGenerated(Locale(languageCode)),
+    strings: lookupAppLocalizations(Locale(languageCode)),
     now: now,
   );
 }
@@ -176,12 +176,11 @@ Future<void> toggleWashTodayViaRepository({
 /// locale resolved exactly like the app shell resolves `'auto'`.
 Future<String> resolveWidgetLanguageCode() async {
   final stored = await PreferencesRepository().getLanguageCode();
-  if (stored != LanguagePreference.auto &&
-      AppLocalizations.isSupported(stored)) {
+  if (stored != LanguagePreference.auto && AppLanguage.isSupported(stored)) {
     return stored;
   }
   final locale = PlatformDispatcher.instance.locale;
-  return AppLocalizations.systemDefaultCode(
+  return AppLanguage.systemDefaultCode(
     locale.languageCode,
     locale.scriptCode,
     locale.countryCode,
@@ -220,7 +219,7 @@ abstract class IWidgetSyncService {
   /// redraw the widget.
   Future<void> syncWidget({
     required List<WashEvent> events,
-    required AppLocalizationsGenerated strings,
+    required AppLocalizations strings,
     DateTime? now,
   });
 }
@@ -241,7 +240,7 @@ class WidgetSyncService implements IWidgetSyncService {
   @override
   Future<void> syncWidget({
     required List<WashEvent> events,
-    required AppLocalizationsGenerated strings,
+    required AppLocalizations strings,
     DateTime? now,
   }) async {
     final snapshot = computeWidgetSnapshot(

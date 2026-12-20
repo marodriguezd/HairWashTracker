@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hair_wash_tracker/app/app_view_model.dart';
 import 'package:hair_wash_tracker/l10n/app_localizations.dart';
@@ -143,11 +144,11 @@ void main() {
         expect(reminders.syncCalls, greaterThanOrEqualTo(1));
         expect(
           reminders.lastTitle,
-          AppLocalizations.stringFor('de', 'appTitle'),
+          lookupAppLocalizations(const Locale('de')).appTitle,
         );
         expect(
           reminders.lastBody,
-          AppLocalizations.stringFor('de', 'notifWashDayBody'),
+          lookupAppLocalizations(const Locale('de')).notifWashDayBody,
         );
         expect(reminders.lastBody, isNot(bodyBefore));
       },

@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../app/app_view_model.dart';
-import '../../l10n/app_localizations_generated.dart';
+import '../../l10n/app_localizations.dart';
 import '../../domain/models/theme_preference.dart';
 import '../../utils/haptics.dart';
 
@@ -12,7 +12,7 @@ class ThemeSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppViewModel>();
-    final strings = AppLocalizationsGenerated.of(context)!;
+    final strings = AppLocalizations.of(context)!;
     final themeMode = app.themeMode;
     return SegmentedButton<AppThemeMode>(
       segments: [
