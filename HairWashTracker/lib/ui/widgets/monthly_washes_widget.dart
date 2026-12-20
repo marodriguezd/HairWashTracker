@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../../providers/app_controller.dart';
+import '../../features/stats/stats_view_model.dart';
 import 'focused_month_label.dart';
 
 class MonthlyWashesWidget extends StatelessWidget {
@@ -12,8 +12,8 @@ class MonthlyWashesWidget extends StatelessWidget {
     final screenWidth = MediaQuery.of(context).size.width;
     final isSmallScreen = screenWidth < 360;
 
-    return Consumer<AppController>(
-      builder: (context, controller, child) {
+    return Consumer<StatsViewModel>(
+      builder: (context, stats, child) {
         return Card(
           margin: EdgeInsets.zero,
           child: Padding(
@@ -31,8 +31,8 @@ class MonthlyWashesWidget extends StatelessWidget {
                       Text(
                         focusedMonthLabel(
                           context,
-                          controller,
-                          controller.tr('monthTitle'),
+                          stats.focusedDay,
+                          stats.tr('monthTitle'),
                         ),
                         style: Theme.of(context).textTheme.titleMedium
                             ?.copyWith(
@@ -45,7 +45,7 @@ class MonthlyWashesWidget extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        '${controller.currentMonthWashes}',
+                        '${stats.currentMonthWashes}',
                         style: Theme.of(context).textTheme.displayMedium
                             ?.copyWith(
                               fontWeight: FontWeight.w700,

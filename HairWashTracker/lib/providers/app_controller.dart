@@ -8,19 +8,22 @@ import '../data/services/reminder_service.dart';
 import '../data/services/shortcut_service.dart';
 import '../data/services/widget_sync_service.dart';
 import '../utils/haptics.dart';
-import '../utils/statistics_calculator.dart';
-import '../utils/wash_predictive_model.dart';
-import '../models/prediction_result.dart';
+import 'wash_history.dart';
 
 class AppController extends ChangeNotifier {
   final WashRepository _repository;
   final PreferencesRepository _preferences;
   final AppViewModel _appViewModel;
+  final WashHistory _history;
 
   /// Whether this controller created its [AppViewModel] (no instance was
   /// injected) and therefore disposes it; an injected one belongs to the
   /// provider tree that created it.
   final bool _ownsAppViewModel;
+
+  /// The same ownership rule as [_ownsAppViewModel], for the history
+  /// store.
+  final bool _ownsHistory;
   final IReminderService? _reminders;
   final IWidgetSyncService? _widgetSync;
   final IShortcutService? _shortcuts;
@@ -51,22 +54,13 @@ class AppController extends ChangeNotifier {
   /// than queued into a queue that can never drain (audit finding A9).
   bool _initialLoadFailed = false;
 
-  List<WashEvent> _selectedEvents = [];
-  DateTime _focusedDay = DateTime.now();
   bool _disposed = false;
-
-  // The calendar renders ~42 cells per frame and the stats page reads the
-  // prediction through several getters. Both are pure functions of the event
-  // list, so they are cached and invalidated only when that list changes.
-  PredictionResult? _prediction;
-  Set<int>? _washDayKeys;
-  Set<int>? _predictedDayKeys;
-  List<DateTime>? _predictedDates;
 
   AppController({
     required this._repository,
     PreferencesRepository? preferencesRepository,
     AppViewModel? appViewModel,
+    WashHistory? history,
     IReminderService? reminderService,
     IWidgetSyncService? widgetSyncService,
     IShortcutService? shortcutService,
@@ -75,10 +69,13 @@ class AppController extends ChangeNotifier {
            appViewModel ??
            AppViewModel(preferencesRepository: preferencesRepository),
        _ownsAppViewModel = appViewModel == null,
+       _history = history ?? WashHistory(),
+       _ownsHistory = history == null,
        _reminders = reminderService,
        _widgetSync = widgetSyncService,
        _shortcuts = shortcutService {
     _appViewModel.addListener(_onAppStateChanged);
+    _history.addListener(_onHistoryChanged);
     _registerShortcutHandler();
     _initialize();
   }
@@ -86,6 +83,19 @@ class AppController extends ChangeNotifier {
   /// The app shell's ViewModel: theme and language state, owned by the
   /// provider tree when injected, by this controller otherwise.
   AppViewModel get appViewModel => _appViewModel;
+
+  /// The shared in-memory history store: the event list, the focused
+  /// month and the derived caches, owned by the provider tree when
+  /// injected, by this controller otherwise.
+  WashHistory get history => _history;
+
+  /// Forwards history changes to this controller's listeners, so the
+  /// pages that still watch the controller rebuild when a wash is
+  /// toggled, the history is reloaded or the focused month moves.
+  void _onHistoryChanged() {
+    if (_disposed) return;
+    notifyListeners();
+  }
 
   /// Runs a best-effort side effect — a preference write, a platform
   /// sync — logging a failure instead of propagating it: the in-memory
@@ -104,8 +114,8 @@ class AppController extends ChangeNotifier {
     }
   }
 
-  List<WashEvent> get selectedEvents => List.unmodifiable(_selectedEvents);
-  DateTime get focusedDay => _focusedDay;
+  List<WashEvent> get selectedEvents => _history.events;
+  DateTime get focusedDay => _history.focusedDay;
 
   /// Localized string lookup for the effective UI language, delegated to
   /// the [AppViewModel], which owns the language state.
@@ -136,58 +146,19 @@ class AppController extends ChangeNotifier {
     _publishShortcutTitle();
   }
 
-  int get totalWashes => StatisticsCalculator.getTotalWashes(_selectedEvents);
-  int get currentWeekWashes =>
-      StatisticsCalculator.getWashesForWeek(_selectedEvents, DateTime.now());
-  int get currentMonthWashes =>
-      StatisticsCalculator.getWashesForMonth(_selectedEvents, _focusedDay);
-  double get averageInterval =>
-      StatisticsCalculator.getAverageIntervalDays(_selectedEvents);
-  double get medianInterval =>
-      StatisticsCalculator.getMedianIntervalDays(_selectedEvents);
-  ({int current, int best}) get washStreaks =>
-      StatisticsCalculator.getStreaks(_selectedEvents);
-  List<int> get intervalHistory =>
-      StatisticsCalculator.getIntervalsDays(_selectedEvents);
+  // The statistics and prediction surface moved to StatsViewModel
+  // (MVVM migration, plan piece P4), which reads the same shared
+  // history store. The day lookups below stay here as delegations
+  // because the calendar and the day editor — the home feature, split
+  // out in P5 — read them through this controller today.
+  List<WashEvent> getEventsForDay(DateTime day) =>
+      _history.getEventsForDay(day);
 
-  PredictionResult get prediction =>
-      _prediction ??= WashPredictiveModel.predict(_selectedEvents);
+  bool isWashDay(DateTime day) => _history.isWashDay(day);
 
-  DateTime? get nextRecommendedWashDate =>
-      _selectedEvents.isEmpty ? null : prediction.nextWashDate;
+  bool hasWashDetails(DateTime day) => _history.hasWashDetails(day);
 
-  /// Defensive unmodifiable copy: the underlying list belongs to the cached
-  /// [PredictionResult] and mutating it would corrupt every later read.
-  List<DateTime> get predictedWashDates =>
-      _predictedDates ??= List.unmodifiable(prediction.predictedDates);
-  PredictionConfidence get predictionConfidence => prediction.confidence;
-  double get adaptiveInterval => prediction.adaptiveIntervalDays;
-  double get trendSlope => prediction.trendSlope;
-  int? get preferredWeekday => prediction.preferredWeekday;
-
-  Set<int> get _washDays =>
-      _washDayKeys ??= _selectedEvents.map((event) => event.dayKey).toSet();
-
-  Set<int> get _predictedDays =>
-      _predictedDayKeys ??= prediction.predictedDates.map(dayKeyOf).toSet();
-
-  List<WashEvent> getEventsForDay(DateTime day) {
-    final key = dayKeyOf(day);
-    if (!_washDays.contains(key)) return const [];
-    return List.unmodifiable(
-      _selectedEvents.where((event) => event.dayKey == key),
-    );
-  }
-
-  bool isWashDay(DateTime day) => _washDays.contains(dayKeyOf(day));
-
-  /// Whether the wash on [day] carries a note or products. The calendar
-  /// reads this per cell, so it goes through the day-key set first and only
-  /// touches the event list for actual wash days.
-  bool hasWashDetails(DateTime day) {
-    if (!_washDays.contains(dayKeyOf(day))) return false;
-    return getEventsForDay(day).first.hasDetails;
-  }
+  bool isPredictedWashDay(DateTime day) => _history.isPredictedWashDay(day);
 
   /// Replaces the note and products of an existing wash day.
   ///
@@ -200,71 +171,35 @@ class AppController extends ChangeNotifier {
     List<String> products = const [],
   }) {
     if (dayKeyOf(day) > dayKeyOf(DateTime.now())) return;
-    final key = dayKeyOf(day);
-    final index = _selectedEvents.indexWhere((event) => event.dayKey == key);
-    if (index < 0) return;
-    _selectedEvents[index] = WashEvent.create(
-      date: _selectedEvents[index].date,
-      note: note,
-      products: products,
+    final existing = _history.getEventsForDay(day);
+    if (existing.isEmpty) return;
+    _history.replaceEvent(
+      WashEvent.create(
+        date: existing.first.date,
+        note: note,
+        products: products,
+      ),
     );
-    // Derived caches key on dates only, and the date did not change, so the
-    // prediction and day sets stay valid; only persistence and listeners
-    // need to know.
+    // The store has published the change; only persistence remains.
     _saveEvents();
-    notifyListeners();
   }
-
-  bool isPredictedWashDay(DateTime day) =>
-      _predictedDays.contains(dayKeyOf(day));
 
   void toggleWashDay(DateTime day) {
     // A wash cannot be logged before it happens. The calendar can navigate
     // years into the future, and a future entry would anchor the prediction
     // and the counters to a day that has not occurred yet.
     if (dayKeyOf(day) > dayKeyOf(DateTime.now())) return;
-    final key = dayKeyOf(day);
-    if (_washDays.contains(key)) {
-      _selectedEvents.removeWhere((event) => event.dayKey == key);
-    } else {
-      _selectedEvents.add(WashEvent.create(date: day));
-    }
-    _invalidateDerived();
+    _history.toggleDay(day);
     _saveEvents();
     _syncReminder();
     _syncWidget();
-    notifyListeners();
   }
 
-  /// Keeps the focused day in the same local-noon frame as every stored event:
-  /// the calendar's page callback hands back UTC instants, which would leak a
-  /// midnight instant into month counts and later date arithmetic.
-  void setFocusedDay(DateTime day) {
-    _focusedDay = DateTime(day.year, day.month, day.day, 12);
-    notifyListeners();
-  }
+  void setFocusedDay(DateTime day) => _history.setFocusedDay(day);
 
-  void previousMonth() => _shiftFocusedMonth(-1);
+  void previousMonth() => _history.previousMonth();
 
-  void nextMonth() => _shiftFocusedMonth(1);
-
-  /// Shifts the focused month while clamping the day to the target month's
-  /// length, so Jan 31 → Feb 28 instead of overflowing into March.
-  void _shiftFocusedMonth(int delta) {
-    final firstOfTarget = DateTime(
-      _focusedDay.year,
-      _focusedDay.month + delta,
-      1,
-    );
-    final daysInTarget = DateTime(
-      firstOfTarget.year,
-      firstOfTarget.month + 1,
-      0,
-    ).day;
-    final day = _focusedDay.day > daysInTarget ? daysInTarget : _focusedDay.day;
-    _focusedDay = DateTime(firstOfTarget.year, firstOfTarget.month, day, 12);
-    notifyListeners();
-  }
+  void nextMonth() => _history.nextMonth();
 
   /// Loads the wash history and publishes it in a single notification.
   ///
@@ -276,8 +211,8 @@ class AppController extends ChangeNotifier {
     try {
       final events = await _repository.loadWashEvents();
       if (_disposed) return;
-      _setEvents(events);
-      notifyListeners();
+      _history.replaceEvents(events);
+      _history.notifyListeners();
       _initialized = true;
       await _appViewModel.ready;
       if (_disposed) return;
@@ -333,8 +268,8 @@ class AppController extends ChangeNotifier {
     try {
       final stored = await _repository.loadWashEvents();
       if (_disposed) return;
-      _setEvents(stored);
-      notifyListeners();
+      _history.replaceEvents(stored);
+      _history.notifyListeners();
       await _syncReminder();
       await _syncWidget();
     } catch (e) {
@@ -365,7 +300,7 @@ class AppController extends ChangeNotifier {
       () => service.syncReminder(
         enabled: enabled,
         timeMinutes: timeMinutes,
-        nextWashDate: nextRecommendedWashDate,
+        nextWashDate: _history.nextRecommendedWashDate,
         title: tr('appTitle'),
         body: tr('notifWashDayBody'),
         channelName: tr('setReminders'),
@@ -389,7 +324,7 @@ class AppController extends ChangeNotifier {
     final service = _widgetSync;
     if (service == null) return;
     await _guarded(
-      () => service.syncWidget(events: _selectedEvents, tr: tr),
+      () => service.syncWidget(events: _history.events, tr: tr),
       'Error syncing home widget',
     );
   }
@@ -464,27 +399,9 @@ class AppController extends ChangeNotifier {
     toggleWashDay(DateTime.now());
   }
 
-  /// Replaces the event list while preserving the one-event-per-day invariant;
-  /// imported or restored duplicates would otherwise double-count statistics.
-  void _setEvents(Iterable<WashEvent> events) {
-    final seen = <int>{};
-    _selectedEvents = [
-      for (final event in events)
-        if (seen.add(event.dayKey)) event,
-    ];
-    _invalidateDerived();
-  }
-
-  void _invalidateDerived() {
-    _prediction = null;
-    _washDayKeys = null;
-    _predictedDayKeys = null;
-    _predictedDates = null;
-  }
-
   Future<void> _saveEvents() async {
     await _guarded(
-      () => _repository.saveWashEvents(_selectedEvents),
+      () => _repository.saveWashEvents(_history.events),
       'Error saving events',
     );
   }
@@ -493,9 +410,11 @@ class AppController extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _appViewModel.removeListener(_onAppStateChanged);
+    _history.removeListener(_onHistoryChanged);
     // Only a ViewModel this controller created itself is disposed here;
     // an injected one is owned by the provider tree.
     if (_ownsAppViewModel) _appViewModel.dispose();
+    if (_ownsHistory) _history.dispose();
     super.dispose();
   }
 }

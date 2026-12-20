@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hair_wash_tracker/app/app_view_model.dart';
 import 'package:hair_wash_tracker/features/settings/settings_view_model.dart';
+import 'package:hair_wash_tracker/features/stats/stats_view_model.dart';
 import 'package:hair_wash_tracker/models/wash_event.dart';
 import 'package:hair_wash_tracker/providers/app_controller.dart';
 import 'package:hair_wash_tracker/data/repositories/wash_repository.dart';
@@ -60,6 +61,15 @@ class FakeFileOperations implements IFileOperations {
 /// [controller], over throwaway fakes: enough for the settings page and
 /// the data sheet to render. Tests that drive their actions pass their
 /// own, wired to the fakes they assert on.
+/// Builds the stats ViewModel the composition root would build for
+/// [controller], over the controller's own history store and shell.
+StatsViewModel _statsFor(AppController controller) {
+  return StatsViewModel(
+    history: controller.history,
+    appViewModel: controller.appViewModel,
+  );
+}
+
 SettingsViewModel _settingsFor(AppController controller) {
   return SettingsViewModel(
     repository: FakeDataRepository(),
@@ -83,6 +93,9 @@ Widget createTestApp({
       ),
       ChangeNotifierProvider<SettingsViewModel>.value(
         value: settingsViewModel ?? _settingsFor(controller),
+      ),
+      ChangeNotifierProvider<StatsViewModel>.value(
+        value: _statsFor(controller),
       ),
     ],
     child: MaterialApp(home: child ?? const HomePage()),

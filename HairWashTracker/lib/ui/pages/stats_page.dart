@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 
-import '../../providers/app_controller.dart';
+import '../../features/stats/stats_view_model.dart';
 import '../../models/prediction_result.dart';
 import '../../models/wash_event.dart';
 import '../../utils/app_theme.dart';
@@ -35,9 +35,9 @@ class StatsPage extends StatelessWidget {
     );
 
     Widget content = SafeArea(
-      child: Consumer<AppController>(
-        builder: (context, controller, child) {
-          if (controller.totalWashes == 0) {
+      child: Consumer<StatsViewModel>(
+        builder: (context, stats, child) {
+          if (stats.totalWashes == 0) {
             return Center(
               child: SingleChildScrollView(
                 padding: listPadding,
@@ -46,37 +46,35 @@ class StatsPage extends StatelessWidget {
             );
           }
 
-          final nextWash = controller.nextRecommendedWashDate;
+          final nextWash = stats.nextRecommendedWashDate;
           // The prediction date is user-facing, so it follows the active UI
           // language instead of intl's default English locale.
           final nextWashStr = nextWash != null
               ? DateFormat.MMMEd(
                   Localizations.localeOf(context).toLanguageTag(),
                 ).format(nextWash)
-              : controller.tr('statsKeepLogging');
-          final dueLabel = nextWash != null
-              ? _dueLabel(controller, nextWash)
-              : null;
-          final confidenceStr = switch (controller.predictionConfidence) {
-            PredictionConfidence.low => controller.tr('confLow'),
-            PredictionConfidence.medium => controller.tr('confMedium'),
-            PredictionConfidence.high => controller.tr('confHigh'),
+              : stats.tr('statsKeepLogging');
+          final dueLabel = nextWash != null ? _dueLabel(stats, nextWash) : null;
+          final confidenceStr = switch (stats.predictionConfidence) {
+            PredictionConfidence.low => stats.tr('confLow'),
+            PredictionConfidence.medium => stats.tr('confMedium'),
+            PredictionConfidence.high => stats.tr('confHigh'),
           };
-          final confidenceIcon = switch (controller.predictionConfidence) {
+          final confidenceIcon = switch (stats.predictionConfidence) {
             PredictionConfidence.low => Icons.signal_cellular_alt_1_bar_rounded,
             PredictionConfidence.medium =>
               Icons.signal_cellular_alt_2_bar_rounded,
             PredictionConfidence.high => Icons.signal_cellular_alt_rounded,
           };
-          final streaks = controller.washStreaks;
-          final trendStr = controller.trendSlope > 0.2
-              ? controller.tr('trendUp')
-              : controller.trendSlope < -0.2
-              ? controller.tr('trendDown')
-              : controller.tr('trendFlat');
-          final trendIcon = controller.trendSlope > 0.2
+          final streaks = stats.washStreaks;
+          final trendStr = stats.trendSlope > 0.2
+              ? stats.tr('trendUp')
+              : stats.trendSlope < -0.2
+              ? stats.tr('trendDown')
+              : stats.tr('trendFlat');
+          final trendIcon = stats.trendSlope > 0.2
               ? Icons.trending_up_rounded
-              : controller.trendSlope < -0.2
+              : stats.trendSlope < -0.2
               ? Icons.trending_down_rounded
               : Icons.trending_flat_rounded;
 
@@ -102,7 +100,7 @@ class StatsPage extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                controller.tr('statsNextWash'),
+                                stats.tr('statsNextWash'),
                                 style: textTheme.labelLarge?.copyWith(
                                   color: colorScheme.onPrimaryContainer
                                       .withValues(alpha: 0.8),
@@ -163,7 +161,7 @@ class StatsPage extends StatelessWidget {
                           ],
                           const SizedBox(height: 8),
                           Text(
-                            controller.tr('statsCalcDesc'),
+                            stats.tr('statsCalcDesc'),
                             style: textTheme.bodySmall?.copyWith(
                               color: colorScheme.onPrimaryContainer.withValues(
                                 alpha: 0.8,
@@ -176,7 +174,7 @@ class StatsPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 24),
                   Text(
-                    controller.tr('statsCadence'),
+                    stats.tr('statsCadence'),
                     style: textTheme.labelSmall?.copyWith(
                       color: colorScheme.primary,
                       fontWeight: FontWeight.w500,
@@ -189,23 +187,23 @@ class StatsPage extends StatelessWidget {
                       Expanded(
                         child: _buildMetricTile(
                           context,
-                          title: controller.tr('statsInterval'),
+                          title: stats.tr('statsInterval'),
                           value:
-                              '${controller.adaptiveInterval.toStringAsFixed(1)} d',
+                              '${stats.adaptiveInterval.toStringAsFixed(1)} d',
                           icon: Icons.timelapse_rounded,
                           color: colorScheme.primary,
-                          subtitle: controller.tr('statsEwma'),
+                          subtitle: stats.tr('statsEwma'),
                         ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: _buildMetricTile(
                           context,
-                          title: controller.tr('statsTrend'),
+                          title: stats.tr('statsTrend'),
                           value: trendStr,
                           icon: trendIcon,
                           color: colorScheme.secondary,
-                          subtitle: controller.tr('statsRecentPace'),
+                          subtitle: stats.tr('statsRecentPace'),
                         ),
                       ),
                     ],
@@ -216,10 +214,10 @@ class StatsPage extends StatelessWidget {
                       Expanded(
                         child: _buildMetricTile(
                           context,
-                          title: controller.tr('statsAverage'),
+                          title: stats.tr('statsAverage'),
                           value: _formatInterval(
-                            controller.averageInterval,
-                            controller.totalWashes,
+                            stats.averageInterval,
+                            stats.totalWashes,
                           ),
                           icon: Icons.functions_rounded,
                           color: colorScheme.tertiary,
@@ -229,10 +227,10 @@ class StatsPage extends StatelessWidget {
                       Expanded(
                         child: _buildMetricTile(
                           context,
-                          title: controller.tr('statsMedian'),
+                          title: stats.tr('statsMedian'),
                           value: _formatInterval(
-                            controller.medianInterval,
-                            controller.totalWashes,
+                            stats.medianInterval,
+                            stats.totalWashes,
                           ),
                           icon: Icons.horizontal_rule_rounded,
                           color: colorScheme.primary,
@@ -246,32 +244,32 @@ class StatsPage extends StatelessWidget {
                       Expanded(
                         child: _buildMetricTile(
                           context,
-                          title: controller.tr('statsCurrentStreak'),
+                          title: stats.tr('statsCurrentStreak'),
                           value: '${streaks.current}',
                           icon: Icons.whatshot_rounded,
                           color: colorScheme.tertiary,
-                          subtitle: controller.tr('statsStreakUnit'),
+                          subtitle: stats.tr('statsStreakUnit'),
                         ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: _buildMetricTile(
                           context,
-                          title: controller.tr('statsBestStreak'),
+                          title: stats.tr('statsBestStreak'),
                           value: '${streaks.best}',
                           icon: Icons.emoji_events_rounded,
                           color: colorScheme.secondary,
-                          subtitle: controller.tr('statsStreakUnit'),
+                          subtitle: stats.tr('statsStreakUnit'),
                         ),
                       ),
                     ],
                   ),
                   // One interval is a single number, not a series: the
                   // chart only appears once two gaps can be compared.
-                  if (controller.intervalHistory.length >= 2) ...[
+                  if (stats.intervalHistory.length >= 2) ...[
                     const SizedBox(height: 24),
                     Text(
-                      controller.tr('statsIntervalChart'),
+                      stats.tr('statsIntervalChart'),
                       style: textTheme.labelSmall?.copyWith(
                         color: colorScheme.primary,
                         fontWeight: FontWeight.w500,
@@ -289,17 +287,15 @@ class StatsPage extends StatelessWidget {
                       child: Padding(
                         padding: const EdgeInsets.all(16),
                         child: IntervalChart(
-                          intervals: controller.intervalHistory,
-                          semanticsPrefix: controller.tr(
-                            'statsIntervalsSummary',
-                          ),
+                          intervals: stats.intervalHistory,
+                          semanticsPrefix: stats.tr('statsIntervalsSummary'),
                         ),
                       ),
                     ),
                   ],
                   const SizedBox(height: 24),
                   Text(
-                    controller.tr('statsVolume'),
+                    stats.tr('statsVolume'),
                     style: textTheme.labelSmall?.copyWith(
                       color: colorScheme.primary,
                       fontWeight: FontWeight.w500,
@@ -322,8 +318,8 @@ class StatsPage extends StatelessWidget {
                           Expanded(
                             child: _buildVolumeColumn(
                               context,
-                              count: controller.totalWashes,
-                              label: controller.tr('statsAllTime'),
+                              count: stats.totalWashes,
+                              label: stats.tr('statsAllTime'),
                             ),
                           ),
                           Container(
@@ -336,8 +332,8 @@ class StatsPage extends StatelessWidget {
                           Expanded(
                             child: _buildVolumeColumn(
                               context,
-                              count: controller.currentWeekWashes,
-                              label: controller.tr('statsThisWeek'),
+                              count: stats.currentWeekWashes,
+                              label: stats.tr('statsThisWeek'),
                             ),
                           ),
                           Container(
@@ -350,11 +346,11 @@ class StatsPage extends StatelessWidget {
                           Expanded(
                             child: _buildVolumeColumn(
                               context,
-                              count: controller.currentMonthWashes,
+                              count: stats.currentMonthWashes,
                               label: focusedMonthLabel(
                                 context,
-                                controller,
-                                controller.tr('statsThisMonth'),
+                                stats.focusedDay,
+                                stats.tr('statsThisMonth'),
                               ),
                             ),
                           ),
@@ -374,7 +370,7 @@ class StatsPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          Provider.of<AppController>(
+          Provider.of<StatsViewModel>(
             context,
             listen: false,
           ).tr('pageStatistics'),
@@ -391,12 +387,12 @@ class StatsPage extends StatelessWidget {
 
   /// Relative phrasing for the next-wash date, counted in civil days so a
   /// DST switch cannot make tomorrow read as today (or the reverse).
-  static String _dueLabel(AppController controller, DateTime nextWash) {
+  static String _dueLabel(StatsViewModel stats, DateTime nextWash) {
     final now = DateTime.now();
     final days = civilDayDiff(now, nextWash);
-    if (days <= 0) return controller.tr('statsDueToday');
-    if (days == 1) return controller.tr('statsDueTomorrow');
-    return controller.tr('statsDueInDays').replaceAll('{days}', '$days');
+    if (days <= 0) return stats.tr('statsDueToday');
+    if (days == 1) return stats.tr('statsDueTomorrow');
+    return stats.tr('statsDueInDays').replaceAll('{days}', '$days');
   }
 
   Widget _buildMetricTile(

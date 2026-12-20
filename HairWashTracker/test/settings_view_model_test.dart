@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hair_wash_tracker/features/settings/settings_view_model.dart';
+import 'package:hair_wash_tracker/features/stats/stats_view_model.dart';
 import 'package:hair_wash_tracker/models/wash_event.dart';
 import 'package:hair_wash_tracker/providers/app_controller.dart';
 import 'package:hair_wash_tracker/data/repositories/wash_repository.dart';
@@ -212,7 +213,13 @@ void main() {
       expect(await settings.importData(), isTrue);
       expect(ops.importCalled, isTrue);
       expect(controller.selectedEvents, hasLength(1));
-      expect(controller.totalWashes, 1);
+      expect(
+        StatsViewModel(
+          history: controller.history,
+          appViewModel: controller.appViewModel,
+        ).totalWashes,
+        1,
+      );
     });
 
     test('clearAllData keeps the history when the store wipe fails', () async {
