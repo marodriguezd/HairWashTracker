@@ -190,28 +190,31 @@ jobs:
           name: Hair Wash Tracker ${{ github.ref_name }}
           prerelease: true
           body: |
-            Hair Wash Tracker 1.4.1 is a pre-release for testing. The
-            current stable release remains 1.3.3. This build installs
-            over 1.4.0 and keeps your data.
+            Hair Wash Tracker 1.5.0 is a pre-release for testing. The
+            current stable release remains 1.4.1. This build installs
+            over 1.4.1 and keeps your data.
 
-            A single-correction build for the new floating navigation
-            bar. In 1.4.0 the selected destination was marked by the
-            stock Material indicator: a small oval pill behind the
-            icon, which read as a capsule badge rather than part of
-            the bar. The island's destinations are now equal segments,
-            and the selected one fills its whole segment as a rounded
-            block — icon and label inside it, in the scheme's primary
-            container tones — the way Project Mountain's bar marks
-            the current section. Unselected destinations show their
-            icon and label with no fill.
+            This release changes nothing you can see — it is a full
+            rebuild of the code underneath, carried out piece by piece
+            against the architecture the project's Flutter skill set
+            prescribes. The single all-purpose controller is gone:
+            the app now runs on MVVM, with a dedicated ViewModel for
+            home, statistics and settings plus one for the app shell,
+            a formal data layer of repositories and platform services,
+            and immutable models generated with freezed. The code
+            lives in explicit app, core, data, domain and feature
+            layers.
 
-            Everything else is exactly the 1.4.0 design refinement:
-            Syne headlines, settings resting flat on the background,
-            the wider 24dp card radius and the frosted glass island
-            with its backdrop blur and hairline border.
+            Localization moved to Flutter's standard pipeline in the
+            same pass: the six languages now live in ARB files and
+            every string in the app resolves through the generated
+            AppLocalizations class, replacing the hand-written
+            catalogue.
 
-            No data changes: your wash history, notes, reminders and
-            settings carry over untouched.
+            Behavior parity was the rule of the migration: prediction
+            numbers, statistics, backup files, the home widget,
+            reminders and settings work exactly as in 1.4.1, and the
+            full test suite (202 tests) stayed green at every step.
 
             The APK is signed with the project release key; a SHA-256
             checksum is attached. Requires Android 7.0 (API 24) or newer.

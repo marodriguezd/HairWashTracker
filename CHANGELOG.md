@@ -3,6 +3,27 @@
 All notable changes to Hair Wash Tracker are documented here. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.5.0] - 2026-12-20
+
+Pre-release for testing. The current stable release remains 1.4.1.
+
+### Changed
+
+- The whole codebase was rebuilt onto the architecture the project's
+  Flutter skill set prescribes: MVVM with a ViewModel per feature
+  (home, statistics, settings) plus an app-shell ViewModel, a formal
+  data layer (repositories and platform services), immutable freezed
+  models, and the code reorganized into app / core / data / domain /
+  features layers. The single AppController is gone.
+- Localization moved from the hand-written in-code catalogue to the
+  standard ARB + gen-l10n pipeline: the six languages now live in
+  .arb files and every string resolves through the generated
+  AppLocalizations class.
+
+No visible behavior changes: prediction, statistics, backups, the
+home widget, reminders and settings work exactly as in 1.4.1, guarded
+by the full test suite (202 tests) at every step of the migration.
+
 ## [1.4.1] - 2026-12-19
 
 Pre-release for testing. The current stable release remains 1.3.3.
