@@ -4,11 +4,12 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:hair_wash_tracker/providers/app_controller.dart';
-import 'package:hair_wash_tracker/services/data_repository.dart';
-import 'package:hair_wash_tracker/services/file_operations_service.dart';
-import 'package:hair_wash_tracker/services/reminder_service.dart';
-import 'package:hair_wash_tracker/services/shortcut_service.dart';
-import 'package:hair_wash_tracker/services/widget_sync_service.dart';
+import 'package:hair_wash_tracker/data/repositories/preferences_repository.dart';
+import 'package:hair_wash_tracker/data/repositories/wash_repository.dart';
+import 'package:hair_wash_tracker/data/services/file_operations_service.dart';
+import 'package:hair_wash_tracker/data/services/reminder_service.dart';
+import 'package:hair_wash_tracker/data/services/shortcut_service.dart';
+import 'package:hair_wash_tracker/data/services/widget_sync_service.dart';
 import 'package:hair_wash_tracker/l10n/app_localizations.dart';
 import 'package:hair_wash_tracker/l10n/app_localizations_generated.dart';
 import 'package:hair_wash_tracker/models/theme_preference.dart';
@@ -39,7 +40,8 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
       create: (context) => AppController(
-        repository: SharedPreferencesRepository(),
+        repository: WashRepository(),
+        preferencesRepository: PreferencesRepository(),
         fileOperations: FileOperationsService(),
         reminderService: ReminderService(),
         widgetSyncService: WidgetSyncService(),

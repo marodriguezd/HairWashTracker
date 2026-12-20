@@ -7,11 +7,12 @@ import '../models/theme_preference.dart';
 import '../models/language_preference.dart';
 import '../models/reminder_preference.dart';
 import '../l10n/app_localizations.dart';
-import '../services/data_repository.dart';
-import '../services/file_operations_service.dart';
-import '../services/reminder_service.dart';
-import '../services/shortcut_service.dart';
-import '../services/widget_sync_service.dart';
+import '../data/repositories/preferences_repository.dart';
+import '../data/repositories/wash_repository.dart';
+import '../data/services/file_operations_service.dart';
+import '../data/services/reminder_service.dart';
+import '../data/services/shortcut_service.dart';
+import '../data/services/widget_sync_service.dart';
 import '../utils/haptics.dart';
 import '../utils/statistics_calculator.dart';
 import '../utils/wash_predictive_model.dart';
@@ -23,7 +24,8 @@ import '../models/prediction_result.dart';
 typedef FilePickerCallback = Future<String?> Function();
 
 class AppController extends ChangeNotifier {
-  final IDataRepository _repository;
+  final WashRepository _repository;
+  final PreferencesRepository _preferences;
   final IFileOperations _fileOperations;
   final IReminderService? _reminders;
   final IWidgetSyncService? _widgetSync;
@@ -63,11 +65,13 @@ class AppController extends ChangeNotifier {
   AppController({
     required this._repository,
     required this._fileOperations,
+    PreferencesRepository? preferencesRepository,
     IReminderService? reminderService,
     IWidgetSyncService? widgetSyncService,
     IShortcutService? shortcutService,
     this._pickFile,
-  }) : _reminders = reminderService,
+  }) : _preferences = preferencesRepository ?? PreferencesRepository(),
+       _reminders = reminderService,
        _widgetSync = widgetSyncService,
        _shortcuts = shortcutService {
     _registerShortcutHandler();
@@ -123,7 +127,7 @@ class AppController extends ChangeNotifier {
   Future<void> setLanguageCode(String code) async {
     _languageCode = _normalizeLanguage(code);
     await _guarded(
-      () => LanguagePreference.setLanguageCode(_languageCode),
+      () => _preferences.setLanguageCode(_languageCode),
       'Error saving language',
     );
     if (_disposed) return;
@@ -263,7 +267,7 @@ class AppController extends ChangeNotifier {
   Future<void> setThemeMode(AppThemeMode mode) async {
     _themeMode = mode;
     await _guarded(
-      () => ThemePreference.setThemeMode(mode),
+      () => _preferences.setThemeMode(mode),
       'Error saving theme mode',
     );
     if (!_disposed) notifyListeners();
@@ -275,12 +279,12 @@ class AppController extends ChangeNotifier {
     if (_useDynamicColor) {
       _useDynamicColor = false;
       await _guarded(
-        () => ThemePreference.setUseDynamicColor(false),
+        () => _preferences.setUseDynamicColor(false),
         'Error disabling dynamic color for the new preset',
       );
     }
     await _guarded(
-      () => ThemePreference.setThemePreset(preset),
+      () => _preferences.setThemePreset(preset),
       'Error saving theme preset',
     );
     if (!_disposed) notifyListeners();
@@ -289,7 +293,7 @@ class AppController extends ChangeNotifier {
   Future<void> setUseDynamicColor(bool value) async {
     _useDynamicColor = value;
     await _guarded(
-      () => ThemePreference.setUseDynamicColor(value),
+      () => _preferences.setUseDynamicColor(value),
       'Error saving dynamic color',
     );
     if (!_disposed) notifyListeners();
@@ -323,12 +327,12 @@ class AppController extends ChangeNotifier {
     try {
       final results = await Future.wait<Object?>([
         _repository.loadWashEvents(),
-        ThemePreference.getThemeMode(),
-        ThemePreference.getThemePreset(),
-        ThemePreference.getUseDynamicColor(),
-        LanguagePreference.getLanguageCode(),
-        ReminderPreference.getEnabled(),
-        ReminderPreference.getTimeMinutes(),
+        _preferences.getThemeMode(),
+        _preferences.getThemePreset(),
+        _preferences.getUseDynamicColor(),
+        _preferences.getLanguageCode(),
+        _preferences.getReminderEnabled(),
+        _preferences.getReminderTimeMinutes(),
       ]);
       if (_disposed) return;
       _setEvents(results[0] as List<WashEvent>);
@@ -517,7 +521,7 @@ class AppController extends ChangeNotifier {
     }
     _remindersEnabled = value;
     await _guarded(
-      () => ReminderPreference.setEnabled(value),
+      () => _preferences.setReminderEnabled(value),
       'Error saving reminder preference',
     );
     await _syncReminder();
@@ -527,7 +531,7 @@ class AppController extends ChangeNotifier {
   Future<void> setReminderTime(TimeOfDay time) async {
     _reminderTimeMinutes = time.hour * 60 + time.minute;
     await _guarded(
-      () => ReminderPreference.setTimeMinutes(_reminderTimeMinutes),
+      () => _preferences.setReminderTimeMinutes(_reminderTimeMinutes),
       'Error saving reminder time',
     );
     await _syncReminder();

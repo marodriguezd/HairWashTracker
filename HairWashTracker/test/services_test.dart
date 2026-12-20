@@ -3,18 +3,18 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hair_wash_tracker/models/wash_event.dart';
-import 'package:hair_wash_tracker/services/data_repository.dart';
-import 'package:hair_wash_tracker/services/file_operations_service.dart';
+import 'package:hair_wash_tracker/data/repositories/wash_repository.dart';
+import 'package:hair_wash_tracker/data/services/file_operations_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
 void main() {
-  group('SharedPreferencesRepository Tests', () {
-    late SharedPreferencesRepository repository;
+  group('WashRepository Tests', () {
+    late WashRepository repository;
 
     setUp(() {
       SharedPreferences.setMockInitialValues({});
-      repository = SharedPreferencesRepository();
+      repository = WashRepository();
     });
 
     test('loadWashEvents returns empty list initially', () async {

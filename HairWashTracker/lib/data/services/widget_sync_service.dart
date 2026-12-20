@@ -2,11 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show WidgetsFlutterBinding;
 import 'package:home_widget/home_widget.dart';
 
-import '../l10n/app_localizations.dart';
-import '../models/language_preference.dart';
-import '../models/wash_event.dart';
-import '../utils/wash_predictive_model.dart';
-import 'data_repository.dart';
+import '../../l10n/app_localizations.dart';
+import '../../models/language_preference.dart';
+import '../../models/wash_event.dart';
+import '../../utils/wash_predictive_model.dart';
+import '../repositories/preferences_repository.dart';
+import '../repositories/wash_repository.dart';
 
 /// URI the widget's wash-today button broadcasts; the background callback
 /// below answers only to this host, so any other interactive element the
@@ -136,7 +137,7 @@ List<WashEvent> toggledWashEvents(List<WashEvent> events, {DateTime? now}) {
 /// wash logged from the widget only moves the prediction once the app next
 /// derives it.
 Future<void> toggleWashTodayViaRepository({
-  required IDataRepository repository,
+  required WashRepository repository,
   required IWidgetSyncService widgetSync,
   required String languageCode,
   DateTime? now,
@@ -155,7 +156,7 @@ Future<void> toggleWashTodayViaRepository({
 /// the persisted in-app choice when there is one, otherwise the platform
 /// locale resolved exactly like the controller resolves `'auto'`.
 Future<String> resolveWidgetLanguageCode() async {
-  final stored = await LanguagePreference.getLanguageCode();
+  final stored = await PreferencesRepository().getLanguageCode();
   if (stored != LanguagePreference.auto &&
       AppLocalizations.isSupported(stored)) {
     return stored;
@@ -179,7 +180,7 @@ Future<void> widgetBackgroundCallback(Uri? uri) async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
     await toggleWashTodayViaRepository(
-      repository: SharedPreferencesRepository(),
+      repository: WashRepository(),
       widgetSync: WidgetSyncService(),
       languageCode: await resolveWidgetLanguageCode(),
     );

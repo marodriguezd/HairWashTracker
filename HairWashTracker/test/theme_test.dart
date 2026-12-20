@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hair_wash_tracker/data/repositories/preferences_repository.dart';
 import 'package:hair_wash_tracker/models/theme_preference.dart';
 import 'package:hair_wash_tracker/utils/app_theme.dart';
 import 'package:hair_wash_tracker/utils/theme_palettes.dart';
@@ -220,22 +221,24 @@ void main() {
     });
   });
 
-  group('ThemePreference Persistence Tests', () {
+  group('PreferencesRepository Theme Persistence Tests', () {
+    final preferences = PreferencesRepository();
+
     test('getThemeMode defaults to system and persists updates', () async {
-      final defaultMode = await ThemePreference.getThemeMode();
+      final defaultMode = await preferences.getThemeMode();
       expect(defaultMode, AppThemeMode.system);
 
-      await ThemePreference.setThemeMode(AppThemeMode.dark);
-      final updatedMode = await ThemePreference.getThemeMode();
+      await preferences.setThemeMode(AppThemeMode.dark);
+      final updatedMode = await preferences.getThemeMode();
       expect(updatedMode, AppThemeMode.dark);
     });
 
     test('getThemePreset defaults to verdigris and persists updates', () async {
-      final defaultPreset = await ThemePreference.getThemePreset();
+      final defaultPreset = await preferences.getThemePreset();
       expect(defaultPreset, AppPresetTheme.verdigris);
 
-      await ThemePreference.setThemePreset(AppPresetTheme.sageMist);
-      final updatedPreset = await ThemePreference.getThemePreset();
+      await preferences.setThemePreset(AppPresetTheme.sageMist);
+      final updatedPreset = await preferences.getThemePreset();
       expect(updatedPreset, AppPresetTheme.sageMist);
     });
 
@@ -243,16 +246,16 @@ void main() {
       // Installs that picked a preset before the Mountain families
       // arrived stored its enum name; the port must keep reading it.
       SharedPreferences.setMockInitialValues({'theme_preset': 'warmCoral'});
-      final preset = await ThemePreference.getThemePreset();
+      final preset = await preferences.getThemePreset();
       expect(preset, AppPresetTheme.warmCoral);
     });
 
     test('getUseDynamicColor defaults to false and persists updates', () async {
-      final defaultVal = await ThemePreference.getUseDynamicColor();
+      final defaultVal = await preferences.getUseDynamicColor();
       expect(defaultVal, isFalse);
 
-      await ThemePreference.setUseDynamicColor(true);
-      final updatedVal = await ThemePreference.getUseDynamicColor();
+      await preferences.setUseDynamicColor(true);
+      final updatedVal = await preferences.getUseDynamicColor();
       expect(updatedVal, isTrue);
     });
   });

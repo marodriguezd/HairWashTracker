@@ -3,26 +3,25 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../models/wash_event.dart';
+import '../../models/wash_event.dart';
 
-abstract class IDataRepository {
-  Future<void> saveWashEvents(List<WashEvent> events);
-  Future<List<WashEvent>> loadWashEvents();
-  Future<void> clearWashEvents();
-}
-
-class SharedPreferencesRepository implements IDataRepository {
+/// Owns the persisted wash history: the single source of truth every
+/// feature reads and writes, backed by one SharedPreferences string.
+///
+/// The stored format is a JSON list of [WashEvent.toJson] maps under the
+/// `wash_events` key; it predates this class's shape and must not change,
+/// because installed apps and the widget's background isolate both read
+/// and write it as-is.
+class WashRepository {
   static const String _key = 'wash_events';
   static const String _quarantineKey = 'wash_events_quarantine';
 
-  @override
   Future<void> saveWashEvents(List<WashEvent> events) async {
     final prefs = await SharedPreferences.getInstance();
     final jsonList = events.map((event) => event.toJson()).toList();
     await prefs.setString(_key, jsonEncode(jsonList));
   }
 
-  @override
   Future<List<WashEvent>> loadWashEvents() async {
     final prefs = await SharedPreferences.getInstance();
     // The legacy API serves reads from a per-isolate cache. The widget's
@@ -63,7 +62,6 @@ class SharedPreferencesRepository implements IDataRepository {
     }
   }
 
-  @override
   Future<void> clearWashEvents() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_key);

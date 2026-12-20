@@ -1,7 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_local_notifications_platform_interface/flutter_local_notifications_platform_interface.dart';
+import 'package:hair_wash_tracker/data/repositories/preferences_repository.dart';
 import 'package:hair_wash_tracker/models/reminder_preference.dart';
-import 'package:hair_wash_tracker/services/reminder_service.dart';
+import 'package:hair_wash_tracker/data/services/reminder_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Records gateway calls instead of touching the platform channel, so the
@@ -191,33 +192,35 @@ void main() {
     });
   });
 
-  group('ReminderPreference', () {
+  group('PreferencesRepository reminder values', () {
+    final preferences = PreferencesRepository();
+
     setUp(() {
       SharedPreferences.setMockInitialValues({});
     });
 
     test('defaults to off at 09:00', () async {
-      expect(await ReminderPreference.getEnabled(), isFalse);
+      expect(await preferences.getReminderEnabled(), isFalse);
       expect(
-        await ReminderPreference.getTimeMinutes(),
+        await preferences.getReminderTimeMinutes(),
         ReminderPreference.defaultTimeMinutes,
       );
       expect(ReminderPreference.defaultTimeMinutes, 9 * 60);
     });
 
     test('enabled and time survive a write/read round-trip', () async {
-      await ReminderPreference.setEnabled(true);
-      await ReminderPreference.setTimeMinutes(20 * 60 + 45);
+      await preferences.setReminderEnabled(true);
+      await preferences.setReminderTimeMinutes(20 * 60 + 45);
 
-      expect(await ReminderPreference.getEnabled(), isTrue);
-      expect(await ReminderPreference.getTimeMinutes(), 20 * 60 + 45);
+      expect(await preferences.getReminderEnabled(), isTrue);
+      expect(await preferences.getReminderTimeMinutes(), 20 * 60 + 45);
     });
 
     test('an out-of-range stored time falls back to the default', () async {
       SharedPreferences.setMockInitialValues({'reminder_time_minutes': 9999});
 
       expect(
-        await ReminderPreference.getTimeMinutes(),
+        await preferences.getReminderTimeMinutes(),
         ReminderPreference.defaultTimeMinutes,
       );
     });
