@@ -496,17 +496,17 @@ abstract class AppLocalizationsGenerated {
   /// **'Yesterday'**
   String get widgetYesterday;
 
-  /// No description provided for @widgetDaysAgo.
+  /// How long ago the last wash was, for the home-screen widget.
   ///
   /// In en, this message translates to:
   /// **'{days} days ago'**
-  String widgetDaysAgo(Object days);
+  String widgetDaysAgo(int days);
 
-  /// No description provided for @widgetInDays.
+  /// How far away the next wash is, for the home-screen widget.
   ///
   /// In en, this message translates to:
   /// **'In {days} days'**
-  String widgetInDays(Object days);
+  String widgetInDays(int days);
 
   /// No description provided for @widgetNoWashes.
   ///
@@ -538,11 +538,11 @@ abstract class AppLocalizationsGenerated {
   /// **'Tomorrow'**
   String get statsDueTomorrow;
 
-  /// No description provided for @statsDueInDays.
+  /// Relative due label for the next wash on the stats page.
   ///
   /// In en, this message translates to:
   /// **'In {days} days'**
-  String statsDueInDays(Object days);
+  String statsDueInDays(int days);
 
   /// No description provided for @confLow.
   ///

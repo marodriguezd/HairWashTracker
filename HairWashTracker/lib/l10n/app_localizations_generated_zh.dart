@@ -205,12 +205,12 @@ class AppLocalizationsGeneratedZh extends AppLocalizationsGenerated {
   String get widgetYesterday => '昨天';
 
   @override
-  String widgetDaysAgo(Object days) {
+  String widgetDaysAgo(int days) {
     return '$days 天前';
   }
 
   @override
-  String widgetInDays(Object days) {
+  String widgetInDays(int days) {
     return '$days 天后';
   }
 
@@ -230,7 +230,7 @@ class AppLocalizationsGeneratedZh extends AppLocalizationsGenerated {
   String get statsDueTomorrow => '明天';
 
   @override
-  String statsDueInDays(Object days) {
+  String statsDueInDays(int days) {
     return '$days 天后';
   }
 

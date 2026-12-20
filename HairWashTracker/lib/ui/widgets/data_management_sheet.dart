@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../../app/app_view_model.dart';
 import '../../features/settings/settings_view_model.dart';
+import '../../l10n/app_localizations_generated.dart';
 import '../../utils/app_theme.dart';
 import '../../utils/haptics.dart';
 import 'app_snack_bar.dart';
@@ -32,7 +32,7 @@ class DataManagementSheet extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     // Strings follow the shell's language; the actions belong to the
     // settings feature's ViewModel.
-    final strings = Provider.of<AppViewModel>(context);
+    final strings = AppLocalizationsGenerated.of(context)!;
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -44,7 +44,7 @@ class DataManagementSheet extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
               child: Text(
-                strings.tr('dataTitle'),
+                strings.dataTitle,
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w600,
                   color: colorScheme.onSurface,
@@ -57,8 +57,8 @@ class DataManagementSheet extends StatelessWidget {
                 Icons.file_download_outlined,
                 color: colorScheme.primary,
               ),
-              title: Text(strings.tr('dataExport')),
-              subtitle: Text(strings.tr('dataExportDesc')),
+              title: Text(strings.dataExport),
+              subtitle: Text(strings.dataExportDesc),
               onTap: () => _handleExport(context),
             ),
             ListTile(
@@ -66,8 +66,8 @@ class DataManagementSheet extends StatelessWidget {
                 Icons.file_upload_outlined,
                 color: colorScheme.primary,
               ),
-              title: Text(strings.tr('dataImport')),
-              subtitle: Text(strings.tr('dataImportDesc')),
+              title: Text(strings.dataImport),
+              subtitle: Text(strings.dataImportDesc),
               onTap: () => _handleImport(context),
             ),
             const Padding(
@@ -80,13 +80,13 @@ class DataManagementSheet extends StatelessWidget {
                 color: colorScheme.error,
               ),
               title: Text(
-                strings.tr('dataClearAll'),
+                strings.dataClearAll,
                 style: TextStyle(
                   color: colorScheme.error,
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              subtitle: Text(strings.tr('dataClearDesc')),
+              subtitle: Text(strings.dataClearDesc),
               onTap: () => _handleClearData(context),
             ),
           ],
@@ -97,7 +97,7 @@ class DataManagementSheet extends StatelessWidget {
 
   Future<void> _handleImport(BuildContext context) async {
     final settings = context.read<SettingsViewModel>();
-    final strings = context.read<AppViewModel>();
+    final strings = AppLocalizationsGenerated.of(context)!;
     // The sheet closes immediately, so its context is unmounted before the
     // async work finishes; messenger must be captured first or the
     // confirmation snackbar would be silently dropped.
@@ -108,57 +108,53 @@ class DataManagementSheet extends StatelessWidget {
       // Dismissing the picker is not an import: report nothing.
       if (!imported) return;
       Haptics.successHaptic();
-      showAppSnackBar(messenger, strings.tr('msgImported'));
+      showAppSnackBar(messenger, strings.msgImported);
     } catch (e) {
       // The raw exception is diagnostics, not UI copy: the user gets the
       // localized generic message, the detail stays in the log.
       debugPrint('Error importing data: $e');
       Haptics.errorHaptic();
-      showAppSnackBar(messenger, strings.tr('msgImportError'), isError: true);
+      showAppSnackBar(messenger, strings.msgImportError, isError: true);
     }
   }
 
   Future<void> _handleExport(BuildContext context) async {
     final settings = context.read<SettingsViewModel>();
-    final strings = context.read<AppViewModel>();
+    final strings = AppLocalizationsGenerated.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
     Navigator.pop(context);
     try {
       await settings.exportData();
       Haptics.successHaptic();
-      showAppSnackBar(messenger, strings.tr('msgExported'));
+      showAppSnackBar(messenger, strings.msgExported);
     } catch (e) {
       debugPrint('Error exporting data: $e');
       Haptics.errorHaptic();
-      showAppSnackBar(messenger, strings.tr('msgExportError'), isError: true);
+      showAppSnackBar(messenger, strings.msgExportError, isError: true);
     }
   }
 
   void _handleClearData(BuildContext context) {
     final settings = context.read<SettingsViewModel>();
-    final strings = context.read<AppViewModel>();
+    final strings = AppLocalizationsGenerated.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
     final navigatorContext = Navigator.of(context).context;
     Navigator.pop(context);
     showDialog<void>(
       context: navigatorContext,
       builder: (_) => ConfirmationDialog(
-        title: strings.tr('dataClearTitle'),
-        content: strings.tr('dataClearMsg'),
-        confirmText: strings.tr('dataClearConfirm'),
+        title: strings.dataClearTitle,
+        content: strings.dataClearMsg,
+        confirmText: strings.dataClearConfirm,
         onConfirm: () async {
           try {
             await settings.clearAllData();
             Haptics.heavyHaptic();
-            showAppSnackBar(messenger, strings.tr('msgCleared'));
+            showAppSnackBar(messenger, strings.msgCleared);
           } catch (e) {
             debugPrint('Error clearing data: $e');
             Haptics.errorHaptic();
-            showAppSnackBar(
-              messenger,
-              strings.tr('msgClearError'),
-              isError: true,
-            );
+            showAppSnackBar(messenger, strings.msgClearError, isError: true);
           }
         },
       ),

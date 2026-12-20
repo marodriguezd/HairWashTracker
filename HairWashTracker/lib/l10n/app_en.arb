@@ -66,13 +66,40 @@
   "widgetWashedToday": "Washed today",
   "widgetYesterday": "Yesterday",
   "widgetDaysAgo": "{days} days ago",
+  "@widgetDaysAgo": {
+    "description": "How long ago the last wash was, for the home-screen widget.",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
   "widgetInDays": "In {days} days",
+  "@widgetInDays": {
+    "description": "How far away the next wash is, for the home-screen widget.",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
   "widgetNoWashes": "No washes yet",
   "statsNextWash": "Next Recommended Wash",
   "statsKeepLogging": "Keep logging washes",
   "statsDueToday": "Today",
   "statsDueTomorrow": "Tomorrow",
   "statsDueInDays": "In {days} days",
+  "@statsDueInDays": {
+    "description": "Relative due label for the next wash on the stats page.",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
   "confLow": "Low confidence",
   "confMedium": "Medium confidence",
   "confHigh": "High confidence",

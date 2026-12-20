@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 
 import '../../features/stats/stats_view_model.dart';
+import '../../l10n/app_localizations_generated.dart';
 import '../../models/prediction_result.dart';
 import '../../models/wash_event.dart';
 import '../../utils/app_theme.dart';
@@ -37,6 +38,7 @@ class StatsPage extends StatelessWidget {
     Widget content = SafeArea(
       child: Consumer<StatsViewModel>(
         builder: (context, stats, child) {
+          final strings = AppLocalizationsGenerated.of(context)!;
           if (stats.totalWashes == 0) {
             return Center(
               child: SingleChildScrollView(
@@ -53,12 +55,14 @@ class StatsPage extends StatelessWidget {
               ? DateFormat.MMMEd(
                   Localizations.localeOf(context).toLanguageTag(),
                 ).format(nextWash)
-              : stats.tr('statsKeepLogging');
-          final dueLabel = nextWash != null ? _dueLabel(stats, nextWash) : null;
+              : strings.statsKeepLogging;
+          final dueLabel = nextWash != null
+              ? _dueLabel(strings, nextWash)
+              : null;
           final confidenceStr = switch (stats.predictionConfidence) {
-            PredictionConfidence.low => stats.tr('confLow'),
-            PredictionConfidence.medium => stats.tr('confMedium'),
-            PredictionConfidence.high => stats.tr('confHigh'),
+            PredictionConfidence.low => strings.confLow,
+            PredictionConfidence.medium => strings.confMedium,
+            PredictionConfidence.high => strings.confHigh,
           };
           final confidenceIcon = switch (stats.predictionConfidence) {
             PredictionConfidence.low => Icons.signal_cellular_alt_1_bar_rounded,
@@ -68,10 +72,10 @@ class StatsPage extends StatelessWidget {
           };
           final streaks = stats.washStreaks;
           final trendStr = stats.trendSlope > 0.2
-              ? stats.tr('trendUp')
+              ? strings.trendUp
               : stats.trendSlope < -0.2
-              ? stats.tr('trendDown')
-              : stats.tr('trendFlat');
+              ? strings.trendDown
+              : strings.trendFlat;
           final trendIcon = stats.trendSlope > 0.2
               ? Icons.trending_up_rounded
               : stats.trendSlope < -0.2
@@ -100,7 +104,7 @@ class StatsPage extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                stats.tr('statsNextWash'),
+                                strings.statsNextWash,
                                 style: textTheme.labelLarge?.copyWith(
                                   color: colorScheme.onPrimaryContainer
                                       .withValues(alpha: 0.8),
@@ -161,7 +165,7 @@ class StatsPage extends StatelessWidget {
                           ],
                           const SizedBox(height: 8),
                           Text(
-                            stats.tr('statsCalcDesc'),
+                            strings.statsCalcDesc,
                             style: textTheme.bodySmall?.copyWith(
                               color: colorScheme.onPrimaryContainer.withValues(
                                 alpha: 0.8,
@@ -174,7 +178,7 @@ class StatsPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 24),
                   Text(
-                    stats.tr('statsCadence'),
+                    strings.statsCadence,
                     style: textTheme.labelSmall?.copyWith(
                       color: colorScheme.primary,
                       fontWeight: FontWeight.w500,
@@ -187,23 +191,23 @@ class StatsPage extends StatelessWidget {
                       Expanded(
                         child: _buildMetricTile(
                           context,
-                          title: stats.tr('statsInterval'),
+                          title: strings.statsInterval,
                           value:
                               '${stats.adaptiveInterval.toStringAsFixed(1)} d',
                           icon: Icons.timelapse_rounded,
                           color: colorScheme.primary,
-                          subtitle: stats.tr('statsEwma'),
+                          subtitle: strings.statsEwma,
                         ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: _buildMetricTile(
                           context,
-                          title: stats.tr('statsTrend'),
+                          title: strings.statsTrend,
                           value: trendStr,
                           icon: trendIcon,
                           color: colorScheme.secondary,
-                          subtitle: stats.tr('statsRecentPace'),
+                          subtitle: strings.statsRecentPace,
                         ),
                       ),
                     ],
@@ -214,7 +218,7 @@ class StatsPage extends StatelessWidget {
                       Expanded(
                         child: _buildMetricTile(
                           context,
-                          title: stats.tr('statsAverage'),
+                          title: strings.statsAverage,
                           value: _formatInterval(
                             stats.averageInterval,
                             stats.totalWashes,
@@ -227,7 +231,7 @@ class StatsPage extends StatelessWidget {
                       Expanded(
                         child: _buildMetricTile(
                           context,
-                          title: stats.tr('statsMedian'),
+                          title: strings.statsMedian,
                           value: _formatInterval(
                             stats.medianInterval,
                             stats.totalWashes,
@@ -244,22 +248,22 @@ class StatsPage extends StatelessWidget {
                       Expanded(
                         child: _buildMetricTile(
                           context,
-                          title: stats.tr('statsCurrentStreak'),
+                          title: strings.statsCurrentStreak,
                           value: '${streaks.current}',
                           icon: Icons.whatshot_rounded,
                           color: colorScheme.tertiary,
-                          subtitle: stats.tr('statsStreakUnit'),
+                          subtitle: strings.statsStreakUnit,
                         ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: _buildMetricTile(
                           context,
-                          title: stats.tr('statsBestStreak'),
+                          title: strings.statsBestStreak,
                           value: '${streaks.best}',
                           icon: Icons.emoji_events_rounded,
                           color: colorScheme.secondary,
-                          subtitle: stats.tr('statsStreakUnit'),
+                          subtitle: strings.statsStreakUnit,
                         ),
                       ),
                     ],
@@ -269,7 +273,7 @@ class StatsPage extends StatelessWidget {
                   if (stats.intervalHistory.length >= 2) ...[
                     const SizedBox(height: 24),
                     Text(
-                      stats.tr('statsIntervalChart'),
+                      strings.statsIntervalChart,
                       style: textTheme.labelSmall?.copyWith(
                         color: colorScheme.primary,
                         fontWeight: FontWeight.w500,
@@ -288,14 +292,14 @@ class StatsPage extends StatelessWidget {
                         padding: const EdgeInsets.all(16),
                         child: IntervalChart(
                           intervals: stats.intervalHistory,
-                          semanticsPrefix: stats.tr('statsIntervalsSummary'),
+                          semanticsPrefix: strings.statsIntervalsSummary,
                         ),
                       ),
                     ),
                   ],
                   const SizedBox(height: 24),
                   Text(
-                    stats.tr('statsVolume'),
+                    strings.statsVolume,
                     style: textTheme.labelSmall?.copyWith(
                       color: colorScheme.primary,
                       fontWeight: FontWeight.w500,
@@ -319,7 +323,7 @@ class StatsPage extends StatelessWidget {
                             child: _buildVolumeColumn(
                               context,
                               count: stats.totalWashes,
-                              label: stats.tr('statsAllTime'),
+                              label: strings.statsAllTime,
                             ),
                           ),
                           Container(
@@ -333,7 +337,7 @@ class StatsPage extends StatelessWidget {
                             child: _buildVolumeColumn(
                               context,
                               count: stats.currentWeekWashes,
-                              label: stats.tr('statsThisWeek'),
+                              label: strings.statsThisWeek,
                             ),
                           ),
                           Container(
@@ -350,7 +354,7 @@ class StatsPage extends StatelessWidget {
                               label: focusedMonthLabel(
                                 context,
                                 stats.focusedDay,
-                                stats.tr('statsThisMonth'),
+                                strings.statsThisMonth,
                               ),
                             ),
                           ),
@@ -369,12 +373,7 @@ class StatsPage extends StatelessWidget {
     if (embed) return content;
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          Provider.of<StatsViewModel>(
-            context,
-            listen: false,
-          ).tr('pageStatistics'),
-        ),
+        title: Text(AppLocalizationsGenerated.of(context)!.pageStatistics),
       ),
       body: content,
     );
@@ -387,12 +386,15 @@ class StatsPage extends StatelessWidget {
 
   /// Relative phrasing for the next-wash date, counted in civil days so a
   /// DST switch cannot make tomorrow read as today (or the reverse).
-  static String _dueLabel(StatsViewModel stats, DateTime nextWash) {
+  static String _dueLabel(
+    AppLocalizationsGenerated strings,
+    DateTime nextWash,
+  ) {
     final now = DateTime.now();
     final days = civilDayDiff(now, nextWash);
-    if (days <= 0) return stats.tr('statsDueToday');
-    if (days == 1) return stats.tr('statsDueTomorrow');
-    return stats.tr('statsDueInDays').replaceAll('{days}', '$days');
+    if (days <= 0) return strings.statsDueToday;
+    if (days == 1) return strings.statsDueTomorrow;
+    return strings.statsDueInDays(days);
   }
 
   Widget _buildMetricTile(

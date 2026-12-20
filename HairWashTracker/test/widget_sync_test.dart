@@ -1,7 +1,8 @@
 import 'dart:async';
+import 'dart:ui' show Locale;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hair_wash_tracker/l10n/app_localizations.dart';
+import 'package:hair_wash_tracker/l10n/app_localizations_generated.dart';
 import 'package:hair_wash_tracker/models/wash_event.dart';
 import 'package:hair_wash_tracker/features/home/home_view_model.dart';
 import 'package:hair_wash_tracker/data/repositories/wash_repository.dart';
@@ -44,7 +45,7 @@ class FakeWidgetSyncService implements IWidgetSyncService {
   @override
   Future<void> syncWidget({
     required List<WashEvent> events,
-    required String Function(String key) tr,
+    required AppLocalizationsGenerated strings,
     DateTime? now,
   }) async {
     syncCalls++;
@@ -118,7 +119,11 @@ class FakeFileOperations implements IFileOperations {
   Future<void> shareFile(String content, String filename) async {}
 }
 
-String _en(String key) => AppLocalizations.stringFor('en', key);
+/// The generated English localizations, resolved through the same
+/// per-locale lookup the production composers use.
+final AppLocalizationsGenerated _en = lookupAppLocalizationsGenerated(
+  const Locale('en'),
+);
 
 /// Noon-anchored day [offset] days from today, matching stored events.
 DateTime _day(int offset) {
@@ -140,7 +145,7 @@ void main() {
         final snapshot = computeWidgetSnapshot(
           const [],
           now: DateTime.now(),
-          tr: _en,
+          strings: _en,
         );
 
         expect(snapshot.lastWashDate, isNull);
@@ -160,7 +165,7 @@ void main() {
       final snapshot = computeWidgetSnapshot(
         events,
         now: DateTime.now(),
-        tr: _en,
+        strings: _en,
       );
 
       expect(snapshot.washedToday, isTrue);
@@ -182,7 +187,7 @@ void main() {
       final snapshot = computeWidgetSnapshot(
         events,
         now: DateTime.now(),
-        tr: _en,
+        strings: _en,
       );
 
       expect(snapshot.washedToday, isFalse);
@@ -197,7 +202,7 @@ void main() {
       final snapshot = computeWidgetSnapshot(
         events,
         now: DateTime.now(),
-        tr: _en,
+        strings: _en,
       );
 
       expect(snapshot.data['last_wash_label'], 'Yesterday');
@@ -211,7 +216,7 @@ void main() {
       final snapshot = computeWidgetSnapshot(
         events,
         now: DateTime.now(),
-        tr: _en,
+        strings: _en,
       );
 
       expect(snapshot.data['last_wash_label'], '2 days ago');
@@ -223,7 +228,7 @@ void main() {
       final snapshot = computeWidgetSnapshot(
         [_wash(-3)],
         now: DateTime.now(),
-        tr: (key) => AppLocalizations.stringFor('es', key),
+        strings: lookupAppLocalizationsGenerated(const Locale('es')),
       );
 
       expect(snapshot.data['last_wash_label'], 'Hace 3 días');
@@ -264,7 +269,7 @@ void main() {
         final gateway = FakeWidgetGateway();
         final service = WidgetSyncService(gateway: gateway);
 
-        await service.syncWidget(events: [_wash(0)], tr: _en);
+        await service.syncWidget(events: [_wash(0)], strings: _en);
 
         expect(gateway.saveCalls, 1);
         expect(gateway.updateCalls, 1);

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:hair_wash_tracker/app/app_view_model.dart';
 import 'package:hair_wash_tracker/features/home/home_view_model.dart';
+import 'package:hair_wash_tracker/l10n/app_localizations_generated.dart';
 
 import '../widgets/calendar_widget.dart';
 import '../widgets/data_management_sheet.dart';
@@ -46,29 +46,30 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     }
   }
 
-  String _titleForIndex(AppViewModel app, int index) => switch (index) {
-    0 => app.tr('appTitle'),
-    1 => app.tr('pageStatistics'),
-    _ => app.tr('navSettings'),
-  };
+  String _titleForIndex(AppLocalizationsGenerated strings, int index) =>
+      switch (index) {
+        0 => strings.appTitle,
+        1 => strings.pageStatistics,
+        _ => strings.navSettings,
+      };
 
   /// Single source for the bottom bar and the rail, so a new destination cannot
   /// drift between the two layouts.
-  List<_NavTab> _tabs(AppViewModel app) => [
+  List<_NavTab> _tabs(AppLocalizationsGenerated strings) => [
     (
       icon: Icons.calendar_month_outlined,
       selectedIcon: Icons.calendar_month,
-      label: app.tr('navCalendar'),
+      label: strings.navCalendar,
     ),
     (
       icon: Icons.bar_chart_outlined,
       selectedIcon: Icons.bar_chart,
-      label: app.tr('navStats'),
+      label: strings.navStats,
     ),
     (
       icon: Icons.settings_outlined,
       selectedIcon: Icons.settings,
-      label: app.tr('navSettings'),
+      label: strings.navSettings,
     ),
   ];
 
@@ -79,13 +80,16 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    final app = context.watch<AppViewModel>();
-    final tabs = _tabs(app);
+    // The generated localizations are an inherited dependency: a
+    // language change at the root reloads them and rebuilds this page
+    // with the new strings, no view-model watch needed.
+    final strings = AppLocalizationsGenerated.of(context)!;
+    final tabs = _tabs(strings);
     final appBar = AppBar(
-      title: Text(_titleForIndex(app, _index)),
+      title: Text(_titleForIndex(strings, _index)),
       actions: [
         IconButton(
-          tooltip: app.tr('tooltipDataMgmt'),
+          tooltip: strings.tooltipDataMgmt,
           icon: const Icon(Icons.folder_outlined),
           onPressed: () => DataManagementSheet.show(context),
         ),

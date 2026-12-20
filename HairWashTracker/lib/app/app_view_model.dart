@@ -63,10 +63,6 @@ class AppViewModel extends ChangeNotifier {
 
   Locale get flutterLocale => Locale(effectiveLanguageCode);
 
-  /// Localized string lookup for the effective UI language.
-  String tr(String key) =>
-      AppLocalizations.stringFor(effectiveLanguageCode, key);
-
   /// Loads the persisted shell state concurrently and publishes it in a
   /// single notification, avoiding a rebuild per field at startup.
   Future<void> _load() async {
