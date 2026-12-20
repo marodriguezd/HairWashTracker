@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:share_plus/share_plus.dart';
 
-import '../models/wash_event.dart';
+import '../../models/wash_event.dart';
 
 /// Backup file handling.
 ///

@@ -3,12 +3,12 @@ import 'package:hair_wash_tracker/l10n/app_localizations.dart';
 import 'package:hair_wash_tracker/models/theme_preference.dart';
 import 'package:hair_wash_tracker/models/wash_event.dart';
 import 'package:hair_wash_tracker/providers/app_controller.dart';
-import 'package:hair_wash_tracker/services/data_repository.dart';
-import 'package:hair_wash_tracker/services/file_operations_service.dart';
-import 'package:hair_wash_tracker/services/reminder_service.dart';
+import 'package:hair_wash_tracker/data/repositories/wash_repository.dart';
+import 'package:hair_wash_tracker/data/services/file_operations_service.dart';
+import 'package:hair_wash_tracker/data/services/reminder_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class MockDataRepository implements IDataRepository {
+class MockDataRepository implements WashRepository {
   List<WashEvent> events = [];
   bool saveCalled = false;
   bool loadCalled = false;

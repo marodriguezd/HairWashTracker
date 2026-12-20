@@ -4,10 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hair_wash_tracker/l10n/app_localizations.dart';
 import 'package:hair_wash_tracker/models/wash_event.dart';
 import 'package:hair_wash_tracker/providers/app_controller.dart';
-import 'package:hair_wash_tracker/services/data_repository.dart';
-import 'package:hair_wash_tracker/services/file_operations_service.dart';
-import 'package:hair_wash_tracker/services/shortcut_service.dart';
-import 'package:hair_wash_tracker/services/widget_sync_service.dart';
+import 'package:hair_wash_tracker/data/repositories/wash_repository.dart';
+import 'package:hair_wash_tracker/data/services/file_operations_service.dart';
+import 'package:hair_wash_tracker/data/services/shortcut_service.dart';
+import 'package:hair_wash_tracker/data/services/widget_sync_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Records widget publications instead of touching the plugin channel.
@@ -84,7 +84,7 @@ class FakeShortcutService implements IShortcutService {
 
 /// In-memory repository; the load can be gated on a [Completer] to hold
 /// the controller's initial load open while a shortcut action arrives.
-class FakeRepository implements IDataRepository {
+class FakeRepository implements WashRepository {
   List<WashEvent> events;
   Completer<void>? loadGate;
 
@@ -537,7 +537,7 @@ void main() {
 
 /// A repository whose load can be gated and always fails, as a corrupt
 /// store or a platform error would leave it.
-class _ThrowingLoadRepository implements IDataRepository {
+class _ThrowingLoadRepository implements WashRepository {
   Completer<void>? loadGate;
 
   @override

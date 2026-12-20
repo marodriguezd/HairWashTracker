@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hair_wash_tracker/models/wash_event.dart';
 import 'package:hair_wash_tracker/providers/app_controller.dart';
-import 'package:hair_wash_tracker/services/data_repository.dart';
-import 'package:hair_wash_tracker/services/file_operations_service.dart';
+import 'package:hair_wash_tracker/data/repositories/wash_repository.dart';
+import 'package:hair_wash_tracker/data/services/file_operations_service.dart';
 import 'package:hair_wash_tracker/ui/pages/home_page.dart';
 import 'package:hair_wash_tracker/ui/pages/stats_page.dart';
 import 'package:hair_wash_tracker/ui/widgets/confirmation_dialog.dart';
@@ -16,7 +16,7 @@ import 'package:hair_wash_tracker/ui/widgets/monthly_washes_widget.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class FakeDataRepository implements IDataRepository {
+class FakeDataRepository implements WashRepository {
   List<WashEvent> events = [];
   bool clearCalled = false;
 
