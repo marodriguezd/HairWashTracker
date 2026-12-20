@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../app/app_view_model.dart';
 import '../../models/theme_preference.dart';
-import '../../providers/app_controller.dart';
 import '../../utils/haptics.dart';
 
 class ThemeSwitch extends StatelessWidget {
@@ -10,23 +10,23 @@ class ThemeSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = context.watch<AppController>();
-    final themeMode = controller.themeMode;
+    final app = context.watch<AppViewModel>();
+    final themeMode = app.themeMode;
     return SegmentedButton<AppThemeMode>(
       segments: [
         ButtonSegment(
           value: AppThemeMode.light,
-          label: Text(controller.tr('themeLight')),
+          label: Text(app.tr('themeLight')),
           icon: const Icon(Icons.light_mode_outlined, size: 18),
         ),
         ButtonSegment(
           value: AppThemeMode.dark,
-          label: Text(controller.tr('themeDark')),
+          label: Text(app.tr('themeDark')),
           icon: const Icon(Icons.dark_mode_outlined, size: 18),
         ),
         ButtonSegment(
           value: AppThemeMode.system,
-          label: Text(controller.tr('themeAuto')),
+          label: Text(app.tr('themeAuto')),
           icon: const Icon(Icons.settings_suggest_outlined, size: 18),
         ),
       ],
@@ -35,7 +35,7 @@ class ThemeSwitch extends StatelessWidget {
       style: SegmentedButton.styleFrom(visualDensity: VisualDensity.compact),
       onSelectionChanged: (selection) {
         Haptics.selectionHaptic();
-        context.read<AppController>().setThemeMode(selection.first);
+        context.read<AppViewModel>().setThemeMode(selection.first);
       },
     );
   }

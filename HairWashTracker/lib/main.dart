@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:home_widget/home_widget.dart';
+import 'package:hair_wash_tracker/app/app_view_model.dart';
+import 'package:hair_wash_tracker/features/settings/settings_view_model.dart';
 import 'package:hair_wash_tracker/providers/app_controller.dart';
 import 'package:hair_wash_tracker/data/repositories/preferences_repository.dart';
 import 'package:hair_wash_tracker/data/repositories/wash_repository.dart';
@@ -38,38 +40,64 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (context) => AppController(
-        repository: WashRepository(),
-        preferencesRepository: PreferencesRepository(),
-        fileOperations: FileOperationsService(),
-        reminderService: ReminderService(),
-        widgetSyncService: WidgetSyncService(),
-        shortcutService: ShortcutService(),
-      ),
-      child: Consumer<AppController>(
-        builder: (context, controller, _) {
+    // The composition root: shell state first, then the history owner
+    // (which listens to the shell), then the settings feature (which
+    // writes through the repository and asks the history owner to
+    // reload or re-derive the reminder through the two callbacks).
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider<AppViewModel>(
+          create: (_) =>
+              AppViewModel(preferencesRepository: PreferencesRepository()),
+        ),
+        ChangeNotifierProvider<AppController>(
+          create: (context) => AppController(
+            repository: WashRepository(),
+            preferencesRepository: PreferencesRepository(),
+            appViewModel: context.read<AppViewModel>(),
+            reminderService: ReminderService(),
+            widgetSyncService: WidgetSyncService(),
+            shortcutService: ShortcutService(),
+          ),
+        ),
+        ChangeNotifierProvider<SettingsViewModel>(
+          create: (context) {
+            final controller = context.read<AppController>();
+            return SettingsViewModel(
+              repository: WashRepository(),
+              fileOperations: FileOperationsService(),
+              appViewModel: context.read<AppViewModel>(),
+              preferencesRepository: PreferencesRepository(),
+              reminderService: ReminderService(),
+              onHistoryChanged: controller.refreshEventsFromStorage,
+              onReminderSettingsChanged: controller.resyncReminder,
+            );
+          },
+        ),
+      ],
+      child: Consumer<AppViewModel>(
+        builder: (context, app, _) {
           return DynamicColorBuilder(
             builder: (lightDynamic, darkDynamic) {
               // System dynamic color applies only when the user kept it
               // enabled in Settings; otherwise the seed preset always wins.
               final light = AppTheme.getTheme(
-                controller.themePreset,
+                app.themePreset,
                 Brightness.light,
-                dynamicScheme: controller.useDynamicColor ? lightDynamic : null,
+                dynamicScheme: app.useDynamicColor ? lightDynamic : null,
               );
               final dark = AppTheme.getTheme(
-                controller.themePreset,
+                app.themePreset,
                 Brightness.dark,
-                dynamicScheme: controller.useDynamicColor ? darkDynamic : null,
+                dynamicScheme: app.useDynamicColor ? darkDynamic : null,
               );
               return MaterialApp(
                 title: 'Hair Wash Tracker',
                 debugShowCheckedModeBanner: false,
-                themeMode: _themeModeFor(controller.themeMode),
+                themeMode: _themeModeFor(app.themeMode),
                 theme: light,
                 darkTheme: dark,
-                locale: controller.flutterLocale,
+                locale: app.flutterLocale,
                 // Without these delegates Material widgets (AppBar, dialogs,
                 // tooltips) throw "No MaterialLocalizations found" for any
                 // locale other than English.

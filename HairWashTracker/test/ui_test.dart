@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hair_wash_tracker/app/app_view_model.dart';
+import 'package:hair_wash_tracker/features/settings/settings_view_model.dart';
 import 'package:hair_wash_tracker/models/wash_event.dart';
 import 'package:hair_wash_tracker/providers/app_controller.dart';
 import 'package:hair_wash_tracker/data/repositories/wash_repository.dart';
@@ -54,9 +56,35 @@ class FakeFileOperations implements IFileOperations {
   }
 }
 
-Widget createTestApp({required AppController controller, Widget? child}) {
-  return ChangeNotifierProvider<AppController>.value(
-    value: controller,
+/// Builds the settings ViewModel the composition root would build for
+/// [controller], over throwaway fakes: enough for the settings page and
+/// the data sheet to render. Tests that drive their actions pass their
+/// own, wired to the fakes they assert on.
+SettingsViewModel _settingsFor(AppController controller) {
+  return SettingsViewModel(
+    repository: FakeDataRepository(),
+    fileOperations: FakeFileOperations(),
+    appViewModel: controller.appViewModel,
+    onHistoryChanged: controller.refreshEventsFromStorage,
+    onReminderSettingsChanged: controller.resyncReminder,
+  );
+}
+
+Widget createTestApp({
+  required AppController controller,
+  SettingsViewModel? settingsViewModel,
+  Widget? child,
+}) {
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider<AppController>.value(value: controller),
+      ChangeNotifierProvider<AppViewModel>.value(
+        value: controller.appViewModel,
+      ),
+      ChangeNotifierProvider<SettingsViewModel>.value(
+        value: settingsViewModel ?? _settingsFor(controller),
+      ),
+    ],
     child: MaterialApp(home: child ?? const HomePage()),
   );
 }
@@ -70,13 +98,18 @@ void main() {
     late FakeDataRepository repository;
     late FakeFileOperations fileOps;
     late AppController controller;
+    late SettingsViewModel settingsViewModel;
 
     setUp(() {
       repository = FakeDataRepository();
       fileOps = FakeFileOperations();
-      controller = AppController(
+      controller = AppController(repository: repository);
+      settingsViewModel = SettingsViewModel(
         repository: repository,
         fileOperations: fileOps,
+        appViewModel: controller.appViewModel,
+        onHistoryChanged: controller.refreshEventsFromStorage,
+        onReminderSettingsChanged: controller.resyncReminder,
       );
     });
 
@@ -134,7 +167,12 @@ void main() {
     testWidgets(
       'Settings shows the reminders switch and time row when enabled',
       (tester) async {
-        await tester.pumpWidget(createTestApp(controller: controller));
+        await tester.pumpWidget(
+          createTestApp(
+            controller: controller,
+            settingsViewModel: settingsViewModel,
+          ),
+        );
         await tester.pumpAndSettle();
 
         await tester.tap(find.byIcon(Icons.settings_outlined));
@@ -149,7 +187,7 @@ void main() {
         await tester.tap(find.byType(Switch));
         await tester.pumpAndSettle();
 
-        expect(controller.remindersEnabled, isTrue);
+        expect(settingsViewModel.remindersEnabled, isTrue);
         expect(find.text('Reminder time'), findsOneWidget);
       },
     );
@@ -157,7 +195,12 @@ void main() {
     testWidgets('Data management icon in AppBar opens DataManagementSheet', (
       tester,
     ) async {
-      await tester.pumpWidget(createTestApp(controller: controller));
+      await tester.pumpWidget(
+        createTestApp(
+          controller: controller,
+          settingsViewModel: settingsViewModel,
+        ),
+      );
       await tester.pumpAndSettle();
 
       final folderIcon = find.byIcon(Icons.folder_outlined);
@@ -253,7 +296,12 @@ void main() {
       (tester) async {
         controller.toggleWashDay(DateTime(2026, 7, 2));
 
-        await tester.pumpWidget(createTestApp(controller: controller));
+        await tester.pumpWidget(
+          createTestApp(
+            controller: controller,
+            settingsViewModel: settingsViewModel,
+          ),
+        );
         await tester.pumpAndSettle();
 
         await tester.tap(find.byIcon(Icons.folder_outlined));
@@ -275,13 +323,22 @@ void main() {
     );
 
     testWidgets('Cancelled import shows no success message', (tester) async {
-      final cancelled = AppController(
+      final cancelled = AppController(repository: repository);
+      final cancelledSettings = SettingsViewModel(
         repository: repository,
         fileOperations: fileOps,
+        appViewModel: cancelled.appViewModel,
         pickFile: () async => null,
+        onHistoryChanged: cancelled.refreshEventsFromStorage,
+        onReminderSettingsChanged: cancelled.resyncReminder,
       );
 
-      await tester.pumpWidget(createTestApp(controller: cancelled));
+      await tester.pumpWidget(
+        createTestApp(
+          controller: cancelled,
+          settingsViewModel: cancelledSettings,
+        ),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.byIcon(Icons.folder_outlined));
@@ -336,10 +393,7 @@ void main() {
         WashEvent(date: DateTime(2026, 6, 7)),
         WashEvent(date: DateTime(2026, 6, 10)),
       ];
-      final seeded = AppController(
-        repository: repository,
-        fileOperations: fileOps,
-      );
+      final seeded = AppController(repository: repository);
 
       await tester.pumpWidget(
         createTestApp(controller: seeded, child: const StatsPage()),
@@ -391,10 +445,7 @@ void main() {
         WashEvent(date: DateTime(2026, 6, 1)),
         WashEvent(date: DateTime(2026, 6, 4)),
       ];
-      final seeded = AppController(
-        repository: repository,
-        fileOperations: fileOps,
-      );
+      final seeded = AppController(repository: repository);
 
       await tester.pumpWidget(
         createTestApp(controller: seeded, child: const StatsPage()),

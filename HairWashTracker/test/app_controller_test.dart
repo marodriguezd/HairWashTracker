@@ -1,10 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hair_wash_tracker/l10n/app_localizations.dart';
-import 'package:hair_wash_tracker/models/theme_preference.dart';
 import 'package:hair_wash_tracker/models/wash_event.dart';
 import 'package:hair_wash_tracker/providers/app_controller.dart';
+import 'package:hair_wash_tracker/data/repositories/preferences_repository.dart';
 import 'package:hair_wash_tracker/data/repositories/wash_repository.dart';
-import 'package:hair_wash_tracker/data/services/file_operations_service.dart';
 import 'package:hair_wash_tracker/data/services/reminder_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -30,35 +28,6 @@ class MockDataRepository implements WashRepository {
   Future<void> clearWashEvents() async {
     clearCalled = true;
     events.clear();
-  }
-}
-
-/// A repository whose store wipe fails, as a full disk or a plugin error would.
-class ThrowingClearRepository extends MockDataRepository {
-  @override
-  Future<void> clearWashEvents() async => throw Exception('store wipe failed');
-}
-
-class MockFileOperations implements IFileOperations {
-  String exportedContent = '{}';
-  List<WashEvent> importedEvents = [WashEvent(date: DateTime(2026, 7, 2))];
-  bool importCalled = false;
-  bool shareCalled = false;
-  String? sharedFilename;
-
-  @override
-  Future<String> exportToJson(List<WashEvent> events) async => exportedContent;
-
-  @override
-  Future<List<WashEvent>> importFromBackup(String filePath) async {
-    importCalled = true;
-    return importedEvents;
-  }
-
-  @override
-  Future<void> shareFile(String content, String filename) async {
-    shareCalled = true;
-    sharedFilename = filename;
   }
 }
 
@@ -108,16 +77,11 @@ void main() {
 
   group('AppController Tests', () {
     late MockDataRepository mockRepository;
-    late MockFileOperations mockFileOps;
     late AppController controller;
 
     setUp(() {
       mockRepository = MockDataRepository();
-      mockFileOps = MockFileOperations();
-      controller = AppController(
-        repository: mockRepository,
-        fileOperations: mockFileOps,
-      );
+      controller = AppController(repository: mockRepository);
     });
 
     test('Initial state loads correctly', () async {
@@ -125,7 +89,6 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       expect(mockRepository.loadCalled, isTrue);
       expect(controller.selectedEvents, isEmpty);
-      expect(controller.themeMode, AppThemeMode.system);
     });
 
     test('toggleWashDay adds and removes wash events', () async {
@@ -229,10 +192,7 @@ void main() {
       // Seed a future event directly in the store: even then the editor
       // path must not touch it, matching the toggle's future block.
       mockRepository.events = [WashEvent(date: tomorrow)];
-      final seeded = AppController(
-        repository: mockRepository,
-        fileOperations: mockFileOps,
-      );
+      final seeded = AppController(repository: mockRepository);
       await Future<void>.delayed(Duration.zero);
       mockRepository.saveCalled = false;
 
@@ -250,31 +210,6 @@ void main() {
 
       controller.previousMonth();
       expect(controller.focusedDay.month, initialDate.month);
-    });
-
-    test('Theme setting updates state', () {
-      controller.setThemeMode(AppThemeMode.dark);
-      expect(controller.themeMode, AppThemeMode.dark);
-    });
-
-    test('clearAllData clears state and repository', () async {
-      await Future<void>.delayed(Duration.zero);
-      controller.toggleWashDay(DateTime(2026, 7, 2));
-
-      await controller.clearAllData();
-      expect(controller.selectedEvents, isEmpty);
-      expect(mockRepository.clearCalled, isTrue);
-    });
-
-    test('exportData shares a dated .json backup', () async {
-      await controller.exportData();
-
-      expect(mockFileOps.shareCalled, isTrue);
-      expect(
-        mockFileOps.sharedFilename,
-        startsWith('hair_wash_tracker_backup_'),
-      );
-      expect(mockFileOps.sharedFilename, endsWith('.json'));
     });
 
     test('averageInterval, medianInterval and nextRecommendedWashDate expose correct values', () async {
@@ -347,71 +282,6 @@ void main() {
       expect(controller.isPredictedWashDay(DateTime(2026, 7, 5)), isFalse);
     });
 
-    test('themePreset loading and updating works', () async {
-      await Future<void>.delayed(Duration.zero);
-      expect(controller.themePreset, AppPresetTheme.verdigris);
-
-      controller.setThemePreset(AppPresetTheme.lavenderMist);
-      expect(controller.themePreset, AppPresetTheme.lavenderMist);
-    });
-
-    test('dynamic color defaults to off and preset opts out', () async {
-      await Future<void>.delayed(Duration.zero);
-      expect(controller.useDynamicColor, isFalse);
-
-      controller.setThemePreset(AppPresetTheme.oceanBlue);
-      expect(controller.useDynamicColor, isFalse);
-      expect(controller.themePreset, AppPresetTheme.oceanBlue);
-
-      controller.setUseDynamicColor(true);
-      expect(controller.useDynamicColor, isTrue);
-    });
-
-    test('importData reports a cancelled picker without importing', () async {
-      final repository = MockDataRepository();
-      final ops = MockFileOperations();
-      final cancelled = AppController(
-        repository: repository,
-        fileOperations: ops,
-        pickFile: () async => null,
-      );
-      await Future<void>.delayed(Duration.zero);
-
-      expect(await cancelled.importData(), isFalse);
-      expect(ops.importCalled, isFalse);
-      expect(cancelled.selectedEvents, isEmpty);
-    });
-
-    test('importData restores a 1.0.x .csv copy', () async {
-      final ops = MockFileOperations();
-      final importing = AppController(
-        repository: MockDataRepository(),
-        fileOperations: ops,
-        pickFile: () async => '/tmp/legacy_backup.csv',
-      );
-      await Future<void>.delayed(Duration.zero);
-
-      expect(await importing.importData(), isTrue);
-      expect(ops.importCalled, isTrue);
-      expect(importing.selectedEvents, hasLength(1));
-    });
-
-    test('importData imports the picked file and returns true', () async {
-      final repository = MockDataRepository();
-      final ops = MockFileOperations();
-      final importing = AppController(
-        repository: repository,
-        fileOperations: ops,
-        pickFile: () async => '/tmp/backup.json',
-      );
-      await Future<void>.delayed(Duration.zero);
-
-      expect(await importing.importData(), isTrue);
-      expect(ops.importCalled, isTrue);
-      expect(importing.selectedEvents, hasLength(1));
-      expect(importing.totalWashes, 1);
-    });
-
     test('month navigation clamps the day instead of overflowing', () {
       controller.setFocusedDay(DateTime(2026, 1, 31));
       controller.nextMonth();
@@ -432,78 +302,6 @@ void main() {
       expect(controller.focusedDay, DateTime(2026, 7, 1, 12));
     });
 
-    test('clearAllData keeps the history when the store wipe fails', () async {
-      final repository = ThrowingClearRepository()
-        ..events = [WashEvent(date: DateTime(2026, 7, 2))];
-      final failing = AppController(
-        repository: repository,
-        fileOperations: mockFileOps,
-      );
-      await Future<void>.delayed(Duration.zero);
-
-      await expectLater(failing.clearAllData(), throwsA(isA<Exception>()));
-      // The UI must not show an empty calendar over data that still exists.
-      expect(failing.isWashDay(DateTime(2026, 7, 2)), isTrue);
-    });
-
-    test(
-      'importData drops future dates instead of anchoring the prediction ahead',
-      () async {
-        final repository = MockDataRepository();
-        final future = DateTime.now().add(const Duration(days: 30));
-        final ops = MockFileOperations()
-          ..importedEvents = [
-            WashEvent(date: DateTime(2026, 7, 2)),
-            WashEvent(date: future),
-          ];
-        final importing = AppController(
-          repository: repository,
-          fileOperations: ops,
-          pickFile: () async => '/tmp/future.json',
-        );
-        await Future<void>.delayed(Duration.zero);
-
-        expect(await importing.importData(), isTrue);
-        expect(importing.selectedEvents, hasLength(1));
-        expect(importing.isWashDay(future), isFalse);
-        expect(repository.events, hasLength(1));
-      },
-    );
-
-    test(
-      'importData rejects a backup whose dates are all in the future',
-      () async {
-        final future = DateTime.now().add(const Duration(days: 30));
-        final ops = MockFileOperations()
-          ..importedEvents = [WashEvent(date: future)];
-        final importing = AppController(
-          repository: MockDataRepository(),
-          fileOperations: ops,
-          pickFile: () async => '/tmp/all_future.json',
-        );
-        await Future<void>.delayed(Duration.zero);
-
-        await expectLater(importing.importData(), throwsA(isA<Exception>()));
-        expect(importing.selectedEvents, isEmpty);
-      },
-    );
-
-    test('importData rejects a backup with no usable dates', () async {
-      final repository = MockDataRepository();
-      final ops = MockFileOperations()..importedEvents = [];
-      final importing = AppController(
-        repository: repository,
-        fileOperations: ops,
-        pickFile: () async => '/tmp/empty.json',
-      );
-      await Future<void>.delayed(Duration.zero);
-      importing.toggleWashDay(DateTime(2026, 7, 2));
-
-      await expectLater(importing.importData(), throwsA(isA<Exception>()));
-      // A failed restore must leave the existing history untouched.
-      expect(importing.isWashDay(DateTime(2026, 7, 2)), isTrue);
-    });
-
     test('predictedWashDates cannot mutate the cached prediction', () async {
       await Future<void>.delayed(Duration.zero);
       controller.toggleWashDay(DateTime(2026, 7, 2));
@@ -520,10 +318,7 @@ void main() {
           WashEvent(date: DateTime(2026, 7, 2, 20)),
           WashEvent(date: DateTime(2026, 7, 5)),
         ];
-      final deduped = AppController(
-        repository: repository,
-        fileOperations: mockFileOps,
-      );
+      final deduped = AppController(repository: repository);
 
       await Future<void>.delayed(Duration.zero);
 
@@ -532,41 +327,19 @@ void main() {
       expect(deduped.totalWashes, 2);
     });
 
-    test('enabling reminders asks for permission once and syncs', () async {
-      final reminders = FakeReminderService();
-      final withReminders = AppController(
-        repository: MockDataRepository(),
-        fileOperations: MockFileOperations(),
-        reminderService: reminders,
-      );
-      await Future<void>.delayed(Duration.zero);
-      reminders.syncCalls = 0;
-
-      await withReminders.setRemindersEnabled(true);
-
-      expect(reminders.permissionRequests, 1);
-      expect(withReminders.remindersEnabled, isTrue);
-      expect(reminders.syncCalls, 1);
-      expect(reminders.lastEnabled, isTrue);
-
-      // Turning it back off must not ask again.
-      await withReminders.setRemindersEnabled(false);
-      expect(reminders.permissionRequests, 1);
-      expect(withReminders.remindersEnabled, isFalse);
-      expect(reminders.lastEnabled, isFalse);
-    });
-
     test(
       'toggling a wash day resyncs the reminder with the new prediction',
       () async {
         final reminders = FakeReminderService();
         final withReminders = AppController(
           repository: MockDataRepository(),
-          fileOperations: MockFileOperations(),
           reminderService: reminders,
         );
         await Future<void>.delayed(Duration.zero);
-        await withReminders.setRemindersEnabled(true);
+        // Reminders are enabled through the persisted preference: the
+        // settings feature owns the switch, and the sync reads the
+        // preference back on every pass.
+        await PreferencesRepository().setReminderEnabled(true);
         reminders.syncCalls = 0;
 
         withReminders.toggleWashDay(DateTime(2026, 7, 2));
@@ -576,55 +349,6 @@ void main() {
         expect(reminders.lastNextWashDate, isNotNull);
       },
     );
-
-    test(
-      'changing the language republishes the reminder in the new language',
-      () async {
-        final reminders = FakeReminderService();
-        final localized = AppController(
-          repository: MockDataRepository(),
-          fileOperations: MockFileOperations(),
-          reminderService: reminders,
-        );
-        await Future<void>.delayed(Duration.zero);
-        await localized.setRemindersEnabled(true);
-        reminders.syncCalls = 0;
-        final bodyBefore = reminders.lastBody;
-
-        await localized.setLanguageCode('de');
-
-        // The scheduled notification is composed at programming time, so
-        // the language change must re-program it (audit finding A5). The
-        // title is the app's name in every language, so the body is the
-        // discriminating string.
-        expect(reminders.syncCalls, greaterThanOrEqualTo(1));
-        expect(
-          reminders.lastTitle,
-          AppLocalizations.stringFor('de', 'appTitle'),
-        );
-        expect(
-          reminders.lastBody,
-          AppLocalizations.stringFor('de', 'notifWashDayBody'),
-        );
-        expect(reminders.lastBody, isNot(bodyBefore));
-      },
-    );
-
-    test('clearAllData resyncs the reminder with no prediction', () async {
-      final reminders = FakeReminderService();
-      final withReminders = AppController(
-        repository: MockDataRepository(),
-        fileOperations: MockFileOperations(),
-        reminderService: reminders,
-      );
-      await Future<void>.delayed(Duration.zero);
-      withReminders.toggleWashDay(DateTime(2026, 7, 2));
-      await Future<void>.delayed(Duration.zero);
-
-      await withReminders.clearAllData();
-
-      expect(reminders.lastNextWashDateWasNull, isTrue);
-    });
 
     test('cached prediction is invalidated when a wash day changes', () async {
       await Future<void>.delayed(Duration.zero);
