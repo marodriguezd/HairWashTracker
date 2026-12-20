@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../../features/settings/settings_view_model.dart';
+import 'settings_view_model.dart';
 import '../../l10n/app_localizations_generated.dart';
-import '../../utils/app_theme.dart';
+import '../../core/theme/app_theme.dart';
 import '../../utils/haptics.dart';
-import 'app_snack_bar.dart';
-import 'confirmation_dialog.dart';
+import '../../core/widgets/app_snack_bar.dart';
+import '../../core/widgets/confirmation_dialog.dart';
 
 /// Modal bottom sheet for local data backup, restore, and wipe operations.
 class DataManagementSheet extends StatelessWidget {

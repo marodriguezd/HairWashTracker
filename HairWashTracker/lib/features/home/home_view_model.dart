@@ -2,13 +2,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_view_model.dart';
 import '../../l10n/app_localizations_generated.dart';
-import '../../models/wash_event.dart';
+import '../../domain/models/wash_event.dart';
 import '../../data/repositories/preferences_repository.dart';
 import '../../data/repositories/wash_repository.dart';
 import '../../data/services/reminder_service.dart';
 import '../../data/services/shortcut_service.dart';
 import '../../data/services/widget_sync_service.dart';
-import '../../providers/wash_history.dart';
+import '../../data/wash_history.dart';
 import '../../utils/haptics.dart';
 
 /// ViewModel for the home feature: the orchestration around the shared

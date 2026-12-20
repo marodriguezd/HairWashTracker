@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hair_wash_tracker/app/app_view_model.dart';
 import 'package:hair_wash_tracker/l10n/app_localizations.dart';
-import 'package:hair_wash_tracker/models/theme_preference.dart';
-import 'package:hair_wash_tracker/models/wash_event.dart';
+import 'package:hair_wash_tracker/domain/models/theme_preference.dart';
+import 'package:hair_wash_tracker/domain/models/wash_event.dart';
 import 'package:hair_wash_tracker/features/home/home_view_model.dart';
 import 'package:hair_wash_tracker/data/repositories/preferences_repository.dart';
 import 'package:hair_wash_tracker/data/repositories/wash_repository.dart';

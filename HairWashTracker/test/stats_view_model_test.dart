@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hair_wash_tracker/features/stats/stats_view_model.dart';
-import 'package:hair_wash_tracker/models/wash_event.dart';
+import 'package:hair_wash_tracker/domain/models/wash_event.dart';
 import 'package:hair_wash_tracker/features/home/home_view_model.dart';
 import 'package:hair_wash_tracker/data/repositories/wash_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';

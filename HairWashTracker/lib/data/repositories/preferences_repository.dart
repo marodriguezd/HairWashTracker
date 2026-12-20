@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../models/language_preference.dart';
-import '../../models/reminder_preference.dart';
-import '../../models/theme_preference.dart';
+import '../../domain/models/language_preference.dart';
+import '../../domain/models/reminder_preference.dart';
+import '../../domain/models/theme_preference.dart';
 
 /// Owns every persisted user preference: theme, language and reminder
 /// settings, each over its long-standing SharedPreferences key.

@@ -6,7 +6,30 @@ The only versioned agent contract in this repo. Temporal agent work lives in `.a
 
 Local-first Flutter app that logs hair washes on a calendar, shows weekly/monthly statistics, and predicts the next wash with an adaptive model (EWMA + trend + weekday affinity). No account, no network, no analytics. Material 3, six UI languages, GPL-3.0. Only Android is validated end to end. Version lives only in `HairWashTracker/pubspec.yaml`.
 
-## 2. The gauntlet
+## 2. Architecture
+
+MVVM, following the vendored `flutter-apply-architecture-best-practices` skill. The layer map of `HairWashTracker/lib/`:
+
+| Layer | Holds |
+|---|---|
+| `app/` | `AppViewModel`: the app-shell state (theme mode and preset, dynamic color, language) provided above everything else in `main.dart`. |
+| `features/<name>/` | One folder per feature (`home`, `stats`, `settings`): its page, its feature widgets and its `ChangeNotifier` view model. |
+| `core/widgets/` | Widgets shared across features: frosted navigation bar, empty state, confirmation dialog, localized text, snack bar. |
+| `core/theme/` | `AppTheme`, the palette registry and the palette tables — the only place seed colors live. |
+| `data/` | `repositories/` (persistence behind an interface), `services/` (platform-facing: files, notifications, widget, shortcuts) and `wash_history.dart`, the in-memory store the view models share. |
+| `domain/` | Pure logic that knows nothing of Flutter, storage or the other layers: the prediction model and the statistics calculator. `domain/models/` holds the data classes (`WashEvent`, `PredictionResult`, the preference and palette models). |
+| `l10n/` | The ARB sources and the generated localizations class (codegen below). |
+| `utils/` | Only `haptics.dart`, the haptics facade — the guardrail test pins this exact path. |
+| `main.dart` | Wiring only: builds repositories, services, store and view models and hands them to the providers. |
+
+Dependency direction: `features/` may import `data/`, `domain/` and `core/`; `data/` may import `domain/`; `core/` may import `domain/` models; `domain/` imports nothing from the app. `l10n/` and `utils/` are leaves — any layer may import them, and they import nothing from the app. A layer never imports from a layer above it.
+
+Two code generators, both with their output committed (neither CI nor the gauntlet runs them; a stale generated file is a review finding):
+
+- freezed models (`domain/models/*.freezed.dart`): after editing a model, run `dart run build_runner build --delete-conflicting-outputs` from `HairWashTracker/` and commit the regenerated files with the model change.
+- Localizations (`l10n/app_localizations_generated*.dart`): after editing an `.arb` file, run `flutter gen-l10n` from `HairWashTracker/` and commit the regenerated files with the ARB change.
+
+## 3. The gauntlet
 
 One command is the whole quality gate — run it from `HairWashTracker/` before pushing:
 
@@ -16,7 +39,7 @@ bash tool/gauntlet.sh
 
 It runs, in order: `dart format --output=none --set-exit-if-changed lib test`, `flutter analyze --fatal-infos --fatal-warnings`, and the full `flutter test`. CI runs exactly this on every push/PR to `main` (`.github/workflows/test.yml`). A change is done when the gauntlet is green locally and in CI; device-visible changes also need a debug APK checked on hardware (*discipline only* — no machine can see a phone).
 
-## 3. Rules and their enforcement
+## 4. Rules and their enforcement
 
 | Rule | Enforced by |
 |---|---|
@@ -24,11 +47,11 @@ It runs, in order: `dart format --output=none --set-exit-if-changed lib test`, `
 | Statistics and the streak contract (gap ≤ rounded adaptive interval + 1 grace day, raw gaps) | `test/statistics_calculator_test.dart` |
 | One wash per civil day; toggle and future-day block; persistence round-trip and legacy-list migration; startup resilience | `test/home_view_model_test.dart` |
 | Details live/die with their date; backup schema v2 out, v1 + bare-list + CSV in; corrupt store quarantined, never silently emptied | `test/services_test.dart` |
-| Reminder: at most one, inexact, on the predicted day, only when enabled; preference persistence and migration | `test/reminder_test.dart` (delivery on a device: §5) |
-| Widget and shortcut share the app's use case; composed labels and raw dates published together; prediction never recomputed natively | `test/widget_sync_test.dart` (on a device: §5) |
+| Reminder: at most one, inexact, on the predicted day, only when enabled; preference persistence and migration | `test/reminder_test.dart` (delivery on a device: §6) |
+| Widget and shortcut share the app's use case; composed labels and raw dates published together; prediction never recomputed natively | `test/widget_sync_test.dart` (on a device: §6) |
 | Localization parity: same keys, same order, in all six languages | `test/localization_test.dart` |
 | Material 3 from tokens; no dark-mode surface overrides | `test/theme_test.dart` |
-| Identity `com.marodriguezd.hairwashtracker` (changed once, deliberately, in 1.1.1 — never again); `allowBackup="false"`; no hardcoded `Color(0x…)` in `lib/ui/` | `test/android_contract_test.dart` |
+| Identity `com.marodriguezd.hairwashtracker` (changed once, deliberately, in 1.1.1 — never again); `allowBackup="false"`; no hardcoded `Color(0x…)` in `lib/features/` or `lib/core/widgets/` | `test/android_contract_test.dart` |
 | No `BoxShadow` in `lib/`; `HapticFeedback` only inside `utils/haptics.dart`; no elastic/bounce curves; no single-word layout-marker comments (`// Bar`, `// Header`) | `test/guardrails_test.dart` |
 | Tag must equal the pubspec version or the release refuses to build | `.github/workflows/build-release.yml` ("Verify tag matches app version") |
 
@@ -39,7 +62,7 @@ Still *discipline only* (no honest mechanism exists):
 - Merging, branch deletion, tags and releases happen only on the owner's explicit word; agents never create, edit or delete releases or tags unprompted.
 - Stage only the intended files; never rewrite history (`reset --hard`, force-push, amend) or bypass hooks without explicit instruction.
 
-## 4. Pinned stack — do not bump casually
+## 5. Pinned stack — do not bump casually
 
 Each pin carries its reason as a comment in `pubspec.yaml`; `pubspec.lock` is committed and CI builds exactly it.
 
@@ -49,11 +72,11 @@ Each pin carries its reason as a comment in `pubspec.yaml`; `pubspec.lock` is co
 - `shared_preferences_android >=2.5.2 <3.0.0`: the old exact pin blocked the platform-interface line carrying the R8 consumer-rules fix.
 - Toolchain: Flutter 3.50.3 / Dart 3.14.3 in CI (`FLUTTER_VERSION` in the workflows) and in pubspec (`sdk: ^3.14.3`); minSdk 24, target/compileSdk 37 (Android 17; pinned literally in `android/app/build.gradle.kts` because the Flutter tool's defaults still point at 36).
 
-## 5. What machines cannot check
+## 6. What machines cannot check
 
 Verify on a real device before calling these done: notification delivery (including after reboot), widget placement and its day/night rendering and midnight rollover with the app closed, the widget's wash-today button with the app closed, launcher-shortcut cold start, haptics/dynamic color/predictive back/share sheet on hardware. Release signing secrets live only in GitHub Secrets; losing the keystore loses update continuity — custody is the owner's.
 
-## 6. Project skill set
+## 7. Project skill set
 
 The set under `skills/` (at the repository root) is part of this project, not an external extra (provenance and pins: `skills/PROVENANCE.md`). Apply it as standing practice, continuously:
 

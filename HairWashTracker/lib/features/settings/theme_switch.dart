@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../app/app_view_model.dart';
 import '../../l10n/app_localizations_generated.dart';
-import '../../models/theme_preference.dart';
+import '../../domain/models/theme_preference.dart';
 import '../../utils/haptics.dart';
 
 class ThemeSwitch extends StatelessWidget {

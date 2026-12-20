@@ -3,7 +3,7 @@ import 'dart:ui' show Locale;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hair_wash_tracker/l10n/app_localizations_generated.dart';
-import 'package:hair_wash_tracker/models/wash_event.dart';
+import 'package:hair_wash_tracker/domain/models/wash_event.dart';
 import 'package:hair_wash_tracker/features/home/home_view_model.dart';
 import 'package:hair_wash_tracker/data/repositories/wash_repository.dart';
 import 'package:hair_wash_tracker/data/services/file_operations_service.dart';

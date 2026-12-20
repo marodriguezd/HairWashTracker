@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hair_wash_tracker/models/wash_event.dart';
+import 'package:hair_wash_tracker/domain/models/wash_event.dart';
 import 'package:hair_wash_tracker/data/repositories/wash_repository.dart';
 import 'package:hair_wash_tracker/data/services/file_operations_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';

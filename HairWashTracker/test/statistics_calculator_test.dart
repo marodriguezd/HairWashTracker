@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hair_wash_tracker/models/wash_event.dart';
-import 'package:hair_wash_tracker/utils/statistics_calculator.dart';
+import 'package:hair_wash_tracker/domain/models/wash_event.dart';
+import 'package:hair_wash_tracker/domain/statistics_calculator.dart';
 
 void main() {
   group('WashEvent Tests', () {

@@ -2,10 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:table_calendar/table_calendar.dart';
 
-import '../../features/home/home_view_model.dart';
-import '../../models/wash_event.dart';
-import '../../providers/wash_history.dart';
-import '../../utils/app_theme.dart';
+import 'home_view_model.dart';
+import '../../domain/models/wash_event.dart';
+import '../../data/wash_history.dart';
+import '../../core/theme/app_theme.dart';
 import '../../utils/haptics.dart';
 import 'wash_day_editor_sheet.dart';
 

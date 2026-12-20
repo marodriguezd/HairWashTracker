@@ -80,16 +80,21 @@ void main() {
     });
 
     test('no hardcoded colors in the UI layer', () {
-      // The four seed colors live in utils/app_theme.dart by design;
+      // The four seed colors live in core/theme/app_theme.dart by design;
       // widgets read Theme.of(context).colorScheme so that dynamic color
-      // and contrast modes keep working.
-      for (final entity in Directory('lib/ui').listSync(recursive: true)) {
-        if (entity is File && entity.path.endsWith('.dart')) {
-          expect(
-            entity.readAsStringSync(),
-            isNot(contains('Color(0x')),
-            reason: entity.path,
-          );
+      // and contrast modes keep working. The UI layer is lib/features
+      // (pages and feature widgets) plus lib/core/widgets (shared
+      // widgets); lib/core/theme is the seed colors' home, exempt by
+      // the same design.
+      for (final root in ['lib/features', 'lib/core/widgets']) {
+        for (final entity in Directory(root).listSync(recursive: true)) {
+          if (entity is File && entity.path.endsWith('.dart')) {
+            expect(
+              entity.readAsStringSync(),
+              isNot(contains('Color(0x')),
+              reason: entity.path,
+            );
+          }
         }
       }
     });

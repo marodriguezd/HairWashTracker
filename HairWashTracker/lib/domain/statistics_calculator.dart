@@ -1,4 +1,4 @@
-import '../models/wash_event.dart';
+import 'models/wash_event.dart';
 import 'wash_predictive_model.dart';
 
 class StatisticsCalculator {

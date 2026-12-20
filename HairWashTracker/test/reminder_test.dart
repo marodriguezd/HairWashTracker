@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_local_notifications_platform_interface/flutter_local_notifications_platform_interface.dart';
 import 'package:hair_wash_tracker/data/repositories/preferences_repository.dart';
-import 'package:hair_wash_tracker/models/reminder_preference.dart';
+import 'package:hair_wash_tracker/domain/models/reminder_preference.dart';
 import 'package:hair_wash_tracker/data/services/reminder_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

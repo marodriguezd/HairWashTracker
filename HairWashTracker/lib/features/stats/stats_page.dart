@@ -2,15 +2,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 
-import '../../features/stats/stats_view_model.dart';
+import 'stats_view_model.dart';
 import '../../l10n/app_localizations_generated.dart';
-import '../../models/prediction_result.dart';
-import '../../models/wash_event.dart';
-import '../../utils/app_theme.dart';
-import '../widgets/empty_state.dart';
-import '../widgets/focused_month_label.dart';
-import '../widgets/frosted_navigation_bar.dart';
-import '../widgets/interval_chart.dart';
+import '../../domain/models/prediction_result.dart';
+import '../../domain/models/wash_event.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/widgets/empty_state.dart';
+import 'focused_month_label.dart';
+import '../../core/widgets/frosted_navigation_bar.dart';
+import 'interval_chart.dart';
 
 class StatsPage extends StatelessWidget {
   final bool embed;

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hair_wash_tracker/utils/wash_predictive_model.dart';
-import 'package:hair_wash_tracker/models/prediction_result.dart';
-import 'package:hair_wash_tracker/models/wash_event.dart';
+import 'package:hair_wash_tracker/domain/wash_predictive_model.dart';
+import 'package:hair_wash_tracker/domain/models/prediction_result.dart';
+import 'package:hair_wash_tracker/domain/models/wash_event.dart';
 
 void main() {
   group('WashPredictiveModel', () {
