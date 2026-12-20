@@ -10,6 +10,7 @@ import 'package:hair_wash_tracker/services/reminder_service.dart';
 import 'package:hair_wash_tracker/services/shortcut_service.dart';
 import 'package:hair_wash_tracker/services/widget_sync_service.dart';
 import 'package:hair_wash_tracker/l10n/app_localizations.dart';
+import 'package:hair_wash_tracker/l10n/app_localizations_generated.dart';
 import 'package:hair_wash_tracker/models/theme_preference.dart';
 import 'package:hair_wash_tracker/ui/pages/home_page.dart';
 import 'package:hair_wash_tracker/utils/app_theme.dart';
@@ -70,7 +71,14 @@ class MyApp extends StatelessWidget {
                 // Without these delegates Material widgets (AppBar, dialogs,
                 // tooltips) throw "No MaterialLocalizations found" for any
                 // locale other than English.
-                localizationsDelegates: GlobalMaterialLocalizations.delegates,
+                // The generated delegate rides alongside the material ones
+                // while the ARB migration (lane L) is in flight: the
+                // hand-written catalogue still serves every string until the
+                // call sites move to the generated getters in L2.
+                localizationsDelegates: [
+                  ...GlobalMaterialLocalizations.delegates,
+                  AppLocalizationsGenerated.delegate,
+                ],
                 supportedLocales: AppLanguage.supported
                     .map((l) => l.locale)
                     .toList(),
