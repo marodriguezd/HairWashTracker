@@ -61,6 +61,10 @@ dependencies:
   # and its only Android dependency is androidx.annotation, which carries
   # no minCompileSdk requirement.
   quick_actions: ^1.1.1
+  # Runtime half of the freezed codegen adopted by the MVVM migration:
+  # the annotations the domain models carry. The generators themselves
+  # are dev-only (below).
+  freezed_annotation: ^3.1.0
 
 dev_dependencies:
   flutter_test:
@@ -74,6 +78,13 @@ dev_dependencies:
   shared_preferences_platform_interface: ^2.4.2
   flutter_lints: ^6.0.0
   flutter_launcher_icons: ^0.14.4
+  # Codegen for the freezed domain models (MVVM migration). Generated
+  # files are committed, so the gauntlet never runs build_runner; after
+  # editing a model, regenerate with
+  # `dart run build_runner build --delete-conflicting-outputs`.
+  freezed: ^4.0.3
+  json_serializable: ^6.15.2
+  build_runner: ^2.17.2
 
 flutter_launcher_icons:
   android: "launcher_icon"
