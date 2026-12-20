@@ -1,0 +1,325 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_generated.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsGeneratedEn extends AppLocalizationsGenerated {
+  AppLocalizationsGeneratedEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Hair Wash Tracker';
+
+  @override
+  String get navCalendar => 'Calendar';
+
+  @override
+  String get navStats => 'Stats';
+
+  @override
+  String get navSettings => 'Settings';
+
+  @override
+  String get pageStatistics => 'Statistics';
+
+  @override
+  String get tooltipDataMgmt => 'Data management';
+
+  @override
+  String get dataImport => 'Import backup (JSON or CSV)';
+
+  @override
+  String get dataExport => 'Export backup (JSON)';
+
+  @override
+  String get msgImported => 'Data imported successfully';
+
+  @override
+  String get msgExported => 'Data exported successfully';
+
+  @override
+  String get msgCleared => 'All data has been cleared';
+
+  @override
+  String get msgImportError => 'Data could not be imported';
+
+  @override
+  String get msgExportError => 'Data could not be exported';
+
+  @override
+  String get msgClearError => 'Data could not be cleared';
+
+  @override
+  String get dataTitle => 'Data Management';
+
+  @override
+  String get dataExportDesc =>
+      'Save the full routine history as a versioned JSON file';
+
+  @override
+  String get dataImportDesc =>
+      'Restore from a JSON backup; CSV backups from older versions also work';
+
+  @override
+  String get dataClearAll => 'Clear all data';
+
+  @override
+  String get dataClearConfirm => 'Clear data';
+
+  @override
+  String get dataClearDesc => 'Permanently erase all logged washes on device';
+
+  @override
+  String get dataClearTitle => 'Clear all data?';
+
+  @override
+  String get dataClearMsg =>
+      'This action will permanently erase all logged hair washes. It cannot be undone.';
+
+  @override
+  String get dlgDelete => 'Delete';
+
+  @override
+  String get dlgCancel => 'Cancel';
+
+  @override
+  String get setAppearance => 'Appearance';
+
+  @override
+  String get setAccent => 'Accent color';
+
+  @override
+  String get setAccentSystem => 'System';
+
+  @override
+  String get setAccentSystemDesc =>
+      'Follows your wallpaper on Android 12+. Falls back to the selected preset otherwise.';
+
+  @override
+  String get presetVerdigris => 'Verdigris';
+
+  @override
+  String get presetMocha => 'Mocha';
+
+  @override
+  String get presetBlossom => 'Blossom';
+
+  @override
+  String get presetMidnight => 'Midnight';
+
+  @override
+  String get presetDawn => 'Dawn';
+
+  @override
+  String get presetTwilight => 'Twilight';
+
+  @override
+  String get presetForest => 'Forest';
+
+  @override
+  String get presetSunset => 'Sunset';
+
+  @override
+  String get presetArctic => 'Arctic';
+
+  @override
+  String get presetWarmCoral => 'Warm Coral';
+
+  @override
+  String get presetLavender => 'Lavender';
+
+  @override
+  String get presetSage => 'Sage';
+
+  @override
+  String get presetOcean => 'Ocean';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get themeAuto => 'Auto';
+
+  @override
+  String get setLanguage => 'Language';
+
+  @override
+  String get setLanguageDesc => 'Interface language, or follow the system.';
+
+  @override
+  String get setLangAuto => 'Automatic (System)';
+
+  @override
+  String get setReminders => 'Reminders';
+
+  @override
+  String get setReminderWashDay => 'Remind me on wash day';
+
+  @override
+  String get setReminderDesc =>
+      'A single notification on the predicted wash day.';
+
+  @override
+  String get setReminderTime => 'Reminder time';
+
+  @override
+  String get notifWashDayBody => 'Today is your predicted wash day';
+
+  @override
+  String get dayNote => 'Note';
+
+  @override
+  String get dayNoteHint => 'Optional note for this wash';
+
+  @override
+  String get dayProducts => 'Products used';
+
+  @override
+  String get dayProductsHint => 'Comma-separated, e.g. Shampoo, Hair mask';
+
+  @override
+  String get daySave => 'Save';
+
+  @override
+  String get dayMarkWash => 'Mark as wash';
+
+  @override
+  String get dayRemoveWash => 'Remove wash';
+
+  @override
+  String get dayRemoveWashMsg =>
+      'This will remove the wash for this day together with its note and products.';
+
+  @override
+  String get widgetLastWash => 'Last wash';
+
+  @override
+  String get widgetNextWash => 'Next wash';
+
+  @override
+  String get widgetWashToday => 'Wash today';
+
+  @override
+  String get widgetWashedToday => 'Washed today';
+
+  @override
+  String get widgetYesterday => 'Yesterday';
+
+  @override
+  String widgetDaysAgo(Object days) {
+    return '$days days ago';
+  }
+
+  @override
+  String widgetInDays(Object days) {
+    return 'In $days days';
+  }
+
+  @override
+  String get widgetNoWashes => 'No washes yet';
+
+  @override
+  String get statsNextWash => 'Next Recommended Wash';
+
+  @override
+  String get statsKeepLogging => 'Keep logging washes';
+
+  @override
+  String get statsDueToday => 'Today';
+
+  @override
+  String get statsDueTomorrow => 'Tomorrow';
+
+  @override
+  String statsDueInDays(Object days) {
+    return 'In $days days';
+  }
+
+  @override
+  String get confLow => 'Low confidence';
+
+  @override
+  String get confMedium => 'Medium confidence';
+
+  @override
+  String get confHigh => 'High confidence';
+
+  @override
+  String get statsCalcDesc =>
+      'Calculated from your EWMA routine model and recent washing cadence';
+
+  @override
+  String get statsCadence => 'Routine cadence';
+
+  @override
+  String get statsInterval => 'Interval';
+
+  @override
+  String get statsEwma => 'EWMA cadence';
+
+  @override
+  String get statsTrend => 'Trend';
+
+  @override
+  String get statsRecentPace => 'Recent pace';
+
+  @override
+  String get statsAverage => 'Average';
+
+  @override
+  String get statsMedian => 'Median';
+
+  @override
+  String get trendUp => 'Increasing';
+
+  @override
+  String get trendDown => 'Decreasing';
+
+  @override
+  String get trendFlat => 'Stable';
+
+  @override
+  String get statsVolume => 'Volume overview';
+
+  @override
+  String get statsAllTime => 'All time';
+
+  @override
+  String get statsThisWeek => 'This week';
+
+  @override
+  String get statsThisMonth => 'This month';
+
+  @override
+  String get statsCurrentStreak => 'Current streak';
+
+  @override
+  String get statsBestStreak => 'Best streak';
+
+  @override
+  String get statsStreakUnit => 'washes';
+
+  @override
+  String get statsIntervalChart => 'Interval history';
+
+  @override
+  String get statsIntervalsSummary => 'Intervals between washes in days';
+
+  @override
+  String get monthTitle => 'Washes This Month';
+
+  @override
+  String get emptyNoWashes => 'No Washes Yet';
+
+  @override
+  String get emptyNoWashesMsg =>
+      'Start tracking your hair wash routine to see your progress here.';
+
+  @override
+  String get emptyAddFirst => 'Add First Wash';
+}

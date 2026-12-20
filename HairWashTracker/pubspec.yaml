@@ -95,6 +95,7 @@ flutter_launcher_icons:
   adaptive_icon_monochrome: "assets/icon_monochrome.png"
 
 flutter:
+  generate: true
   uses-material-design: true
   assets:
     - assets/
