@@ -2,15 +2,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../app/app_view_model.dart';
-import '../../features/settings/settings_view_model.dart';
+import 'settings_view_model.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/app_localizations_generated.dart';
-import '../../models/language_preference.dart';
-import '../../models/theme_preference.dart';
-import '../../utils/app_theme.dart';
+import '../../domain/models/language_preference.dart';
+import '../../domain/models/theme_preference.dart';
+import '../../core/theme/app_theme.dart';
 import '../../utils/haptics.dart';
-import '../widgets/frosted_navigation_bar.dart';
-import '../widgets/theme_switch.dart';
+import '../../core/widgets/frosted_navigation_bar.dart';
+import 'theme_switch.dart';
 
 /// Settings page: language, appearance (theme mode + accent color) and
 /// wash-day reminders.

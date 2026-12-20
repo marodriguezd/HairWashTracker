@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../models/theme_palette.dart';
-import '../models/theme_preference.dart';
+import '../../domain/models/theme_palette.dart';
+import '../../domain/models/theme_preference.dart';
 import 'palettes/dark_palettes.dart';
 import 'palettes/light_palettes.dart';
 

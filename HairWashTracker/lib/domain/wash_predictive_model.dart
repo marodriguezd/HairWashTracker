@@ -1,7 +1,7 @@
 import 'dart:math';
 
-import '../models/wash_event.dart';
-import '../models/prediction_result.dart';
+import 'models/wash_event.dart';
+import 'models/prediction_result.dart';
 
 /// Predictive model for estimating future wash dates based on user history.
 ///

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../models/theme_palette.dart';
+import '../../../domain/models/theme_palette.dart';
 
 // Light palettes, ported from Project Mountain's theme system (the
 // house identity): the same nine families with the same seeds —

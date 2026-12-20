@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/repositories/preferences_repository.dart';
 import '../l10n/app_localizations.dart';
-import '../models/language_preference.dart';
-import '../models/theme_preference.dart';
+import '../domain/models/language_preference.dart';
+import '../domain/models/theme_preference.dart';
 
 /// ViewModel for the app shell: the theme and language state the
 /// MaterialApp root consumes, persisted through [PreferencesRepository].

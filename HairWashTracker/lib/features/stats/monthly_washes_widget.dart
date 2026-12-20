@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../../features/stats/stats_view_model.dart';
+import 'stats_view_model.dart';
 import '../../l10n/app_localizations_generated.dart';
 import 'focused_month_label.dart';
 

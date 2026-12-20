@@ -7,7 +7,7 @@ import 'package:hair_wash_tracker/app/app_view_model.dart';
 import 'package:hair_wash_tracker/features/home/home_view_model.dart';
 import 'package:hair_wash_tracker/features/settings/settings_view_model.dart';
 import 'package:hair_wash_tracker/features/stats/stats_view_model.dart';
-import 'package:hair_wash_tracker/providers/wash_history.dart';
+import 'package:hair_wash_tracker/data/wash_history.dart';
 import 'package:hair_wash_tracker/data/repositories/preferences_repository.dart';
 import 'package:hair_wash_tracker/data/repositories/wash_repository.dart';
 import 'package:hair_wash_tracker/data/services/file_operations_service.dart';
@@ -16,9 +16,9 @@ import 'package:hair_wash_tracker/data/services/shortcut_service.dart';
 import 'package:hair_wash_tracker/data/services/widget_sync_service.dart';
 import 'package:hair_wash_tracker/l10n/app_localizations.dart';
 import 'package:hair_wash_tracker/l10n/app_localizations_generated.dart';
-import 'package:hair_wash_tracker/models/theme_preference.dart';
-import 'package:hair_wash_tracker/ui/pages/home_page.dart';
-import 'package:hair_wash_tracker/utils/app_theme.dart';
+import 'package:hair_wash_tracker/domain/models/theme_preference.dart';
+import 'package:hair_wash_tracker/features/home/home_page.dart';
+import 'package:hair_wash_tracker/core/theme/app_theme.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();

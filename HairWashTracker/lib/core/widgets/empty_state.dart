@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../utils/haptics.dart';
-import '../../utils/app_theme.dart';
+import '../theme/app_theme.dart';
 import 'localized_text.dart';
 
 /// Placeholder shown when the statistics have nothing to summarize yet.

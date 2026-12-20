@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../models/prediction_result.dart';
-import '../models/wash_event.dart';
-import '../utils/wash_predictive_model.dart';
+import '../domain/models/prediction_result.dart';
+import '../domain/models/wash_event.dart';
+import '../domain/wash_predictive_model.dart';
 
 /// The in-memory wash history: the single copy of the event list every
 /// feature reads while the app runs.

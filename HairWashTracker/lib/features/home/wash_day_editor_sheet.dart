@@ -2,12 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
-import '../../features/home/home_view_model.dart';
+import 'home_view_model.dart';
 import '../../l10n/app_localizations_generated.dart';
-import '../../providers/wash_history.dart';
-import '../../utils/app_theme.dart';
+import '../../data/wash_history.dart';
+import '../../core/theme/app_theme.dart';
 import '../../utils/haptics.dart';
-import 'confirmation_dialog.dart';
+import '../../core/widgets/confirmation_dialog.dart';
 
 /// Editor for a single calendar day: mark it as a wash and attach the note
 /// and products for that wash.

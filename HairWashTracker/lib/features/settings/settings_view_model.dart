@@ -7,9 +7,9 @@ import '../../data/repositories/preferences_repository.dart';
 import '../../data/repositories/wash_repository.dart';
 import '../../data/services/file_operations_service.dart';
 import '../../data/services/reminder_service.dart';
-import '../../models/reminder_preference.dart';
-import '../../models/theme_preference.dart';
-import '../../models/wash_event.dart';
+import '../../domain/models/reminder_preference.dart';
+import '../../domain/models/theme_preference.dart';
+import '../../domain/models/wash_event.dart';
 
 /// Resolves the user's picked backup file, or `null` when the picker was
 /// dismissed. Injectable so the cancelled-import path stays testable without

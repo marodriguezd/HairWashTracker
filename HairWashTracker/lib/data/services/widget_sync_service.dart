@@ -4,9 +4,9 @@ import 'package:home_widget/home_widget.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../l10n/app_localizations_generated.dart';
-import '../../models/language_preference.dart';
-import '../../models/wash_event.dart';
-import '../../utils/wash_predictive_model.dart';
+import '../../domain/models/language_preference.dart';
+import '../../domain/models/wash_event.dart';
+import '../../domain/wash_predictive_model.dart';
 import '../repositories/preferences_repository.dart';
 import '../repositories/wash_repository.dart';
 

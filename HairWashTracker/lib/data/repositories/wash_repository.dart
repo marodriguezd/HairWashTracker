@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../models/wash_event.dart';
+import '../../domain/models/wash_event.dart';
 
 /// Owns the persisted wash history: the single source of truth every
 /// feature reads and writes, backed by one SharedPreferences string.

@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hair_wash_tracker/data/repositories/preferences_repository.dart';
-import 'package:hair_wash_tracker/models/theme_preference.dart';
-import 'package:hair_wash_tracker/utils/app_theme.dart';
-import 'package:hair_wash_tracker/utils/theme_palettes.dart';
+import 'package:hair_wash_tracker/domain/models/theme_preference.dart';
+import 'package:hair_wash_tracker/core/theme/app_theme.dart';
+import 'package:hair_wash_tracker/core/theme/theme_palettes.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

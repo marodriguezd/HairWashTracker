@@ -3,14 +3,14 @@ import 'package:provider/provider.dart';
 import 'package:hair_wash_tracker/features/home/home_view_model.dart';
 import 'package:hair_wash_tracker/l10n/app_localizations_generated.dart';
 
-import '../widgets/calendar_widget.dart';
-import '../widgets/data_management_sheet.dart';
-import '../widgets/frosted_navigation_bar.dart';
-import '../widgets/monthly_washes_widget.dart';
-import '../../utils/app_theme.dart';
+import 'calendar_widget.dart';
+import '../settings/data_management_sheet.dart';
+import '../../core/widgets/frosted_navigation_bar.dart';
+import '../stats/monthly_washes_widget.dart';
+import '../../core/theme/app_theme.dart';
 import '../../utils/haptics.dart';
-import 'settings_page.dart';
-import 'stats_page.dart';
+import '../settings/settings_page.dart';
+import '../stats/stats_page.dart';
 
 typedef _NavTab = ({IconData icon, IconData selectedIcon, String label});
 

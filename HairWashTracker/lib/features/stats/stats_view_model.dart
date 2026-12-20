@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_view_model.dart';
-import '../../models/prediction_result.dart';
-import '../../providers/wash_history.dart';
-import '../../utils/statistics_calculator.dart';
+import '../../domain/models/prediction_result.dart';
+import '../../data/wash_history.dart';
+import '../../domain/statistics_calculator.dart';
 
 /// ViewModel for the stats feature: every statistic and the prediction
 /// surface the stats page renders.
