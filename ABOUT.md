@@ -43,7 +43,7 @@ with an optional versioned JSON backup through the system share sheet
 | --- | --- |
 | Language / SDK | Dart / Flutter (stable; CI pins the exact version) |
 | UI system | Material 3 (`useMaterial3`, tonal surfaces, dynamic color) |
-| State | `provider` (`AppController`, single `ChangeNotifier`) |
+| State | `provider` (one `ChangeNotifier` ViewModel per feature over a shared history store) |
 | Storage | `shared_preferences` (JSON event store) |
 | Calendar | `table_calendar` |
 | Sharing / files | `share_plus`, `file_picker` |

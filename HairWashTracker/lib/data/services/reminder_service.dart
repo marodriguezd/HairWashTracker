@@ -28,8 +28,8 @@ DateTime? reminderInstantFor({
 
 /// Keeps the single wash-day reminder in step with the app state.
 ///
-/// Injectable so the controller's rescheduling can be tested without the
-/// notification plugin's platform channel.
+/// Injectable so the home feature's rescheduling can be tested without
+/// the notification plugin's platform channel.
 abstract class IReminderService {
   /// Cancels whatever was scheduled, then schedules one reminder for
   /// [nextWashDate] when reminders are enabled and its instant is still in

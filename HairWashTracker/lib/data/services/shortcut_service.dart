@@ -2,8 +2,8 @@ import 'package:quick_actions/quick_actions.dart';
 
 /// Keeps the launcher's "Wash today" shortcut registered.
 ///
-/// Injectable so the controller's shortcut handling can be tested without
-/// the plugin's platform channel.
+/// Injectable so the home feature's shortcut handling can be tested
+/// without the plugin's platform channel.
 abstract class IShortcutService {
   /// Shortcut type reported back when the user picks the wash-today entry.
   static const String washTodayType = 'wash_today';

@@ -4,7 +4,8 @@ import 'package:hair_wash_tracker/app/app_view_model.dart';
 import 'package:hair_wash_tracker/features/settings/settings_view_model.dart';
 import 'package:hair_wash_tracker/features/stats/stats_view_model.dart';
 import 'package:hair_wash_tracker/models/wash_event.dart';
-import 'package:hair_wash_tracker/providers/app_controller.dart';
+import 'package:hair_wash_tracker/features/home/home_view_model.dart';
+import 'package:hair_wash_tracker/providers/wash_history.dart';
 import 'package:hair_wash_tracker/data/repositories/wash_repository.dart';
 import 'package:hair_wash_tracker/data/services/file_operations_service.dart';
 import 'package:hair_wash_tracker/ui/pages/home_page.dart';
@@ -57,46 +58,40 @@ class FakeFileOperations implements IFileOperations {
   }
 }
 
-/// Builds the settings ViewModel the composition root would build for
-/// [controller], over throwaway fakes: enough for the settings page and
-/// the data sheet to render. Tests that drive their actions pass their
-/// own, wired to the fakes they assert on.
 /// Builds the stats ViewModel the composition root would build for
-/// [controller], over the controller's own history store and shell.
-StatsViewModel _statsFor(AppController controller) {
-  return StatsViewModel(
-    history: controller.history,
-    appViewModel: controller.appViewModel,
-  );
+/// [home], over the home ViewModel's own history store and shell.
+StatsViewModel _statsFor(HomeViewModel home) {
+  return StatsViewModel(history: home.history, appViewModel: home.appViewModel);
 }
 
-SettingsViewModel _settingsFor(AppController controller) {
+/// Builds the settings ViewModel the composition root would build for
+/// [home], over throwaway fakes: enough for the settings page and
+/// the data sheet to render. Tests that drive their actions pass their
+/// own, wired to the fakes they assert on.
+SettingsViewModel _settingsFor(HomeViewModel home) {
   return SettingsViewModel(
     repository: FakeDataRepository(),
     fileOperations: FakeFileOperations(),
-    appViewModel: controller.appViewModel,
-    onHistoryChanged: controller.refreshEventsFromStorage,
-    onReminderSettingsChanged: controller.resyncReminder,
+    appViewModel: home.appViewModel,
+    onHistoryChanged: home.refreshEventsFromStorage,
+    onReminderSettingsChanged: home.resyncReminder,
   );
 }
 
 Widget createTestApp({
-  required AppController controller,
+  required HomeViewModel home,
   SettingsViewModel? settingsViewModel,
   Widget? child,
 }) {
   return MultiProvider(
     providers: [
-      ChangeNotifierProvider<AppController>.value(value: controller),
-      ChangeNotifierProvider<AppViewModel>.value(
-        value: controller.appViewModel,
-      ),
+      ChangeNotifierProvider<HomeViewModel>.value(value: home),
+      ChangeNotifierProvider<WashHistory>.value(value: home.history),
+      ChangeNotifierProvider<AppViewModel>.value(value: home.appViewModel),
       ChangeNotifierProvider<SettingsViewModel>.value(
-        value: settingsViewModel ?? _settingsFor(controller),
+        value: settingsViewModel ?? _settingsFor(home),
       ),
-      ChangeNotifierProvider<StatsViewModel>.value(
-        value: _statsFor(controller),
-      ),
+      ChangeNotifierProvider<StatsViewModel>.value(value: _statsFor(home)),
     ],
     child: MaterialApp(home: child ?? const HomePage()),
   );
@@ -110,26 +105,26 @@ void main() {
   group('Widget and UI Tests', () {
     late FakeDataRepository repository;
     late FakeFileOperations fileOps;
-    late AppController controller;
+    late HomeViewModel home;
     late SettingsViewModel settingsViewModel;
 
     setUp(() {
       repository = FakeDataRepository();
       fileOps = FakeFileOperations();
-      controller = AppController(repository: repository);
+      home = HomeViewModel(repository: repository);
       settingsViewModel = SettingsViewModel(
         repository: repository,
         fileOperations: fileOps,
-        appViewModel: controller.appViewModel,
-        onHistoryChanged: controller.refreshEventsFromStorage,
-        onReminderSettingsChanged: controller.resyncReminder,
+        appViewModel: home.appViewModel,
+        onHistoryChanged: home.refreshEventsFromStorage,
+        onReminderSettingsChanged: home.resyncReminder,
       );
     });
 
     testWidgets(
       'HomePage displays AppBar, Calendar, and adaptive navigation with 3 items',
       (tester) async {
-        await tester.pumpWidget(createTestApp(controller: controller));
+        await tester.pumpWidget(createTestApp(home: home));
         await tester.pumpAndSettle();
 
         expect(find.text('Hair Wash Tracker'), findsOneWidget);
@@ -146,7 +141,7 @@ void main() {
     testWidgets('Tapping Stats destination switches to Statistics page', (
       tester,
     ) async {
-      await tester.pumpWidget(createTestApp(controller: controller));
+      await tester.pumpWidget(createTestApp(home: home));
       await tester.pumpAndSettle();
 
       // Tap on Stats tab
@@ -162,7 +157,7 @@ void main() {
     testWidgets('Tapping Settings destination switches to Settings screen', (
       tester,
     ) async {
-      await tester.pumpWidget(createTestApp(controller: controller));
+      await tester.pumpWidget(createTestApp(home: home));
       await tester.pumpAndSettle();
 
       // Tap on Settings tab in NavigationBar
@@ -181,10 +176,7 @@ void main() {
       'Settings shows the reminders switch and time row when enabled',
       (tester) async {
         await tester.pumpWidget(
-          createTestApp(
-            controller: controller,
-            settingsViewModel: settingsViewModel,
-          ),
+          createTestApp(home: home, settingsViewModel: settingsViewModel),
         );
         await tester.pumpAndSettle();
 
@@ -209,10 +201,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        createTestApp(
-          controller: controller,
-          settingsViewModel: settingsViewModel,
-        ),
+        createTestApp(home: home, settingsViewModel: settingsViewModel),
       );
       await tester.pumpAndSettle();
 
@@ -233,10 +222,10 @@ void main() {
       tester,
     ) async {
       final day = DateTime(2026, 7, 2);
-      controller.toggleWashDay(day);
+      home.toggleWashDay(day);
       await tester.pumpWidget(
         createTestApp(
-          controller: controller,
+          home: home,
           child: Builder(
             builder: (context) => Scaffold(
               body: Center(
@@ -265,7 +254,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(WashDayEditorSheet), findsNothing);
-      final event = controller.getEventsForDay(day).single;
+      final event = home.history.getEventsForDay(day).single;
       expect(event.note, 'Felt light');
       expect(event.products, ['Shampoo', 'Hair mask']);
       expect(repository.events.single.products, ['Shampoo', 'Hair mask']);
@@ -277,7 +266,7 @@ void main() {
       final day = DateTime(2026, 7, 2);
       await tester.pumpWidget(
         createTestApp(
-          controller: controller,
+          home: home,
           child: Builder(
             builder: (context) => Scaffold(
               body: Center(
@@ -300,20 +289,17 @@ void main() {
       await tester.tap(find.text('Mark as wash'));
       await tester.pumpAndSettle();
 
-      expect(controller.isWashDay(day), isTrue);
+      expect(home.history.isWashDay(day), isTrue);
       expect(find.byType(TextField), findsNWidgets(2));
     });
 
     testWidgets(
       'Clearing data from the sheet shows the confirmation snackbar',
       (tester) async {
-        controller.toggleWashDay(DateTime(2026, 7, 2));
+        home.toggleWashDay(DateTime(2026, 7, 2));
 
         await tester.pumpWidget(
-          createTestApp(
-            controller: controller,
-            settingsViewModel: settingsViewModel,
-          ),
+          createTestApp(home: home, settingsViewModel: settingsViewModel),
         );
         await tester.pumpAndSettle();
 
@@ -326,7 +312,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('All data has been cleared'), findsOneWidget);
-        expect(controller.selectedEvents, isEmpty);
+        expect(home.history.events, isEmpty);
         // The shared helper leaves the surface to the theme instead of
         // repainting it per call site.
         final snackBar = tester.widget<SnackBar>(find.byType(SnackBar));
@@ -336,7 +322,7 @@ void main() {
     );
 
     testWidgets('Cancelled import shows no success message', (tester) async {
-      final cancelled = AppController(repository: repository);
+      final cancelled = HomeViewModel(repository: repository);
       final cancelledSettings = SettingsViewModel(
         repository: repository,
         fileOperations: fileOps,
@@ -347,10 +333,7 @@ void main() {
       );
 
       await tester.pumpWidget(
-        createTestApp(
-          controller: cancelled,
-          settingsViewModel: cancelledSettings,
-        ),
+        createTestApp(home: cancelled, settingsViewModel: cancelledSettings),
       );
       await tester.pumpAndSettle();
 
@@ -366,11 +349,11 @@ void main() {
       'StatsPage displays Hero card and routine metrics when washes exist',
       (tester) async {
         // Add wash events
-        controller.toggleWashDay(DateTime(2026, 7, 2));
-        controller.toggleWashDay(DateTime(2026, 7, 5));
+        home.toggleWashDay(DateTime(2026, 7, 2));
+        home.toggleWashDay(DateTime(2026, 7, 5));
 
         await tester.pumpWidget(
-          createTestApp(controller: controller, child: const StatsPage()),
+          createTestApp(home: home, child: const StatsPage()),
         );
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 500));
@@ -406,10 +389,10 @@ void main() {
         WashEvent(date: DateTime(2026, 6, 7)),
         WashEvent(date: DateTime(2026, 6, 10)),
       ];
-      final seeded = AppController(repository: repository);
+      final seeded = HomeViewModel(repository: repository);
 
       await tester.pumpWidget(
-        createTestApp(controller: seeded, child: const StatsPage()),
+        createTestApp(home: seeded, child: const StatsPage()),
       );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
@@ -458,10 +441,10 @@ void main() {
         WashEvent(date: DateTime(2026, 6, 1)),
         WashEvent(date: DateTime(2026, 6, 4)),
       ];
-      final seeded = AppController(repository: repository);
+      final seeded = HomeViewModel(repository: repository);
 
       await tester.pumpWidget(
-        createTestApp(controller: seeded, child: const StatsPage()),
+        createTestApp(home: seeded, child: const StatsPage()),
       );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
@@ -481,7 +464,7 @@ void main() {
     testWidgets('Add First Wash in the stats empty state opens the calendar', (
       tester,
     ) async {
-      await tester.pumpWidget(createTestApp(controller: controller));
+      await tester.pumpWidget(createTestApp(home: home));
       await tester.pumpAndSettle();
 
       await tester.tap(find.byIcon(Icons.bar_chart_outlined));
@@ -496,24 +479,24 @@ void main() {
     });
 
     testWidgets('Calendar swipe advances exactly one month', (tester) async {
-      controller.setFocusedDay(DateTime(2026, 6, 15));
-      await tester.pumpWidget(createTestApp(controller: controller));
+      home.history.setFocusedDay(DateTime(2026, 6, 15));
+      await tester.pumpWidget(createTestApp(home: home));
       await tester.pumpAndSettle();
 
       // The calendar owns the horizontal gesture; a wrapper used to swallow it.
       await tester.drag(find.byType(CalendarWidget), const Offset(-500, 0));
       await tester.pumpAndSettle();
 
-      expect(controller.focusedDay.month, 7);
-      expect(controller.focusedDay.isUtc, isFalse);
-      expect(controller.focusedDay.hour, 12);
+      expect(home.history.focusedDay.month, 7);
+      expect(home.history.focusedDay.isUtc, isFalse);
+      expect(home.history.focusedDay.hour, 12);
     });
 
     testWidgets(
       'Calendar fling advances one month and keeps a local focused day',
       (tester) async {
-        controller.setFocusedDay(DateTime(2026, 6, 15));
-        await tester.pumpWidget(createTestApp(controller: controller));
+        home.history.setFocusedDay(DateTime(2026, 6, 15));
+        await tester.pumpWidget(createTestApp(home: home));
         await tester.pumpAndSettle();
 
         await tester.fling(
@@ -523,8 +506,8 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(controller.focusedDay.month, 7);
-        expect(controller.focusedDay.isUtc, isFalse);
+        expect(home.history.focusedDay.month, 7);
+        expect(home.history.focusedDay.isUtc, isFalse);
       },
     );
 
@@ -535,10 +518,10 @@ void main() {
         // labels must name it instead of claiming "this month" (audit A2).
         final now = DateTime.now();
         final expected = 'January ${now.year + 1}';
-        controller.toggleWashDay(DateTime(now.year, now.month, 1));
-        controller.setFocusedDay(DateTime(now.year + 1, 1, 15));
+        home.toggleWashDay(DateTime(now.year, now.month, 1));
+        home.history.setFocusedDay(DateTime(now.year + 1, 1, 15));
 
-        await tester.pumpWidget(createTestApp(controller: controller));
+        await tester.pumpWidget(createTestApp(home: home));
         await tester.pumpAndSettle();
         // Scoped to the card: the calendar header names the month too.
         expect(
@@ -551,7 +534,7 @@ void main() {
         expect(find.text('Washes This Month'), findsNothing);
 
         await tester.pumpWidget(
-          createTestApp(controller: controller, child: const StatsPage()),
+          createTestApp(home: home, child: const StatsPage()),
         );
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 500));

@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hair_wash_tracker/l10n/app_localizations.dart';
 import 'package:hair_wash_tracker/models/wash_event.dart';
-import 'package:hair_wash_tracker/providers/app_controller.dart';
+import 'package:hair_wash_tracker/features/home/home_view_model.dart';
 import 'package:hair_wash_tracker/data/repositories/wash_repository.dart';
 import 'package:hair_wash_tracker/data/services/file_operations_service.dart';
 import 'package:hair_wash_tracker/data/services/shortcut_service.dart';
@@ -28,12 +28,12 @@ class FakeWidgetGateway implements WidgetGateway {
   }
 }
 
-/// Records controller-driven widget syncs.
+/// Records ViewModel-driven widget syncs.
 class FakeWidgetSyncService implements IWidgetSyncService {
   int syncCalls = 0;
   List<WashEvent>? lastEvents;
 
-  /// When set, [syncWidget] waits for it, holding the controller's
+  /// When set, [syncWidget] waits for it, holding the ViewModel's
   /// initial load in its post-initialized phase.
   Completer<void>? syncGate;
 
@@ -83,7 +83,7 @@ class FakeShortcutService implements IShortcutService {
 }
 
 /// In-memory repository; the load can be gated on a [Completer] to hold
-/// the controller's initial load open while a shortcut action arrives.
+/// the ViewModel's initial load open while a shortcut action arrives.
 class FakeRepository implements WashRepository {
   List<WashEvent> events;
   Completer<void>? loadGate;
@@ -315,10 +315,10 @@ void main() {
     });
   });
 
-  group('AppController widget and shortcut wiring', () {
+  group('HomeViewModel widget and shortcut wiring', () {
     test('widget syncs on the initial load and on every toggle', () async {
       final widgetSync = FakeWidgetSyncService();
-      final controller = AppController(
+      final home = HomeViewModel(
         repository: FakeRepository([_wash(-1)]),
         widgetSyncService: widgetSync,
       );
@@ -327,19 +327,19 @@ void main() {
       expect(widgetSync.syncCalls, 1);
       expect(widgetSync.lastEvents?.length, 1);
 
-      controller.toggleWashDay(DateTime.now());
+      home.toggleWashDay(DateTime.now());
       // toggleWashDay fires the sync unawaited; let it land.
       await Future<void>.delayed(Duration.zero);
       expect(widgetSync.syncCalls, 2);
       expect(widgetSync.lastEvents?.length, 2);
-      controller.dispose();
+      home.dispose();
     });
 
     test(
       'shortcut title is published after load and its action toggles today',
       () async {
         final shortcuts = FakeShortcutService();
-        final controller = AppController(
+        final home = HomeViewModel(
           repository: FakeRepository([]),
           shortcutService: shortcuts,
         );
@@ -349,12 +349,12 @@ void main() {
         expect(shortcuts.handler, isNotNull);
 
         shortcuts.handler!(IShortcutService.washTodayType);
-        expect(controller.isWashDay(DateTime.now()), isTrue);
+        expect(home.history.isWashDay(DateTime.now()), isTrue);
 
         // Unknown shortcut types are not the wash toggle.
         shortcuts.handler!('something_else');
-        expect(controller.isWashDay(DateTime.now()), isTrue);
-        controller.dispose();
+        expect(home.history.isWashDay(DateTime.now()), isTrue);
+        home.dispose();
       },
     );
 
@@ -362,7 +362,7 @@ void main() {
       final gate = Completer<void>();
       final repository = _ThrowingLoadRepository()..loadGate = gate;
       final shortcuts = FakeShortcutService();
-      final controller = AppController(
+      final home = HomeViewModel(
         repository: repository,
         shortcutService: shortcuts,
       );
@@ -374,15 +374,15 @@ void main() {
       gate.complete();
       await Future<void>.delayed(Duration.zero);
       await Future<void>.delayed(Duration.zero);
-      expect(controller.selectedEvents, isEmpty);
-      expect(controller.isWashDay(DateTime.now()), isFalse);
+      expect(home.history.events, isEmpty);
+      expect(home.history.isWashDay(DateTime.now()), isFalse);
 
       // A later tap in the same session is dropped on arrival too.
       shortcuts.handler!(IShortcutService.washTodayType);
       await Future<void>.delayed(Duration.zero);
-      expect(controller.selectedEvents, isEmpty);
-      expect(controller.isWashDay(DateTime.now()), isFalse);
-      controller.dispose();
+      expect(home.history.events, isEmpty);
+      expect(home.history.isWashDay(DateTime.now()), isFalse);
+      home.dispose();
     });
 
     test(
@@ -391,7 +391,7 @@ void main() {
         final gate = Completer<void>();
         final repository = FakeRepository([_wash(-4)])..loadGate = gate;
         final shortcuts = FakeShortcutService();
-        final controller = AppController(
+        final home = HomeViewModel(
           repository: repository,
           shortcutService: shortcuts,
         );
@@ -401,18 +401,18 @@ void main() {
         // against the not-yet-loaded state.
         shortcuts.handler!(IShortcutService.washTodayType);
         await Future<void>.delayed(Duration.zero);
-        expect(controller.selectedEvents, isEmpty);
-        expect(controller.isWashDay(DateTime.now()), isFalse);
+        expect(home.history.events, isEmpty);
+        expect(home.history.isWashDay(DateTime.now()), isFalse);
 
         gate.complete();
         await Future<void>.delayed(Duration.zero);
         await Future<void>.delayed(Duration.zero);
 
         // After the load, the queued action lands on the loaded history.
-        expect(controller.selectedEvents.length, 2);
-        expect(controller.isWashDay(DateTime.now()), isTrue);
-        expect(controller.isWashDay(_day(-4)), isTrue);
-        controller.dispose();
+        expect(home.history.events.length, 2);
+        expect(home.history.isWashDay(DateTime.now()), isTrue);
+        expect(home.history.isWashDay(_day(-4)), isTrue);
+        home.dispose();
       },
     );
 
@@ -424,7 +424,7 @@ void main() {
         // recovery asks again and the wash lands on the loaded history.
         final shortcuts = FakeShortcutService()
           ..launchAction = IShortcutService.washTodayType;
-        final controller = AppController(
+        final home = HomeViewModel(
           repository: FakeRepository([_wash(-4)]),
           shortcutService: shortcuts,
         );
@@ -432,10 +432,10 @@ void main() {
         await Future<void>.delayed(Duration.zero);
 
         expect(shortcuts.recoverCalls, 1);
-        expect(controller.selectedEvents.length, 2);
-        expect(controller.isWashDay(DateTime.now()), isTrue);
-        expect(controller.isWashDay(_day(-4)), isTrue);
-        controller.dispose();
+        expect(home.history.events.length, 2);
+        expect(home.history.isWashDay(DateTime.now()), isTrue);
+        expect(home.history.isWashDay(_day(-4)), isTrue);
+        home.dispose();
       },
     );
 
@@ -446,7 +446,7 @@ void main() {
         final repository = FakeRepository([_wash(-4)])..loadGate = gate;
         final shortcuts = FakeShortcutService()
           ..launchAction = IShortcutService.washTodayType;
-        final controller = AppController(
+        final home = HomeViewModel(
           repository: repository,
           shortcutService: shortcuts,
         );
@@ -459,9 +459,9 @@ void main() {
         await Future<void>.delayed(Duration.zero);
 
         expect(shortcuts.recoverCalls, 0);
-        expect(controller.selectedEvents.length, 2);
-        expect(controller.isWashDay(DateTime.now()), isTrue);
-        controller.dispose();
+        expect(home.history.events.length, 2);
+        expect(home.history.isWashDay(DateTime.now()), isTrue);
+        home.dispose();
       },
     );
 
@@ -480,7 +480,7 @@ void main() {
         final widgetSync = FakeWidgetSyncService()..syncGate = syncGate;
         final repository = FakeRepository([_wash(-4)])..loadGate = loadGate;
         final shortcuts = FakeShortcutService();
-        final controller = AppController(
+        final home = HomeViewModel(
           repository: repository,
           shortcutService: shortcuts,
           widgetSyncService: widgetSync,
@@ -499,10 +499,10 @@ void main() {
         await Future<void>.delayed(Duration.zero);
         await Future<void>.delayed(Duration.zero);
 
-        expect(controller.selectedEvents.length, 2);
-        expect(controller.isWashDay(DateTime.now()), isTrue);
-        expect(controller.isWashDay(_day(-4)), isTrue);
-        controller.dispose();
+        expect(home.history.events.length, 2);
+        expect(home.history.isWashDay(DateTime.now()), isTrue);
+        expect(home.history.isWashDay(_day(-4)), isTrue);
+        home.dispose();
       },
     );
 
@@ -511,7 +511,7 @@ void main() {
       final repository = _ThrowingLoadRepository()..loadGate = gate;
       final shortcuts = FakeShortcutService()
         ..launchAction = IShortcutService.washTodayType;
-      final controller = AppController(
+      final home = HomeViewModel(
         repository: repository,
         shortcutService: shortcuts,
       );
@@ -520,9 +520,9 @@ void main() {
       await Future<void>.delayed(Duration.zero);
 
       expect(shortcuts.recoverCalls, 0);
-      expect(controller.selectedEvents, isEmpty);
-      expect(controller.isWashDay(DateTime.now()), isFalse);
-      controller.dispose();
+      expect(home.history.events, isEmpty);
+      expect(home.history.isWashDay(DateTime.now()), isFalse);
+      home.dispose();
     });
   });
 }

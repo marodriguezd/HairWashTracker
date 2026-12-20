@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:hair_wash_tracker/providers/app_controller.dart';
+import 'package:hair_wash_tracker/app/app_view_model.dart';
+import 'package:hair_wash_tracker/features/home/home_view_model.dart';
 
 import '../widgets/calendar_widget.dart';
 import '../widgets/data_management_sheet.dart';
@@ -41,33 +42,33 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       // The widget's background callback may have logged a wash while
       // the app was away; reload before the next in-app save can
       // overwrite it (audit finding A3).
-      context.read<AppController>().refreshEventsFromStorage();
+      context.read<HomeViewModel>().refreshEventsFromStorage();
     }
   }
 
-  String _titleForIndex(AppController controller, int index) => switch (index) {
-    0 => controller.tr('appTitle'),
-    1 => controller.tr('pageStatistics'),
-    _ => controller.tr('navSettings'),
+  String _titleForIndex(AppViewModel app, int index) => switch (index) {
+    0 => app.tr('appTitle'),
+    1 => app.tr('pageStatistics'),
+    _ => app.tr('navSettings'),
   };
 
   /// Single source for the bottom bar and the rail, so a new destination cannot
   /// drift between the two layouts.
-  List<_NavTab> _tabs(AppController controller) => [
+  List<_NavTab> _tabs(AppViewModel app) => [
     (
       icon: Icons.calendar_month_outlined,
       selectedIcon: Icons.calendar_month,
-      label: controller.tr('navCalendar'),
+      label: app.tr('navCalendar'),
     ),
     (
       icon: Icons.bar_chart_outlined,
       selectedIcon: Icons.bar_chart,
-      label: controller.tr('navStats'),
+      label: app.tr('navStats'),
     ),
     (
       icon: Icons.settings_outlined,
       selectedIcon: Icons.settings,
-      label: controller.tr('navSettings'),
+      label: app.tr('navSettings'),
     ),
   ];
 
@@ -78,13 +79,13 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    final controller = context.watch<AppController>();
-    final tabs = _tabs(controller);
+    final app = context.watch<AppViewModel>();
+    final tabs = _tabs(app);
     final appBar = AppBar(
-      title: Text(_titleForIndex(controller, _index)),
+      title: Text(_titleForIndex(app, _index)),
       actions: [
         IconButton(
-          tooltip: controller.tr('tooltipDataMgmt'),
+          tooltip: app.tr('tooltipDataMgmt'),
           icon: const Icon(Icons.folder_outlined),
           onPressed: () => DataManagementSheet.show(context),
         ),

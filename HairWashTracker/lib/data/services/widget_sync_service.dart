@@ -62,9 +62,9 @@ String _nextWashLabel(
 
 /// Derives the widget snapshot for [events] as of [now].
 ///
-/// The next-wash rule mirrors the controller's `nextRecommendedWashDate`:
-/// with no history there is no prediction to show, whatever the model's
-/// prior would say.
+/// The next-wash rule mirrors the history store's
+/// `nextRecommendedWashDate`: with no history there is no prediction to
+/// show, whatever the model's prior would say.
 WidgetSnapshot computeWidgetSnapshot(
   List<WashEvent> events, {
   required DateTime now,
@@ -111,10 +111,10 @@ WidgetSnapshot computeWidgetSnapshot(
 
 /// Returns [events] with today's wash toggled, without mutating the input.
 ///
-/// This is the repository-level twin of the controller's day toggle, for
-/// callers that hold no UI state (the widget background callback). Removing
-/// today drops the whole event, note and products included, exactly like
-/// toggling the day off in the calendar does.
+/// This is the repository-level twin of the home feature's day toggle,
+/// for callers that hold no UI state (the widget background callback).
+/// Removing today drops the whole event, note and products included,
+/// exactly like toggling the day off in the calendar does.
 List<WashEvent> toggledWashEvents(List<WashEvent> events, {DateTime? now}) {
   final today = now ?? DateTime.now();
   final key = dayKeyOf(today);
@@ -154,7 +154,7 @@ Future<void> toggleWashTodayViaRepository({
 
 /// Effective language for widget texts composed outside the widget tree:
 /// the persisted in-app choice when there is one, otherwise the platform
-/// locale resolved exactly like the controller resolves `'auto'`.
+/// locale resolved exactly like the app shell resolves `'auto'`.
 Future<String> resolveWidgetLanguageCode() async {
   final stored = await PreferencesRepository().getLanguageCode();
   if (stored != LanguagePreference.auto &&
@@ -173,7 +173,7 @@ Future<String> resolveWidgetLanguageCode() async {
 ///
 /// Registered with `home_widget` in `main()`; it runs in a background
 /// isolate with no UI, which is why the whole flow goes through the
-/// repository-level use case instead of the controller.
+/// repository-level use case instead of the home ViewModel.
 @pragma('vm:entry-point')
 Future<void> widgetBackgroundCallback(Uri? uri) async {
   if (uri?.host != 'wash-today') return;
@@ -194,8 +194,8 @@ Future<void> widgetBackgroundCallback(Uri? uri) async {
 
 /// Keeps the home-screen widget in step with the app state.
 ///
-/// Injectable so the controller's republishing can be tested without the
-/// plugin's platform channel.
+/// Injectable so the home feature's republishing can be tested without
+/// the plugin's platform channel.
 abstract class IWidgetSyncService {
   /// Publishes the snapshot derived from [events] and asks the platform to
   /// redraw the widget.
