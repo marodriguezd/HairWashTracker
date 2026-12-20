@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hair_wash_tracker/features/stats/stats_view_model.dart';
 import 'package:hair_wash_tracker/models/wash_event.dart';
-import 'package:hair_wash_tracker/providers/app_controller.dart';
+import 'package:hair_wash_tracker/features/home/home_view_model.dart';
 import 'package:hair_wash_tracker/data/repositories/wash_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -38,17 +38,17 @@ void main() {
 
   group('StatsViewModel Tests', () {
     late MockDataRepository mockRepository;
-    late AppController controller;
+    late HomeViewModel home;
     late StatsViewModel stats;
 
     setUp(() {
       mockRepository = MockDataRepository();
-      controller = AppController(repository: mockRepository);
+      home = HomeViewModel(repository: mockRepository);
       // The composition root's wiring, minus the widget tree: the stats
-      // feature reads the controller's own history store and shell.
+      // feature reads the home ViewModel's own history store and shell.
       stats = StatsViewModel(
-        history: controller.history,
-        appViewModel: controller.appViewModel,
+        history: home.history,
+        appViewModel: home.appViewModel,
       );
     });
 
@@ -58,7 +58,7 @@ void main() {
       expect(stats.medianInterval, 0.0);
       expect(stats.nextRecommendedWashDate, isNull);
 
-      controller.toggleWashDay(DateTime(2026, 7, 2));
+      home.toggleWashDay(DateTime(2026, 7, 2));
       expect(stats.averageInterval, 0.0);
       expect(stats.medianInterval, 0.0);
       // Single event: uses prior of 3 days
@@ -68,7 +68,7 @@ void main() {
         isTrue,
       );
 
-      controller.toggleWashDay(DateTime(2026, 7, 6)); // 4 days later
+      home.toggleWashDay(DateTime(2026, 7, 6)); // 4 days later
       expect(stats.averageInterval, 4.0);
       expect(stats.medianInterval, 4.0); // same as avg for 1 interval
       // With EWMA, next wash should be after the last wash
@@ -85,8 +85,8 @@ void main() {
         await Future<void>.delayed(Duration.zero);
         expect(stats.predictedWashDates, isEmpty);
 
-        controller.toggleWashDay(DateTime(2026, 7, 2));
-        controller.toggleWashDay(DateTime(2026, 7, 5)); // 3-day interval
+        home.toggleWashDay(DateTime(2026, 7, 2));
+        home.toggleWashDay(DateTime(2026, 7, 5)); // 3-day interval
 
         final predicted = stats.predictedWashDates;
         expect(predicted, isNotEmpty);
@@ -100,8 +100,8 @@ void main() {
 
     test('isPredictedWashDay returns true for predicted dates', () async {
       await Future<void>.delayed(Duration.zero);
-      controller.toggleWashDay(DateTime(2026, 7, 2));
-      controller.toggleWashDay(DateTime(2026, 7, 5)); // 3-day interval
+      home.toggleWashDay(DateTime(2026, 7, 2));
+      home.toggleWashDay(DateTime(2026, 7, 5)); // 3-day interval
 
       // predictedWashDates only includes future dates
       // So check that the first predicted date returns true
@@ -120,7 +120,7 @@ void main() {
 
     test('predictedWashDates cannot mutate the cached prediction', () async {
       await Future<void>.delayed(Duration.zero);
-      controller.toggleWashDay(DateTime(2026, 7, 2));
+      home.toggleWashDay(DateTime(2026, 7, 2));
 
       final dates = stats.predictedWashDates;
       expect(dates, isNotEmpty);
@@ -130,10 +130,10 @@ void main() {
     test('cached prediction is invalidated when a wash day changes', () async {
       await Future<void>.delayed(Duration.zero);
 
-      controller.toggleWashDay(DateTime(2026, 7, 2));
+      home.toggleWashDay(DateTime(2026, 7, 2));
       final before = stats.predictedWashDates;
 
-      controller.toggleWashDay(DateTime(2026, 7, 5));
+      home.toggleWashDay(DateTime(2026, 7, 5));
       final after = stats.predictedWashDates;
 
       expect(identical(before, after), isFalse);

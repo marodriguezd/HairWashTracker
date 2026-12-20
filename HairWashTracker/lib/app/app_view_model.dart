@@ -10,13 +10,13 @@ import '../models/theme_preference.dart';
 /// ViewModel for the app shell: the theme and language state the
 /// MaterialApp root consumes, persisted through [PreferencesRepository].
 ///
-/// This state used to live inside AppController alongside the wash
-/// history; it moved out in the MVVM migration (plan piece P3) so the
-/// shell has its own owner. The ViewModel deliberately holds no
-/// platform services: republishing the surfaces whose text follows the
-/// language (the scheduled reminder, the home widget, the launcher
-/// shortcut) stays with AppController, which listens to this ViewModel
-/// and reacts when the effective language changes.
+/// This state used to live inside the old single controller alongside
+/// the wash history; it moved out in the MVVM migration (plan piece
+/// P3) so the shell has its own owner. The ViewModel deliberately holds
+/// no platform services: republishing the surfaces whose text follows
+/// the language (the scheduled reminder, the home widget, the launcher
+/// shortcut) stays with the home feature's ViewModel, which listens to
+/// this ViewModel and reacts when the effective language changes.
 class AppViewModel extends ChangeNotifier {
   final PreferencesRepository _preferences;
   final Completer<void> _ready = Completer<void>();
@@ -33,9 +33,10 @@ class AppViewModel extends ChangeNotifier {
   }
 
   /// Settles when the initial preference load has finished, successfully
-  /// or not. AppController awaits it before its startup republish so the
-  /// reminder, widget and shortcut are composed in the loaded language —
-  /// the same ordering the old single combined load guaranteed.
+  /// or not. The home ViewModel awaits it before its startup republish
+  /// so the reminder, widget and shortcut are composed in the loaded
+  /// language — the same ordering the old single combined load
+  /// guaranteed.
   Future<void> get ready => _ready.future;
 
   AppThemeMode get themeMode => _themeMode;
@@ -134,9 +135,9 @@ class AppViewModel extends ChangeNotifier {
       () => _preferences.setLanguageCode(_languageCode),
       'Error saving language',
     );
-    // Listeners (AppController) republish the reminder, the widget and
-    // the shortcut title in the new language; see the class doc for why
-    // that reaction does not live here.
+    // Listeners (the home ViewModel) republish the reminder, the widget
+    // and the shortcut title in the new language; see the class doc for
+    // why that reaction does not live here.
     if (!_disposed) notifyListeners();
   }
 

@@ -1,24 +1,36 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../app/app_view_model.dart';
-import '../models/wash_event.dart';
-import '../data/repositories/preferences_repository.dart';
-import '../data/repositories/wash_repository.dart';
-import '../data/services/reminder_service.dart';
-import '../data/services/shortcut_service.dart';
-import '../data/services/widget_sync_service.dart';
-import '../utils/haptics.dart';
-import 'wash_history.dart';
+import '../../app/app_view_model.dart';
+import '../../models/wash_event.dart';
+import '../../data/repositories/preferences_repository.dart';
+import '../../data/repositories/wash_repository.dart';
+import '../../data/services/reminder_service.dart';
+import '../../data/services/shortcut_service.dart';
+import '../../data/services/widget_sync_service.dart';
+import '../../providers/wash_history.dart';
+import '../../utils/haptics.dart';
 
-class AppController extends ChangeNotifier {
+/// ViewModel for the home feature: the orchestration around the shared
+/// [WashHistory] — loading it at startup, persisting its mutations and
+/// keeping the three platform surfaces that follow the history (the
+/// scheduled reminder, the home-screen widget and the launcher
+/// shortcut) in step with it.
+///
+/// The event list itself lives in the history store and the shell state
+/// in [AppViewModel]; this ViewModel owns neither — it coordinates
+/// them. It is the last surface to leave the old single-controller
+/// shape: the shell (P3), settings (P3) and stats (P4) features already
+/// took theirs, so the home orchestration is what remained (MVVM
+/// migration, plan piece P5).
+class HomeViewModel extends ChangeNotifier {
   final WashRepository _repository;
   final PreferencesRepository _preferences;
   final AppViewModel _appViewModel;
   final WashHistory _history;
 
-  /// Whether this controller created its [AppViewModel] (no instance was
-  /// injected) and therefore disposes it; an injected one belongs to the
-  /// provider tree that created it.
+  /// Whether this ViewModel created its [AppViewModel] (no instance was
+  /// injected) and therefore disposes it; an injected one belongs to
+  /// the provider tree that created it.
   final bool _ownsAppViewModel;
 
   /// The same ownership rule as [_ownsAppViewModel], for the history
@@ -56,7 +68,7 @@ class AppController extends ChangeNotifier {
 
   bool _disposed = false;
 
-  AppController({
+  HomeViewModel({
     required this._repository,
     PreferencesRepository? preferencesRepository,
     AppViewModel? appViewModel,
@@ -75,27 +87,18 @@ class AppController extends ChangeNotifier {
        _widgetSync = widgetSyncService,
        _shortcuts = shortcutService {
     _appViewModel.addListener(_onAppStateChanged);
-    _history.addListener(_onHistoryChanged);
     _registerShortcutHandler();
     _initialize();
   }
 
   /// The app shell's ViewModel: theme and language state, owned by the
-  /// provider tree when injected, by this controller otherwise.
+  /// provider tree when injected, by this ViewModel otherwise.
   AppViewModel get appViewModel => _appViewModel;
 
   /// The shared in-memory history store: the event list, the focused
   /// month and the derived caches, owned by the provider tree when
-  /// injected, by this controller otherwise.
+  /// injected, by this ViewModel otherwise.
   WashHistory get history => _history;
-
-  /// Forwards history changes to this controller's listeners, so the
-  /// pages that still watch the controller rebuild when a wash is
-  /// toggled, the history is reloaded or the focused month moves.
-  void _onHistoryChanged() {
-    if (_disposed) return;
-    notifyListeners();
-  }
 
   /// Runs a best-effort side effect — a preference write, a platform
   /// sync — logging a failure instead of propagating it: the in-memory
@@ -114,29 +117,20 @@ class AppController extends ChangeNotifier {
     }
   }
 
-  List<WashEvent> get selectedEvents => _history.events;
-  DateTime get focusedDay => _history.focusedDay;
-
-  /// Localized string lookup for the effective UI language, delegated to
-  /// the [AppViewModel], which owns the language state.
-  String tr(String key) => _appViewModel.tr(key);
-
   /// Reacts to app-shell changes (theme, language) from the [AppViewModel].
   ///
-  /// Every change is forwarded to this controller's listeners so the
-  /// pages that still watch the controller rebuild with the new state.
-  /// A change of the effective language additionally republishes the
-  /// three surfaces whose text is composed in the language in effect
-  /// when they are published — the scheduled reminder, the home widget
-  /// and the launcher shortcut: none of them follows an in-app language
-  /// change on its own, so without this republish they would keep the
-  /// old language until the next launch (audit finding A5). Same trio,
-  /// same order as the startup load. Before the initial load lands, the
+  /// A change of the effective language republishes the three surfaces
+  /// whose text is composed in the language in effect when they are
+  /// published — the scheduled reminder, the home widget and the
+  /// launcher shortcut: none of them follows an in-app language change
+  /// on its own, so without this republish they would keep the old
+  /// language until the next launch (audit finding A5). Same trio, same
+  /// order as the startup load. Before the initial load lands, the
   /// load's own tail performs the republish, so the reaction waits for
-  /// initialization.
+  /// the startup gate. Rebuilding pages is not this reaction's job: the
+  /// pages watch the shell and the history store directly.
   void _onAppStateChanged() {
     if (_disposed) return;
-    notifyListeners();
     if (!_startupComplete) return;
     final language = _appViewModel.effectiveLanguageCode;
     if (language == _lastSyncedLanguage) return;
@@ -145,20 +139,6 @@ class AppController extends ChangeNotifier {
     _syncWidget();
     _publishShortcutTitle();
   }
-
-  // The statistics and prediction surface moved to StatsViewModel
-  // (MVVM migration, plan piece P4), which reads the same shared
-  // history store. The day lookups below stay here as delegations
-  // because the calendar and the day editor — the home feature, split
-  // out in P5 — read them through this controller today.
-  List<WashEvent> getEventsForDay(DateTime day) =>
-      _history.getEventsForDay(day);
-
-  bool isWashDay(DateTime day) => _history.isWashDay(day);
-
-  bool hasWashDetails(DateTime day) => _history.hasWashDetails(day);
-
-  bool isPredictedWashDay(DateTime day) => _history.isPredictedWashDay(day);
 
   /// Replaces the note and products of an existing wash day.
   ///
@@ -194,12 +174,6 @@ class AppController extends ChangeNotifier {
     _syncReminder();
     _syncWidget();
   }
-
-  void setFocusedDay(DateTime day) => _history.setFocusedDay(day);
-
-  void previousMonth() => _history.previousMonth();
-
-  void nextMonth() => _history.nextMonth();
 
   /// Loads the wash history and publishes it in a single notification.
   ///
@@ -301,16 +275,16 @@ class AppController extends ChangeNotifier {
         enabled: enabled,
         timeMinutes: timeMinutes,
         nextWashDate: _history.nextRecommendedWashDate,
-        title: tr('appTitle'),
-        body: tr('notifWashDayBody'),
-        channelName: tr('setReminders'),
+        title: _appViewModel.tr('appTitle'),
+        body: _appViewModel.tr('notifWashDayBody'),
+        channelName: _appViewModel.tr('setReminders'),
       ),
       'Error syncing wash reminder',
     );
   }
 
   /// Re-derives the scheduled reminder after a reminder preference
-  /// changed outside this controller; see [_syncReminder] for why the
+  /// changed outside this ViewModel; see [_syncReminder] for why the
   /// sync reads the persisted settings itself.
   Future<void> resyncReminder() => _syncReminder();
 
@@ -324,7 +298,7 @@ class AppController extends ChangeNotifier {
     final service = _widgetSync;
     if (service == null) return;
     await _guarded(
-      () => service.syncWidget(events: _history.events, tr: tr),
+      () => service.syncWidget(events: _history.events, tr: _appViewModel.tr),
       'Error syncing home widget',
     );
   }
@@ -349,7 +323,7 @@ class AppController extends ChangeNotifier {
     final service = _shortcuts;
     if (service == null) return;
     try {
-      service.setWashTodayTitle(tr('widgetWashToday'));
+      service.setWashTodayTitle(_appViewModel.tr('widgetWashToday'));
     } catch (e) {
       debugPrint('Error publishing launcher shortcut: $e');
     }
@@ -410,8 +384,7 @@ class AppController extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _appViewModel.removeListener(_onAppStateChanged);
-    _history.removeListener(_onHistoryChanged);
-    // Only a ViewModel this controller created itself is disposed here;
+    // Only a ViewModel this one created itself is disposed here;
     // an injected one is owned by the provider tree.
     if (_ownsAppViewModel) _appViewModel.dispose();
     if (_ownsHistory) _history.dispose();

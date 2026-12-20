@@ -3,7 +3,7 @@ import 'package:hair_wash_tracker/app/app_view_model.dart';
 import 'package:hair_wash_tracker/l10n/app_localizations.dart';
 import 'package:hair_wash_tracker/models/theme_preference.dart';
 import 'package:hair_wash_tracker/models/wash_event.dart';
-import 'package:hair_wash_tracker/providers/app_controller.dart';
+import 'package:hair_wash_tracker/features/home/home_view_model.dart';
 import 'package:hair_wash_tracker/data/repositories/preferences_repository.dart';
 import 'package:hair_wash_tracker/data/repositories/wash_repository.dart';
 import 'package:hair_wash_tracker/data/services/reminder_service.dart';
@@ -116,7 +116,7 @@ void main() {
       'changing the language republishes the reminder in the new language',
       () async {
         final reminders = FakeReminderService();
-        final localized = AppController(
+        final localized = HomeViewModel(
           repository: MockDataRepository(),
           appViewModel: appViewModel,
           reminderService: reminders,
@@ -131,8 +131,8 @@ void main() {
         final bodyBefore = reminders.lastBody;
 
         await appViewModel.setLanguageCode('de');
-        // The republish rides the shell's change notification into the
-        // controller; let the unawaited sync land.
+        // The republish rides the shell's change notification into the home
+        // ViewModel; let the unawaited sync land.
         await Future<void>.delayed(Duration.zero);
         await Future<void>.delayed(Duration.zero);
 

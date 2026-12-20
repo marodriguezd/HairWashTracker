@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hair_wash_tracker/features/settings/settings_view_model.dart';
 import 'package:hair_wash_tracker/features/stats/stats_view_model.dart';
 import 'package:hair_wash_tracker/models/wash_event.dart';
-import 'package:hair_wash_tracker/providers/app_controller.dart';
+import 'package:hair_wash_tracker/features/home/home_view_model.dart';
 import 'package:hair_wash_tracker/data/repositories/wash_repository.dart';
 import 'package:hair_wash_tracker/data/services/file_operations_service.dart';
 import 'package:hair_wash_tracker/data/services/reminder_service.dart';
@@ -104,26 +104,26 @@ class FakeReminderService implements IReminderService {
 /// exactly as the composition root in main.dart wires them: the settings
 /// feature writes through the repository and asks the owner to reload
 /// the history or re-derive the reminder through the two callbacks.
-(SettingsViewModel, AppController) _rig({
+(SettingsViewModel, HomeViewModel) _rig({
   required WashRepository repository,
   required IFileOperations fileOperations,
   IReminderService? reminderService,
   FilePickerCallback? pickFile,
 }) {
-  final controller = AppController(
+  final home = HomeViewModel(
     repository: repository,
     reminderService: reminderService,
   );
   final settings = SettingsViewModel(
     repository: repository,
     fileOperations: fileOperations,
-    appViewModel: controller.appViewModel,
+    appViewModel: home.appViewModel,
     reminderService: reminderService,
     pickFile: pickFile,
-    onHistoryChanged: controller.refreshEventsFromStorage,
-    onReminderSettingsChanged: controller.resyncReminder,
+    onHistoryChanged: home.refreshEventsFromStorage,
+    onReminderSettingsChanged: home.resyncReminder,
   );
-  return (settings, controller);
+  return (settings, home);
 }
 
 void main() {
@@ -143,15 +143,15 @@ void main() {
     });
 
     test('clearAllData clears state and repository', () async {
-      final (settings, controller) = _rig(
+      final (settings, home) = _rig(
         repository: mockRepository,
         fileOperations: mockFileOps,
       );
       await Future<void>.delayed(Duration.zero);
-      controller.toggleWashDay(DateTime(2026, 7, 2));
+      home.toggleWashDay(DateTime(2026, 7, 2));
 
       await settings.clearAllData();
-      expect(controller.selectedEvents, isEmpty);
+      expect(home.history.events, isEmpty);
       expect(mockRepository.clearCalled, isTrue);
     });
 
@@ -174,7 +174,7 @@ void main() {
     test('importData reports a cancelled picker without importing', () async {
       final repository = MockDataRepository();
       final ops = MockFileOperations();
-      final (settings, controller) = _rig(
+      final (settings, home) = _rig(
         repository: repository,
         fileOperations: ops,
         pickFile: () async => null,
@@ -183,12 +183,12 @@ void main() {
 
       expect(await settings.importData(), isFalse);
       expect(ops.importCalled, isFalse);
-      expect(controller.selectedEvents, isEmpty);
+      expect(home.history.events, isEmpty);
     });
 
     test('importData restores a 1.0.x .csv copy', () async {
       final ops = MockFileOperations();
-      final (settings, controller) = _rig(
+      final (settings, home) = _rig(
         repository: MockDataRepository(),
         fileOperations: ops,
         pickFile: () async => '/tmp/legacy_backup.csv',
@@ -197,13 +197,13 @@ void main() {
 
       expect(await settings.importData(), isTrue);
       expect(ops.importCalled, isTrue);
-      expect(controller.selectedEvents, hasLength(1));
+      expect(home.history.events, hasLength(1));
     });
 
     test('importData imports the picked file and returns true', () async {
       final repository = MockDataRepository();
       final ops = MockFileOperations();
-      final (settings, controller) = _rig(
+      final (settings, home) = _rig(
         repository: repository,
         fileOperations: ops,
         pickFile: () async => '/tmp/backup.json',
@@ -212,11 +212,11 @@ void main() {
 
       expect(await settings.importData(), isTrue);
       expect(ops.importCalled, isTrue);
-      expect(controller.selectedEvents, hasLength(1));
+      expect(home.history.events, hasLength(1));
       expect(
         StatsViewModel(
-          history: controller.history,
-          appViewModel: controller.appViewModel,
+          history: home.history,
+          appViewModel: home.appViewModel,
         ).totalWashes,
         1,
       );
@@ -225,7 +225,7 @@ void main() {
     test('clearAllData keeps the history when the store wipe fails', () async {
       final repository = ThrowingClearRepository()
         ..events = [WashEvent(date: DateTime(2026, 7, 2))];
-      final (settings, controller) = _rig(
+      final (settings, home) = _rig(
         repository: repository,
         fileOperations: mockFileOps,
       );
@@ -233,7 +233,7 @@ void main() {
 
       await expectLater(settings.clearAllData(), throwsA(isA<Exception>()));
       // The UI must not show an empty calendar over data that still exists.
-      expect(controller.isWashDay(DateTime(2026, 7, 2)), isTrue);
+      expect(home.history.isWashDay(DateTime(2026, 7, 2)), isTrue);
     });
 
     test(
@@ -246,7 +246,7 @@ void main() {
             WashEvent(date: DateTime(2026, 7, 2)),
             WashEvent(date: future),
           ];
-        final (settings, controller) = _rig(
+        final (settings, home) = _rig(
           repository: repository,
           fileOperations: ops,
           pickFile: () async => '/tmp/future.json',
@@ -254,8 +254,8 @@ void main() {
         await Future<void>.delayed(Duration.zero);
 
         expect(await settings.importData(), isTrue);
-        expect(controller.selectedEvents, hasLength(1));
-        expect(controller.isWashDay(future), isFalse);
+        expect(home.history.events, hasLength(1));
+        expect(home.history.isWashDay(future), isFalse);
         expect(repository.events, hasLength(1));
       },
     );
@@ -266,7 +266,7 @@ void main() {
         final future = DateTime.now().add(const Duration(days: 30));
         final ops = MockFileOperations()
           ..importedEvents = [WashEvent(date: future)];
-        final (settings, controller) = _rig(
+        final (settings, home) = _rig(
           repository: MockDataRepository(),
           fileOperations: ops,
           pickFile: () async => '/tmp/all_future.json',
@@ -274,24 +274,24 @@ void main() {
         await Future<void>.delayed(Duration.zero);
 
         await expectLater(settings.importData(), throwsA(isA<Exception>()));
-        expect(controller.selectedEvents, isEmpty);
+        expect(home.history.events, isEmpty);
       },
     );
 
     test('importData rejects a backup with no usable dates', () async {
       final repository = MockDataRepository();
       final ops = MockFileOperations()..importedEvents = [];
-      final (settings, controller) = _rig(
+      final (settings, home) = _rig(
         repository: repository,
         fileOperations: ops,
         pickFile: () async => '/tmp/empty.json',
       );
       await Future<void>.delayed(Duration.zero);
-      controller.toggleWashDay(DateTime(2026, 7, 2));
+      home.toggleWashDay(DateTime(2026, 7, 2));
 
       await expectLater(settings.importData(), throwsA(isA<Exception>()));
       // A failed restore must leave the existing history untouched.
-      expect(controller.isWashDay(DateTime(2026, 7, 2)), isTrue);
+      expect(home.history.isWashDay(DateTime(2026, 7, 2)), isTrue);
     });
 
     test('enabling reminders asks for permission once and syncs', () async {
@@ -320,13 +320,13 @@ void main() {
 
     test('clearAllData resyncs the reminder with no prediction', () async {
       final reminders = FakeReminderService();
-      final (settings, controller) = _rig(
+      final (settings, home) = _rig(
         repository: MockDataRepository(),
         fileOperations: MockFileOperations(),
         reminderService: reminders,
       );
       await Future<void>.delayed(Duration.zero);
-      controller.toggleWashDay(DateTime(2026, 7, 2));
+      home.toggleWashDay(DateTime(2026, 7, 2));
       await Future<void>.delayed(Duration.zero);
 
       await settings.clearAllData();

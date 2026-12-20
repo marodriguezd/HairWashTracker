@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hair_wash_tracker/features/stats/stats_view_model.dart';
 import 'package:hair_wash_tracker/models/wash_event.dart';
-import 'package:hair_wash_tracker/providers/app_controller.dart';
+import 'package:hair_wash_tracker/features/home/home_view_model.dart';
 import 'package:hair_wash_tracker/data/repositories/preferences_repository.dart';
 import 'package:hair_wash_tracker/data/repositories/wash_repository.dart';
 import 'package:hair_wash_tracker/data/services/reminder_service.dart';
@@ -76,20 +76,20 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  group('AppController Tests', () {
+  group('HomeViewModel Tests', () {
     late MockDataRepository mockRepository;
-    late AppController controller;
+    late HomeViewModel home;
 
     setUp(() {
       mockRepository = MockDataRepository();
-      controller = AppController(repository: mockRepository);
+      home = HomeViewModel(repository: mockRepository);
     });
 
     test('Initial state loads correctly', () async {
       // Allow async initial loads to finish
       await Future<void>.delayed(Duration.zero);
       expect(mockRepository.loadCalled, isTrue);
-      expect(controller.selectedEvents, isEmpty);
+      expect(home.history.events, isEmpty);
     });
 
     test('toggleWashDay adds and removes wash events', () async {
@@ -97,16 +97,16 @@ void main() {
       final day = DateTime(2026, 7, 2);
 
       // Verify toggle wash day on
-      controller.toggleWashDay(day);
-      expect(controller.isWashDay(day), isTrue);
-      expect(controller.selectedEvents.length, 1);
+      home.toggleWashDay(day);
+      expect(home.history.isWashDay(day), isTrue);
+      expect(home.history.events.length, 1);
       expect(mockRepository.saveCalled, isTrue);
 
       // Verify toggle wash day off
       mockRepository.saveCalled = false;
-      controller.toggleWashDay(day);
-      expect(controller.isWashDay(day), isFalse);
-      expect(controller.selectedEvents, isEmpty);
+      home.toggleWashDay(day);
+      expect(home.history.isWashDay(day), isFalse);
+      expect(home.history.events, isEmpty);
       expect(mockRepository.saveCalled, isTrue);
     });
 
@@ -114,17 +114,17 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       final tomorrow = DateTime.now().add(const Duration(days: 1));
 
-      controller.toggleWashDay(tomorrow);
+      home.toggleWashDay(tomorrow);
 
       // A wash cannot be logged before it happens: no event, no save.
-      expect(controller.isWashDay(tomorrow), isFalse);
-      expect(controller.selectedEvents, isEmpty);
+      expect(home.history.isWashDay(tomorrow), isFalse);
+      expect(home.history.events, isEmpty);
       expect(mockRepository.saveCalled, isFalse);
 
       // Today itself stays toggleable.
       final today = DateTime.now();
-      controller.toggleWashDay(today);
-      expect(controller.isWashDay(today), isTrue);
+      home.toggleWashDay(today);
+      expect(home.history.isWashDay(today), isTrue);
       expect(mockRepository.saveCalled, isTrue);
     });
 
@@ -137,13 +137,13 @@ void main() {
       // repository instance while the app is backgrounded (audit A3).
       mockRepository.events = [WashEvent(date: widgetDay)];
 
-      await controller.refreshEventsFromStorage();
-      expect(controller.isWashDay(widgetDay), isTrue);
+      await home.refreshEventsFromStorage();
+      expect(home.history.isWashDay(widgetDay), isTrue);
 
       // The next in-app toggle must not silently drop the widget's day.
-      controller.toggleWashDay(inAppDay);
-      expect(controller.isWashDay(widgetDay), isTrue);
-      expect(controller.isWashDay(inAppDay), isTrue);
+      home.toggleWashDay(inAppDay);
+      expect(home.history.isWashDay(widgetDay), isTrue);
+      expect(home.history.isWashDay(inAppDay), isTrue);
       expect(mockRepository.events.length, 2);
     });
 
@@ -152,27 +152,27 @@ void main() {
       () async {
         await Future<void>.delayed(Duration.zero);
         final day = DateTime(2026, 7, 2);
-        controller.toggleWashDay(day);
+        home.toggleWashDay(day);
         mockRepository.saveCalled = false;
 
-        controller.setWashDetails(
+        home.setWashDetails(
           day,
           note: 'Felt light',
           products: ['Shampoo', 'Hair mask'],
         );
 
-        final event = controller.getEventsForDay(day).single;
+        final event = home.history.getEventsForDay(day).single;
         expect(event.date, DateTime(2026, 7, 2, 12));
         expect(event.note, 'Felt light');
         expect(event.products, ['Shampoo', 'Hair mask']);
-        expect(controller.hasWashDetails(day), isTrue);
+        expect(home.history.hasWashDetails(day), isTrue);
         expect(mockRepository.saveCalled, isTrue);
         expect(mockRepository.events.single.note, 'Felt light');
 
         // Clearing the fields clears the details, not the wash.
-        controller.setWashDetails(day, note: '  ', products: const []);
-        expect(controller.getEventsForDay(day).single.hasDetails, isFalse);
-        expect(controller.isWashDay(day), isTrue);
+        home.setWashDetails(day, note: '  ', products: const []);
+        expect(home.history.getEventsForDay(day).single.hasDetails, isFalse);
+        expect(home.history.isWashDay(day), isTrue);
       },
     );
 
@@ -180,10 +180,10 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       final day = DateTime(2026, 7, 2);
 
-      controller.setWashDetails(day, note: 'Felt light');
+      home.setWashDetails(day, note: 'Felt light');
 
-      expect(controller.isWashDay(day), isFalse);
-      expect(controller.selectedEvents, isEmpty);
+      expect(home.history.isWashDay(day), isFalse);
+      expect(home.history.events, isEmpty);
       expect(mockRepository.saveCalled, isFalse);
     });
 
@@ -193,44 +193,44 @@ void main() {
       // Seed a future event directly in the store: even then the editor
       // path must not touch it, matching the toggle's future block.
       mockRepository.events = [WashEvent(date: tomorrow)];
-      final seeded = AppController(repository: mockRepository);
+      final seeded = HomeViewModel(repository: mockRepository);
       await Future<void>.delayed(Duration.zero);
       mockRepository.saveCalled = false;
 
       seeded.setWashDetails(tomorrow, note: 'Too soon');
 
-      expect(seeded.getEventsForDay(tomorrow).single.note, isNull);
+      expect(seeded.history.getEventsForDay(tomorrow).single.note, isNull);
       expect(mockRepository.saveCalled, isFalse);
       seeded.dispose();
     });
 
     test('Month navigation works', () {
-      final initialDate = controller.focusedDay;
-      controller.nextMonth();
-      expect(controller.focusedDay.month, (initialDate.month % 12) + 1);
+      final initialDate = home.history.focusedDay;
+      home.history.nextMonth();
+      expect(home.history.focusedDay.month, (initialDate.month % 12) + 1);
 
-      controller.previousMonth();
-      expect(controller.focusedDay.month, initialDate.month);
+      home.history.previousMonth();
+      expect(home.history.focusedDay.month, initialDate.month);
     });
 
     test('month navigation clamps the day instead of overflowing', () {
-      controller.setFocusedDay(DateTime(2026, 1, 31));
-      controller.nextMonth();
-      expect(controller.focusedDay, DateTime(2026, 2, 28, 12));
+      home.history.setFocusedDay(DateTime(2026, 1, 31));
+      home.history.nextMonth();
+      expect(home.history.focusedDay, DateTime(2026, 2, 28, 12));
 
-      controller.nextMonth();
-      expect(controller.focusedDay, DateTime(2026, 3, 28, 12));
+      home.history.nextMonth();
+      expect(home.history.focusedDay, DateTime(2026, 3, 28, 12));
 
-      controller.setFocusedDay(DateTime(2026, 3, 31));
-      controller.previousMonth();
-      expect(controller.focusedDay, DateTime(2026, 2, 28, 12));
+      home.history.setFocusedDay(DateTime(2026, 3, 31));
+      home.history.previousMonth();
+      expect(home.history.focusedDay, DateTime(2026, 2, 28, 12));
     });
 
     test('setFocusedDay keeps the focused day in the local-noon frame', () {
-      controller.setFocusedDay(DateTime.utc(2026, 7, 1));
+      home.history.setFocusedDay(DateTime.utc(2026, 7, 1));
 
-      expect(controller.focusedDay.isUtc, isFalse);
-      expect(controller.focusedDay, DateTime(2026, 7, 1, 12));
+      expect(home.history.focusedDay.isUtc, isFalse);
+      expect(home.history.focusedDay, DateTime(2026, 7, 1, 12));
     });
 
     test('duplicate days from storage collapse into one event', () async {
@@ -240,12 +240,12 @@ void main() {
           WashEvent(date: DateTime(2026, 7, 2, 20)),
           WashEvent(date: DateTime(2026, 7, 5)),
         ];
-      final deduped = AppController(repository: repository);
+      final deduped = HomeViewModel(repository: repository);
 
       await Future<void>.delayed(Duration.zero);
 
-      expect(deduped.selectedEvents, hasLength(2));
-      expect(deduped.isWashDay(DateTime(2026, 7, 2)), isTrue);
+      expect(deduped.history.events, hasLength(2));
+      expect(deduped.history.isWashDay(DateTime(2026, 7, 2)), isTrue);
       final stats = StatsViewModel(
         history: deduped.history,
         appViewModel: deduped.appViewModel,
@@ -257,7 +257,7 @@ void main() {
       'toggling a wash day resyncs the reminder with the new prediction',
       () async {
         final reminders = FakeReminderService();
-        final withReminders = AppController(
+        final withReminders = HomeViewModel(
           repository: MockDataRepository(),
           reminderService: reminders,
         );

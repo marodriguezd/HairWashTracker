@@ -22,8 +22,8 @@ typedef FilePickerCallback = Future<String?> Function();
 /// Theme and language state itself lives in [AppViewModel]; this
 /// ViewModel only forwards the page's changes to it. Reminder settings
 /// are owned here and persisted through [PreferencesRepository]; the
-/// schedule derived from them is not — it belongs to the history owner
-/// (today AppController), which re-derives it from the persisted values
+/// schedule derived from them is not — it belongs to the home feature
+/// (its HomeViewModel), which re-derives it from the persisted values
 /// whenever [onReminderSettingsChanged] fires. Data management writes
 /// through [WashRepository], the source of truth for the history, and
 /// then asks the history owner to reload through [onHistoryChanged], so

@@ -2,8 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:table_calendar/table_calendar.dart';
 
+import '../../features/home/home_view_model.dart';
 import '../../models/wash_event.dart';
-import '../../providers/app_controller.dart';
+import '../../providers/wash_history.dart';
 import '../../utils/app_theme.dart';
 import '../../utils/haptics.dart';
 import 'wash_day_editor_sheet.dart';
@@ -104,13 +105,14 @@ class CalendarWidget extends StatelessWidget {
     final firstDay = DateTime(2015, 1, 1, 12);
     final lastDay = DateTime(now.year + 5, 12, 31, 12);
 
-    return Consumer<AppController>(
-      builder: (context, controller, child) {
+    return Consumer<WashHistory>(
+      builder: (context, history, child) {
+        final home = context.read<HomeViewModel>();
         return TableCalendar<WashEvent>(
           firstDay: firstDay,
           lastDay: lastDay,
-          focusedDay: controller.focusedDay,
-          eventLoader: controller.getEventsForDay,
+          focusedDay: history.focusedDay,
+          eventLoader: history.getEventsForDay,
           calendarFormat: CalendarFormat.month,
           // TableCalendar formats its header and weekday labels with intl;
           // without this it stays in English inside a localized UI.
@@ -136,8 +138,8 @@ class CalendarWidget extends StatelessWidget {
           ),
           onDaySelected: (selectedDay, focusedDay) {
             Haptics.selectionHaptic();
-            controller.toggleWashDay(selectedDay);
-            controller.setFocusedDay(focusedDay);
+            home.toggleWashDay(selectedDay);
+            history.setFocusedDay(focusedDay);
           },
           onDayLongPressed: (day, focusedDay) {
             // Future days have nothing to edit: a wash cannot be logged
@@ -147,7 +149,7 @@ class CalendarWidget extends StatelessWidget {
           },
           onPageChanged: (focusedDay) {
             Haptics.lightHaptic();
-            controller.setFocusedDay(focusedDay);
+            history.setFocusedDay(focusedDay);
           },
           daysOfWeekStyle: DaysOfWeekStyle(
             weekdayStyle: Theme.of(context).textTheme.bodySmall!.copyWith(
@@ -174,8 +176,8 @@ class CalendarWidget extends StatelessWidget {
           ),
           calendarBuilders: CalendarBuilders(
             todayBuilder: (context, day, focusedDay) {
-              final isWash = controller.isWashDay(day);
-              final isPredicted = !isWash && controller.isPredictedWashDay(day);
+              final isWash = history.isWashDay(day);
+              final isPredicted = !isWash && history.isPredictedWashDay(day);
               return _dayCell(
                 context,
                 day,
@@ -191,11 +193,11 @@ class CalendarWidget extends StatelessWidget {
                 overlaySize: isPredicted ? dayCellSize - 4 : 0,
                 overlayStroke: 1.2,
                 bold: true,
-                showDetailsDot: isWash && controller.hasWashDetails(day),
+                showDetailsDot: isWash && history.hasWashDetails(day),
               );
             },
             defaultBuilder: (context, day, focusedDay) {
-              if (controller.isWashDay(day)) {
+              if (history.isWashDay(day)) {
                 return _dayCell(
                   context,
                   day,
@@ -203,11 +205,11 @@ class CalendarWidget extends StatelessWidget {
                   background: colorScheme.primary,
                   textColor: colorScheme.onPrimary,
                   bold: true,
-                  showDetailsDot: controller.hasWashDetails(day),
+                  showDetailsDot: history.hasWashDetails(day),
                 );
               }
 
-              if (controller.isPredictedWashDay(day)) {
+              if (history.isPredictedWashDay(day)) {
                 return _dayCell(
                   context,
                   day,
@@ -220,8 +222,8 @@ class CalendarWidget extends StatelessWidget {
               return null;
             },
             selectedBuilder: (context, day, focusedDay) {
-              final isWash = controller.isWashDay(day);
-              final isPredicted = !isWash && controller.isPredictedWashDay(day);
+              final isWash = history.isWashDay(day);
+              final isPredicted = !isWash && history.isPredictedWashDay(day);
               return _dayCell(
                 context,
                 day,
@@ -240,7 +242,7 @@ class CalendarWidget extends StatelessWidget {
                 overlaySize: isPredicted ? dayCellSize : 0,
                 overlayStroke: 1.2,
                 bold: true,
-                showDetailsDot: isWash && controller.hasWashDetails(day),
+                showDetailsDot: isWash && history.hasWashDetails(day),
               );
             },
           ),

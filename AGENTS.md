@@ -22,7 +22,7 @@ It runs, in order: `dart format --output=none --set-exit-if-changed lib test`, `
 |---|---|
 | Prediction: civil-day intervals, outlier winsorizing, forward roll, weekday shift ≤ `min(2, floor(interval × 0.5))`, noon re-anchoring | `test/wash_predictive_model_test.dart` |
 | Statistics and the streak contract (gap ≤ rounded adaptive interval + 1 grace day, raw gaps) | `test/statistics_calculator_test.dart` |
-| One wash per civil day; toggle and future-day block; persistence round-trip and legacy-list migration; startup resilience | `test/app_controller_test.dart` |
+| One wash per civil day; toggle and future-day block; persistence round-trip and legacy-list migration; startup resilience | `test/home_view_model_test.dart` |
 | Details live/die with their date; backup schema v2 out, v1 + bare-list + CSV in; corrupt store quarantined, never silently emptied | `test/services_test.dart` |
 | Reminder: at most one, inexact, on the predicted day, only when enabled; preference persistence and migration | `test/reminder_test.dart` (delivery on a device: §5) |
 | Widget and shortcut share the app's use case; composed labels and raw dates published together; prediction never recomputed natively | `test/widget_sync_test.dart` (on a device: §5) |

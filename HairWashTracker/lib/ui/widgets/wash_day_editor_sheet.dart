@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
-import '../../providers/app_controller.dart';
+import '../../app/app_view_model.dart';
+import '../../features/home/home_view_model.dart';
+import '../../providers/wash_history.dart';
 import '../../utils/app_theme.dart';
 import '../../utils/haptics.dart';
 import 'confirmation_dialog.dart';
@@ -45,9 +47,9 @@ class _WashDayEditorSheetState extends State<WashDayEditorSheet> {
   @override
   void initState() {
     super.initState();
-    final controller = context.read<AppController>();
-    _isWash = controller.isWashDay(widget.day);
-    final events = controller.getEventsForDay(widget.day);
+    final history = context.read<WashHistory>();
+    _isWash = history.isWashDay(widget.day);
+    final events = history.getEventsForDay(widget.day);
     final event = events.isEmpty ? null : events.first;
     _noteController = TextEditingController(text: event?.note ?? '');
     _productsController = TextEditingController(
@@ -72,14 +74,14 @@ class _WashDayEditorSheetState extends State<WashDayEditorSheet> {
     ];
   }
 
-  void _markAsWash(AppController controller) {
+  void _markAsWash(HomeViewModel home) {
     Haptics.selectionHaptic();
-    controller.toggleWashDay(widget.day);
+    home.toggleWashDay(widget.day);
     setState(() => _isWash = true);
   }
 
-  void _save(AppController controller) {
-    controller.setWashDetails(
+  void _save(HomeViewModel home) {
+    home.setWashDetails(
       widget.day,
       note: _noteController.text,
       products: _parseProducts(_productsController.text),
@@ -88,16 +90,16 @@ class _WashDayEditorSheetState extends State<WashDayEditorSheet> {
     Navigator.of(context).pop();
   }
 
-  void _removeWash(AppController controller) {
+  void _removeWash(HomeViewModel home, AppViewModel app) {
     final navigator = Navigator.of(context);
     showDialog<void>(
       context: context,
       builder: (_) => ConfirmationDialog(
-        title: controller.tr('dayRemoveWash'),
-        content: controller.tr('dayRemoveWashMsg'),
-        confirmText: controller.tr('dayRemoveWash'),
+        title: app.tr('dayRemoveWash'),
+        content: app.tr('dayRemoveWashMsg'),
+        confirmText: app.tr('dayRemoveWash'),
         onConfirm: () {
-          controller.toggleWashDay(widget.day);
+          home.toggleWashDay(widget.day);
           navigator.pop();
         },
       ),
@@ -107,10 +109,12 @@ class _WashDayEditorSheetState extends State<WashDayEditorSheet> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final controller = context.watch<AppController>();
+    final home = context.read<HomeViewModel>();
+    final app = context.watch<AppViewModel>();
+    final history = context.watch<WashHistory>();
     // The wash can disappear under the sheet (e.g. toggled from elsewhere);
-    // trust the controller over the copy captured when the sheet opened.
-    final isWash = _isWash && controller.isWashDay(widget.day);
+    // trust the history store over the copy captured when the sheet opened.
+    final isWash = _isWash && history.isWashDay(widget.day);
     final title = DateFormat.yMMMMEEEEd(
       Localizations.localeOf(context).toLanguageTag(),
     ).format(widget.day);
@@ -142,8 +146,8 @@ class _WashDayEditorSheetState extends State<WashDayEditorSheet> {
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton.tonal(
-                    onPressed: () => _markAsWash(controller),
-                    child: Text(controller.tr('dayMarkWash')),
+                    onPressed: () => _markAsWash(home),
+                    child: Text(app.tr('dayMarkWash')),
                   ),
                 )
               else ...[
@@ -154,8 +158,8 @@ class _WashDayEditorSheetState extends State<WashDayEditorSheet> {
                   maxLength: 500,
                   textCapitalization: TextCapitalization.sentences,
                   decoration: InputDecoration(
-                    labelText: controller.tr('dayNote'),
-                    hintText: controller.tr('dayNoteHint'),
+                    labelText: app.tr('dayNote'),
+                    hintText: app.tr('dayNoteHint'),
                     border: const OutlineInputBorder(),
                   ),
                 ),
@@ -164,8 +168,8 @@ class _WashDayEditorSheetState extends State<WashDayEditorSheet> {
                   controller: _productsController,
                   textCapitalization: TextCapitalization.words,
                   decoration: InputDecoration(
-                    labelText: controller.tr('dayProducts'),
-                    hintText: controller.tr('dayProductsHint'),
+                    labelText: app.tr('dayProducts'),
+                    hintText: app.tr('dayProductsHint'),
                     border: const OutlineInputBorder(),
                   ),
                 ),
@@ -173,16 +177,16 @@ class _WashDayEditorSheetState extends State<WashDayEditorSheet> {
                 Row(
                   children: [
                     TextButton(
-                      onPressed: () => _removeWash(controller),
+                      onPressed: () => _removeWash(home, app),
                       style: TextButton.styleFrom(
                         foregroundColor: colorScheme.error,
                       ),
-                      child: Text(controller.tr('dayRemoveWash')),
+                      child: Text(app.tr('dayRemoveWash')),
                     ),
                     const Spacer(),
                     FilledButton(
-                      onPressed: () => _save(controller),
-                      child: Text(controller.tr('daySave')),
+                      onPressed: () => _save(home),
+                      child: Text(app.tr('daySave')),
                     ),
                   ],
                 ),

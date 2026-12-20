@@ -4,9 +4,9 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:hair_wash_tracker/app/app_view_model.dart';
+import 'package:hair_wash_tracker/features/home/home_view_model.dart';
 import 'package:hair_wash_tracker/features/settings/settings_view_model.dart';
 import 'package:hair_wash_tracker/features/stats/stats_view_model.dart';
-import 'package:hair_wash_tracker/providers/app_controller.dart';
 import 'package:hair_wash_tracker/providers/wash_history.dart';
 import 'package:hair_wash_tracker/data/repositories/preferences_repository.dart';
 import 'package:hair_wash_tracker/data/repositories/wash_repository.dart';
@@ -43,9 +43,9 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // The composition root: shell state first, then the shared history
-    // store, then the history owner (which listens to the shell and
-    // forwards the store's changes), then the settings feature (which
-    // writes through the repository and asks the history owner to
+    // store, then the home feature (which owns the orchestration around
+    // the store and listens to the shell), then the settings feature
+    // (which writes through the repository and asks the home feature to
     // reload or re-derive the reminder through the two callbacks) and
     // the stats feature (which reads the store and the shell).
     return MultiProvider(
@@ -55,8 +55,8 @@ class MyApp extends StatelessWidget {
               AppViewModel(preferencesRepository: PreferencesRepository()),
         ),
         ChangeNotifierProvider<WashHistory>(create: (_) => WashHistory()),
-        ChangeNotifierProvider<AppController>(
-          create: (context) => AppController(
+        ChangeNotifierProvider<HomeViewModel>(
+          create: (context) => HomeViewModel(
             repository: WashRepository(),
             preferencesRepository: PreferencesRepository(),
             appViewModel: context.read<AppViewModel>(),
@@ -68,15 +68,15 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider<SettingsViewModel>(
           create: (context) {
-            final controller = context.read<AppController>();
+            final home = context.read<HomeViewModel>();
             return SettingsViewModel(
               repository: WashRepository(),
               fileOperations: FileOperationsService(),
               appViewModel: context.read<AppViewModel>(),
               preferencesRepository: PreferencesRepository(),
               reminderService: ReminderService(),
-              onHistoryChanged: controller.refreshEventsFromStorage,
-              onReminderSettingsChanged: controller.resyncReminder,
+              onHistoryChanged: home.refreshEventsFromStorage,
+              onReminderSettingsChanged: home.resyncReminder,
             );
           },
         ),
