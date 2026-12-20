@@ -27,15 +27,23 @@ class EmptyState extends StatelessWidget {
   /// Creates the empty state for a history without any wash.
   factory EmptyState.noWashes(BuildContext context, {VoidCallback? onAddWash}) {
     return EmptyState(
-      title: localizedOrFallback(context, 'emptyNoWashes', 'No Washes Yet'),
+      title: localizedOrFallback(
+        context,
+        (s) => s.emptyNoWashes,
+        'No Washes Yet',
+      ),
       message: localizedOrFallback(
         context,
-        'emptyNoWashesMsg',
+        (s) => s.emptyNoWashesMsg,
         'Start tracking your hair wash routine to see your progress here.',
       ),
       icon: Icons.water_drop_outlined,
       actionLabel: onAddWash != null
-          ? localizedOrFallback(context, 'emptyAddFirst', 'Add First Wash')
+          ? localizedOrFallback(
+              context,
+              (s) => s.emptyAddFirst,
+              'Add First Wash',
+            )
           : null,
       onAction: onAddWash,
     );

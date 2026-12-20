@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/app_localizations_generated.dart';
 import '../../utils/haptics.dart';
 import 'localized_text.dart';
 
@@ -24,12 +25,12 @@ class ConfirmationDialog extends StatelessWidget {
   /// renders blank.
   String _label(
     BuildContext context,
-    String key,
+    String Function(AppLocalizationsGenerated strings) select,
     String? override,
     String fallback,
   ) {
     if (override != null) return override;
-    return localizedOrFallback(context, key, fallback);
+    return localizedOrFallback(context, select, fallback);
   }
 
   @override
@@ -43,7 +44,9 @@ class ConfirmationDialog extends StatelessWidget {
             Haptics.lightHaptic();
             Navigator.of(context).pop();
           },
-          child: Text(_label(context, 'dlgCancel', cancelText, 'Cancel')),
+          child: Text(
+            _label(context, (s) => s.dlgCancel, cancelText, 'Cancel'),
+          ),
         ),
         FilledButton(
           style: FilledButton.styleFrom(
@@ -55,7 +58,9 @@ class ConfirmationDialog extends StatelessWidget {
             Navigator.of(context).pop();
             onConfirm();
           },
-          child: Text(_label(context, 'dlgDelete', confirmText, 'Delete')),
+          child: Text(
+            _label(context, (s) => s.dlgDelete, confirmText, 'Delete'),
+          ),
         ),
       ],
     );

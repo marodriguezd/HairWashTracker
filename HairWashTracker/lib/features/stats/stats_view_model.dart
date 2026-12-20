@@ -34,10 +34,6 @@ class StatsViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Localized string lookup for the effective UI language, delegated
-  /// to the [AppViewModel], which owns the language state.
-  String tr(String key) => _appViewModel.tr(key);
-
   /// The month the calendar is focused on; the month count below and
   /// its label follow it as the user navigates.
   DateTime get focusedDay => _history.focusedDay;

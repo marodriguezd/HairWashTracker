@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../app/app_view_model.dart';
 import '../../features/settings/settings_view_model.dart';
 import '../../l10n/app_localizations.dart';
+import '../../l10n/app_localizations_generated.dart';
 import '../../models/language_preference.dart';
 import '../../models/theme_preference.dart';
 import '../../utils/app_theme.dart';
@@ -24,22 +25,24 @@ class SettingsPage extends StatelessWidget {
   // A pure value mapping, so it is a switch expression: exhaustiveness
   // comes from the enum itself, and adding a preset without a label
   // becomes a compile error here instead of a silent fall-through.
-  static String presetLabel(AppPresetTheme preset, AppViewModel app) =>
-      switch (preset) {
-        AppPresetTheme.verdigris => app.tr('presetVerdigris'),
-        AppPresetTheme.mocha => app.tr('presetMocha'),
-        AppPresetTheme.blossom => app.tr('presetBlossom'),
-        AppPresetTheme.midnight => app.tr('presetMidnight'),
-        AppPresetTheme.dawn => app.tr('presetDawn'),
-        AppPresetTheme.twilight => app.tr('presetTwilight'),
-        AppPresetTheme.forest => app.tr('presetForest'),
-        AppPresetTheme.sunset => app.tr('presetSunset'),
-        AppPresetTheme.arctic => app.tr('presetArctic'),
-        AppPresetTheme.warmCoral => app.tr('presetWarmCoral'),
-        AppPresetTheme.lavenderMist => app.tr('presetLavender'),
-        AppPresetTheme.sageMist => app.tr('presetSage'),
-        AppPresetTheme.oceanBlue => app.tr('presetOcean'),
-      };
+  static String presetLabel(
+    AppPresetTheme preset,
+    AppLocalizationsGenerated strings,
+  ) => switch (preset) {
+    AppPresetTheme.verdigris => strings.presetVerdigris,
+    AppPresetTheme.mocha => strings.presetMocha,
+    AppPresetTheme.blossom => strings.presetBlossom,
+    AppPresetTheme.midnight => strings.presetMidnight,
+    AppPresetTheme.dawn => strings.presetDawn,
+    AppPresetTheme.twilight => strings.presetTwilight,
+    AppPresetTheme.forest => strings.presetForest,
+    AppPresetTheme.sunset => strings.presetSunset,
+    AppPresetTheme.arctic => strings.presetArctic,
+    AppPresetTheme.warmCoral => strings.presetWarmCoral,
+    AppPresetTheme.lavenderMist => strings.presetLavender,
+    AppPresetTheme.sageMist => strings.presetSage,
+    AppPresetTheme.oceanBlue => strings.presetOcean,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -48,6 +51,7 @@ class SettingsPage extends StatelessWidget {
     // reminder settings and forwards shell changes to the AppViewModel.
     final app = context.watch<AppViewModel>();
     final settings = context.watch<SettingsViewModel>();
+    final strings = AppLocalizationsGenerated.of(context)!;
     final Widget list = ListView(
       // Embedded, this list scrolls under the shell's floating
       // navigation island, so it needs extra room at the end for the
@@ -61,7 +65,7 @@ class SettingsPage extends StatelessWidget {
       ),
       children: [
         Text(
-          app.tr('setLanguage'),
+          strings.setLanguage,
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
             color: Theme.of(context).colorScheme.primary,
             fontWeight: FontWeight.w500,
@@ -73,7 +77,7 @@ class SettingsPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              app.tr('setLanguageDesc'),
+              strings.setLanguageDesc,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
@@ -85,7 +89,7 @@ class SettingsPage extends StatelessWidget {
               items: [
                 DropdownMenuItem(
                   value: LanguagePreference.auto,
-                  child: Text(app.tr('setLangAuto')),
+                  child: Text(strings.setLangAuto),
                 ),
                 ...AppLanguage.supported.map(
                   (lang) => DropdownMenuItem(
@@ -104,7 +108,7 @@ class SettingsPage extends StatelessWidget {
         ),
         const SizedBox(height: 32),
         Text(
-          app.tr('setAppearance'),
+          strings.setAppearance,
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
             color: Theme.of(context).colorScheme.primary,
             fontWeight: FontWeight.w500,
@@ -115,7 +119,7 @@ class SettingsPage extends StatelessWidget {
         const ThemeSwitch(),
         const SizedBox(height: 32),
         Text(
-          app.tr('setAccent'),
+          strings.setAccent,
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
             color: Theme.of(context).colorScheme.primary,
             fontWeight: FontWeight.w500,
@@ -129,8 +133,8 @@ class SettingsPage extends StatelessWidget {
             return Column(
               children: [
                 _AccentTile(
-                  title: app.tr('setAccentSystem'),
-                  subtitle: app.tr('setAccentSystemDesc'),
+                  title: strings.setAccentSystem,
+                  subtitle: strings.setAccentSystemDesc,
                   selected: app.useDynamicColor,
                   leading: Container(
                     width: 40,
@@ -157,7 +161,7 @@ class SettingsPage extends StatelessWidget {
                       !app.useDynamicColor && app.themePreset == preset;
                   final seed = AppTheme.getSeedColor(preset);
                   return _AccentTile(
-                    title: presetLabel(preset, app),
+                    title: presetLabel(preset, strings),
                     selected: selected,
                     leading: Container(
                       width: 40,
@@ -185,7 +189,7 @@ class SettingsPage extends StatelessWidget {
         ),
         const SizedBox(height: 32),
         Text(
-          app.tr('setReminders'),
+          strings.setReminders,
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
             color: Theme.of(context).colorScheme.primary,
             fontWeight: FontWeight.w500,
@@ -196,8 +200,8 @@ class SettingsPage extends StatelessWidget {
         Column(
           children: [
             SwitchListTile(
-              title: Text(app.tr('setReminderWashDay')),
-              subtitle: Text(app.tr('setReminderDesc')),
+              title: Text(strings.setReminderWashDay),
+              subtitle: Text(strings.setReminderDesc),
               value: settings.remindersEnabled,
               onChanged: (value) {
                 Haptics.selectionHaptic();
@@ -208,7 +212,7 @@ class SettingsPage extends StatelessWidget {
               const Divider(height: 1, indent: 16, endIndent: 16),
               ListTile(
                 leading: const Icon(Icons.schedule_outlined),
-                title: Text(app.tr('setReminderTime')),
+                title: Text(strings.setReminderTime),
                 trailing: Text(
                   settings.reminderTime.format(context),
                   style: Theme.of(context).textTheme.titleMedium,
@@ -239,7 +243,7 @@ class SettingsPage extends StatelessWidget {
 
     if (embed) return content;
     return Scaffold(
-      appBar: AppBar(title: Text(app.tr('navSettings'))),
+      appBar: AppBar(title: Text(strings.navSettings)),
       body: content,
     );
   }

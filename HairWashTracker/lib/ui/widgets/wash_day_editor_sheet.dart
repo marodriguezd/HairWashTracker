@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
-import '../../app/app_view_model.dart';
 import '../../features/home/home_view_model.dart';
+import '../../l10n/app_localizations_generated.dart';
 import '../../providers/wash_history.dart';
 import '../../utils/app_theme.dart';
 import '../../utils/haptics.dart';
@@ -90,14 +90,14 @@ class _WashDayEditorSheetState extends State<WashDayEditorSheet> {
     Navigator.of(context).pop();
   }
 
-  void _removeWash(HomeViewModel home, AppViewModel app) {
+  void _removeWash(HomeViewModel home, AppLocalizationsGenerated strings) {
     final navigator = Navigator.of(context);
     showDialog<void>(
       context: context,
       builder: (_) => ConfirmationDialog(
-        title: app.tr('dayRemoveWash'),
-        content: app.tr('dayRemoveWashMsg'),
-        confirmText: app.tr('dayRemoveWash'),
+        title: strings.dayRemoveWash,
+        content: strings.dayRemoveWashMsg,
+        confirmText: strings.dayRemoveWash,
         onConfirm: () {
           home.toggleWashDay(widget.day);
           navigator.pop();
@@ -110,7 +110,7 @@ class _WashDayEditorSheetState extends State<WashDayEditorSheet> {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final home = context.read<HomeViewModel>();
-    final app = context.watch<AppViewModel>();
+    final strings = AppLocalizationsGenerated.of(context)!;
     final history = context.watch<WashHistory>();
     // The wash can disappear under the sheet (e.g. toggled from elsewhere);
     // trust the history store over the copy captured when the sheet opened.
@@ -147,7 +147,7 @@ class _WashDayEditorSheetState extends State<WashDayEditorSheet> {
                   width: double.infinity,
                   child: FilledButton.tonal(
                     onPressed: () => _markAsWash(home),
-                    child: Text(app.tr('dayMarkWash')),
+                    child: Text(strings.dayMarkWash),
                   ),
                 )
               else ...[
@@ -158,8 +158,8 @@ class _WashDayEditorSheetState extends State<WashDayEditorSheet> {
                   maxLength: 500,
                   textCapitalization: TextCapitalization.sentences,
                   decoration: InputDecoration(
-                    labelText: app.tr('dayNote'),
-                    hintText: app.tr('dayNoteHint'),
+                    labelText: strings.dayNote,
+                    hintText: strings.dayNoteHint,
                     border: const OutlineInputBorder(),
                   ),
                 ),
@@ -168,8 +168,8 @@ class _WashDayEditorSheetState extends State<WashDayEditorSheet> {
                   controller: _productsController,
                   textCapitalization: TextCapitalization.words,
                   decoration: InputDecoration(
-                    labelText: app.tr('dayProducts'),
-                    hintText: app.tr('dayProductsHint'),
+                    labelText: strings.dayProducts,
+                    hintText: strings.dayProductsHint,
                     border: const OutlineInputBorder(),
                   ),
                 ),
@@ -177,16 +177,16 @@ class _WashDayEditorSheetState extends State<WashDayEditorSheet> {
                 Row(
                   children: [
                     TextButton(
-                      onPressed: () => _removeWash(home, app),
+                      onPressed: () => _removeWash(home, strings),
                       style: TextButton.styleFrom(
                         foregroundColor: colorScheme.error,
                       ),
-                      child: Text(app.tr('dayRemoveWash')),
+                      child: Text(strings.dayRemoveWash),
                     ),
                     const Spacer(),
                     FilledButton(
                       onPressed: () => _save(home),
-                      child: Text(app.tr('daySave')),
+                      child: Text(strings.daySave),
                     ),
                   ],
                 ),

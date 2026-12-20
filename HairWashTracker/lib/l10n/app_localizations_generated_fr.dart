@@ -213,12 +213,12 @@ class AppLocalizationsGeneratedFr extends AppLocalizationsGenerated {
   String get widgetYesterday => 'Hier';
 
   @override
-  String widgetDaysAgo(Object days) {
+  String widgetDaysAgo(int days) {
     return 'Il y a $days jours';
   }
 
   @override
-  String widgetInDays(Object days) {
+  String widgetInDays(int days) {
     return 'Dans $days jours';
   }
 
@@ -238,7 +238,7 @@ class AppLocalizationsGeneratedFr extends AppLocalizationsGenerated {
   String get statsDueTomorrow => 'Demain';
 
   @override
-  String statsDueInDays(Object days) {
+  String statsDueInDays(int days) {
     return 'Dans $days jours';
   }
 

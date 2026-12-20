@@ -5,6 +5,8 @@ import 'package:hair_wash_tracker/features/settings/settings_view_model.dart';
 import 'package:hair_wash_tracker/features/stats/stats_view_model.dart';
 import 'package:hair_wash_tracker/models/wash_event.dart';
 import 'package:hair_wash_tracker/features/home/home_view_model.dart';
+import 'package:hair_wash_tracker/l10n/app_localizations.dart';
+import 'package:hair_wash_tracker/l10n/app_localizations_generated.dart';
 import 'package:hair_wash_tracker/providers/wash_history.dart';
 import 'package:hair_wash_tracker/data/repositories/wash_repository.dart';
 import 'package:hair_wash_tracker/data/services/file_operations_service.dart';
@@ -93,7 +95,19 @@ Widget createTestApp({
       ),
       ChangeNotifierProvider<StatsViewModel>.value(value: _statsFor(home)),
     ],
-    child: MaterialApp(home: child ?? const HomePage()),
+    // The pages resolve their strings through the generated
+    // localizations, so the harness wires the delegates and the locale
+    // exactly like the composition root in main.dart does; without
+    // them the lookups would have nothing to resolve against.
+    child: MaterialApp(
+      locale: home.appViewModel.flutterLocale,
+      localizationsDelegates: [
+        ...GlobalMaterialLocalizations.delegates,
+        AppLocalizationsGenerated.delegate,
+      ],
+      supportedLocales: AppLanguage.supported.map((l) => l.locale).toList(),
+      home: child ?? const HomePage(),
+    ),
   );
 }
 

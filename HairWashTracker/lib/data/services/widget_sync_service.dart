@@ -1,8 +1,9 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart' show WidgetsFlutterBinding;
+import 'package:flutter/widgets.dart' show Locale, WidgetsFlutterBinding;
 import 'package:home_widget/home_widget.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../l10n/app_localizations_generated.dart';
 import '../../models/language_preference.dart';
 import '../../models/wash_event.dart';
 import '../../utils/wash_predictive_model.dart';
@@ -39,26 +40,44 @@ class WidgetSnapshot {
 String _lastWashLabel(
   DateTime? lastWash,
   DateTime now,
-  String Function(String key) tr,
+  AppLocalizationsGenerated strings,
 ) {
-  if (lastWash == null) return tr('widgetNoWashes');
+  if (lastWash == null) return strings.widgetNoWashes;
   final days = civilDayDiff(lastWash, now);
-  if (days <= 0) return tr('statsDueToday');
-  if (days == 1) return tr('widgetYesterday');
-  return tr('widgetDaysAgo').replaceAll('{days}', '$days');
+  if (days <= 0) return strings.statsDueToday;
+  if (days == 1) return strings.widgetYesterday;
+  return strings.widgetDaysAgo(days);
 }
 
 String _nextWashLabel(
   DateTime? nextWash,
   DateTime now,
-  String Function(String key) tr,
+  AppLocalizationsGenerated strings,
 ) {
-  if (nextWash == null) return tr('statsKeepLogging');
+  if (nextWash == null) return strings.statsKeepLogging;
   final days = civilDayDiff(now, nextWash);
-  if (days <= 0) return tr('statsDueToday');
-  if (days == 1) return tr('statsDueTomorrow');
-  return tr('widgetInDays').replaceAll('{days}', '$days');
+  if (days <= 0) return strings.statsDueToday;
+  if (days == 1) return strings.statsDueTomorrow;
+  return strings.widgetInDays(days);
 }
+
+/// Count the raw `{days}` templates below are recovered with.
+///
+/// The generated getters only expose the formatted string, never the
+/// raw message, so a template is recovered by formatting it with this
+/// sentinel count and swapping the sentinel back for the `{days}`
+/// token the Android provider substitutes into. The swap is exact:
+/// the sentinel's digits occur in no translation (the phrases carry
+/// no digits of their own).
+const int _templateSentinel = 987654321;
+
+String _daysAgoTemplate(AppLocalizationsGenerated strings) => strings
+    .widgetDaysAgo(_templateSentinel)
+    .replaceAll('$_templateSentinel', '{days}');
+
+String _inDaysTemplate(AppLocalizationsGenerated strings) => strings
+    .widgetInDays(_templateSentinel)
+    .replaceAll('$_templateSentinel', '{days}');
 
 /// Derives the widget snapshot for [events] as of [now].
 ///
@@ -68,7 +87,7 @@ String _nextWashLabel(
 WidgetSnapshot computeWidgetSnapshot(
   List<WashEvent> events, {
   required DateTime now,
-  required String Function(String key) tr,
+  required AppLocalizationsGenerated strings,
 }) {
   DateTime? lastWash;
   for (final event in events) {
@@ -91,20 +110,20 @@ WidgetSnapshot computeWidgetSnapshot(
       // so an erased history cannot leave a stale date behind.
       'last_wash_iso': lastWash?.toIso8601String(),
       'next_wash_iso': nextWash?.toIso8601String(),
-      'last_wash_label': _lastWashLabel(lastWash, now, tr),
-      'next_wash_label': _nextWashLabel(nextWash, now, tr),
+      'last_wash_label': _lastWashLabel(lastWash, now, strings),
+      'next_wash_label': _nextWashLabel(nextWash, now, strings),
       'washed_today': washedToday,
-      'label_last_wash': tr('widgetLastWash'),
-      'label_next_wash': tr('widgetNextWash'),
-      'wash_today_text': tr('widgetWashToday'),
-      'washed_today_text': tr('widgetWashedToday'),
-      'today_text': tr('statsDueToday'),
-      'yesterday_text': tr('widgetYesterday'),
-      'tomorrow_text': tr('statsDueTomorrow'),
-      'days_ago_template': tr('widgetDaysAgo'),
-      'in_days_template': tr('widgetInDays'),
-      'no_washes_text': tr('widgetNoWashes'),
-      'next_none_text': tr('statsKeepLogging'),
+      'label_last_wash': strings.widgetLastWash,
+      'label_next_wash': strings.widgetNextWash,
+      'wash_today_text': strings.widgetWashToday,
+      'washed_today_text': strings.widgetWashedToday,
+      'today_text': strings.statsDueToday,
+      'yesterday_text': strings.widgetYesterday,
+      'tomorrow_text': strings.statsDueTomorrow,
+      'days_ago_template': _daysAgoTemplate(strings),
+      'in_days_template': _inDaysTemplate(strings),
+      'no_washes_text': strings.widgetNoWashes,
+      'next_none_text': strings.statsKeepLogging,
     },
   );
 }
@@ -147,7 +166,7 @@ Future<void> toggleWashTodayViaRepository({
   await repository.saveWashEvents(toggled);
   await widgetSync.syncWidget(
     events: toggled,
-    tr: (key) => AppLocalizations.stringFor(languageCode, key),
+    strings: lookupAppLocalizationsGenerated(Locale(languageCode)),
     now: now,
   );
 }
@@ -201,7 +220,7 @@ abstract class IWidgetSyncService {
   /// redraw the widget.
   Future<void> syncWidget({
     required List<WashEvent> events,
-    required String Function(String key) tr,
+    required AppLocalizationsGenerated strings,
     DateTime? now,
   });
 }
@@ -222,13 +241,13 @@ class WidgetSyncService implements IWidgetSyncService {
   @override
   Future<void> syncWidget({
     required List<WashEvent> events,
-    required String Function(String key) tr,
+    required AppLocalizationsGenerated strings,
     DateTime? now,
   }) async {
     final snapshot = computeWidgetSnapshot(
       events,
       now: now ?? DateTime.now(),
-      tr: tr,
+      strings: strings,
     );
     await _gateway.saveData(snapshot.data);
     await _gateway.requestUpdate();
