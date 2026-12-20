@@ -52,3 +52,13 @@ Each pin carries its reason as a comment in `pubspec.yaml`; `pubspec.lock` is co
 ## 5. What machines cannot check
 
 Verify on a real device before calling these done: notification delivery (including after reboot), widget placement and its day/night rendering and midnight rollover with the app closed, the widget's wash-today button with the app closed, launcher-shortcut cold start, haptics/dynamic color/predictive back/share sheet on hardware. Release signing secrets live only in GitHub Secrets; losing the keystore loses update continuity — custody is the owner's.
+
+## 6. Project skill set
+
+The set under `skills/` (at the repository root) is part of this project, not an external extra (provenance and pins: `skills/PROVENANCE.md`). Apply it as standing practice, continuously:
+
+- Flutter and Dart work: `flutter-add-widget-test`, `flutter-apply-architecture-best-practices`, `flutter-build-responsive-layout`, `flutter-fix-layout-issues`, `flutter-implement-json-serialization`, `flutter-setup-localization`, `flutter-animations`, `dart-use-pattern-matching`, `dart-run-static-analysis`.
+- Material 3 Expressive UI: `material-expressive-skill`, checked against this project's own design system — where it and the house system disagree, the house system wins.
+- Frosted Glass: `hairwashtracker-frosted-glass` is this app's own glass reference, authored from its implementation; it adapts Project Mountain's house line under this repo's constraints (above all: no `BoxShadow`).
+
+Update the set by re-vendoring from upstream and bumping the revision in `skills/PROVENANCE.md`; never edit a vendored skill in place. Local adaptations belong in this file or in a project-owned skill under a different name. The set lives outside the Flutter package (`HairWashTracker/`), so the analyzer never sees it and no exclusion is needed in `analysis_options.yaml`.
