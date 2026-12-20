@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../../providers/app_controller.dart';
+import '../../app/app_view_model.dart';
+import '../../features/settings/settings_view_model.dart';
 import '../../utils/app_theme.dart';
 import '../../utils/haptics.dart';
 import 'app_snack_bar.dart';
@@ -29,7 +30,9 @@ class DataManagementSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final strings = Provider.of<AppController>(context);
+    // Strings follow the shell's language; the actions belong to the
+    // settings feature's ViewModel.
+    final strings = Provider.of<AppViewModel>(context);
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -93,72 +96,67 @@ class DataManagementSheet extends StatelessWidget {
   }
 
   Future<void> _handleImport(BuildContext context) async {
-    final controller = context.read<AppController>();
+    final settings = context.read<SettingsViewModel>();
+    final strings = context.read<AppViewModel>();
     // The sheet closes immediately, so its context is unmounted before the
     // async work finishes; messenger must be captured first or the
     // confirmation snackbar would be silently dropped.
     final messenger = ScaffoldMessenger.of(context);
     Navigator.pop(context);
     try {
-      final imported = await controller.importData();
+      final imported = await settings.importData();
       // Dismissing the picker is not an import: report nothing.
       if (!imported) return;
       Haptics.successHaptic();
-      showAppSnackBar(messenger, controller.tr('msgImported'));
+      showAppSnackBar(messenger, strings.tr('msgImported'));
     } catch (e) {
       // The raw exception is diagnostics, not UI copy: the user gets the
       // localized generic message, the detail stays in the log.
       debugPrint('Error importing data: $e');
       Haptics.errorHaptic();
-      showAppSnackBar(
-        messenger,
-        controller.tr('msgImportError'),
-        isError: true,
-      );
+      showAppSnackBar(messenger, strings.tr('msgImportError'), isError: true);
     }
   }
 
   Future<void> _handleExport(BuildContext context) async {
-    final controller = context.read<AppController>();
+    final settings = context.read<SettingsViewModel>();
+    final strings = context.read<AppViewModel>();
     final messenger = ScaffoldMessenger.of(context);
     Navigator.pop(context);
     try {
-      await controller.exportData();
+      await settings.exportData();
       Haptics.successHaptic();
-      showAppSnackBar(messenger, controller.tr('msgExported'));
+      showAppSnackBar(messenger, strings.tr('msgExported'));
     } catch (e) {
       debugPrint('Error exporting data: $e');
       Haptics.errorHaptic();
-      showAppSnackBar(
-        messenger,
-        controller.tr('msgExportError'),
-        isError: true,
-      );
+      showAppSnackBar(messenger, strings.tr('msgExportError'), isError: true);
     }
   }
 
   void _handleClearData(BuildContext context) {
-    final controller = context.read<AppController>();
+    final settings = context.read<SettingsViewModel>();
+    final strings = context.read<AppViewModel>();
     final messenger = ScaffoldMessenger.of(context);
     final navigatorContext = Navigator.of(context).context;
     Navigator.pop(context);
     showDialog<void>(
       context: navigatorContext,
       builder: (_) => ConfirmationDialog(
-        title: controller.tr('dataClearTitle'),
-        content: controller.tr('dataClearMsg'),
-        confirmText: controller.tr('dataClearConfirm'),
+        title: strings.tr('dataClearTitle'),
+        content: strings.tr('dataClearMsg'),
+        confirmText: strings.tr('dataClearConfirm'),
         onConfirm: () async {
           try {
-            await controller.clearAllData();
+            await settings.clearAllData();
             Haptics.heavyHaptic();
-            showAppSnackBar(messenger, controller.tr('msgCleared'));
+            showAppSnackBar(messenger, strings.tr('msgCleared'));
           } catch (e) {
             debugPrint('Error clearing data: $e');
             Haptics.errorHaptic();
             showAppSnackBar(
               messenger,
-              controller.tr('msgClearError'),
+              strings.tr('msgClearError'),
               isError: true,
             );
           }

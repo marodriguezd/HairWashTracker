@@ -1,15 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart';
-import 'package:file_picker/file_picker.dart';
 
+import '../app/app_view_model.dart';
 import '../models/wash_event.dart';
-import '../models/theme_preference.dart';
-import '../models/language_preference.dart';
-import '../models/reminder_preference.dart';
-import '../l10n/app_localizations.dart';
 import '../data/repositories/preferences_repository.dart';
 import '../data/repositories/wash_repository.dart';
-import '../data/services/file_operations_service.dart';
 import '../data/services/reminder_service.dart';
 import '../data/services/shortcut_service.dart';
 import '../data/services/widget_sync_service.dart';
@@ -18,19 +12,24 @@ import '../utils/statistics_calculator.dart';
 import '../utils/wash_predictive_model.dart';
 import '../models/prediction_result.dart';
 
-/// Resolves the user's picked backup file, or `null` when the picker was
-/// dismissed. Injectable so the cancelled-import path stays testable without
-/// driving the native picker.
-typedef FilePickerCallback = Future<String?> Function();
-
 class AppController extends ChangeNotifier {
   final WashRepository _repository;
   final PreferencesRepository _preferences;
-  final IFileOperations _fileOperations;
+  final AppViewModel _appViewModel;
+
+  /// Whether this controller created its [AppViewModel] (no instance was
+  /// injected) and therefore disposes it; an injected one belongs to the
+  /// provider tree that created it.
+  final bool _ownsAppViewModel;
   final IReminderService? _reminders;
   final IWidgetSyncService? _widgetSync;
   final IShortcutService? _shortcuts;
-  final FilePickerCallback? _pickFile;
+
+  /// The effective language the reminder, widget and shortcut texts were
+  /// last published in. Compared against the shell's current language on
+  /// every shell change so only an actual language change republishes
+  /// them (audit finding A5).
+  String? _lastSyncedLanguage;
   bool _initialized = false;
   bool _pendingWashTodayShortcut = false;
 
@@ -46,12 +45,6 @@ class AppController extends ChangeNotifier {
 
   List<WashEvent> _selectedEvents = [];
   DateTime _focusedDay = DateTime.now();
-  AppThemeMode _themeMode = AppThemeMode.system;
-  AppPresetTheme _themePreset = AppPresetTheme.verdigris;
-  String _languageCode = LanguagePreference.auto;
-  bool _useDynamicColor = false;
-  bool _remindersEnabled = false;
-  int _reminderTimeMinutes = ReminderPreference.defaultTimeMinutes;
   bool _disposed = false;
 
   // The calendar renders ~42 cells per frame and the stats page reads the
@@ -64,19 +57,27 @@ class AppController extends ChangeNotifier {
 
   AppController({
     required this._repository,
-    required this._fileOperations,
     PreferencesRepository? preferencesRepository,
+    AppViewModel? appViewModel,
     IReminderService? reminderService,
     IWidgetSyncService? widgetSyncService,
     IShortcutService? shortcutService,
-    this._pickFile,
   }) : _preferences = preferencesRepository ?? PreferencesRepository(),
+       _appViewModel =
+           appViewModel ??
+           AppViewModel(preferencesRepository: preferencesRepository),
+       _ownsAppViewModel = appViewModel == null,
        _reminders = reminderService,
        _widgetSync = widgetSyncService,
        _shortcuts = shortcutService {
+    _appViewModel.addListener(_onAppStateChanged);
     _registerShortcutHandler();
     _initialize();
   }
+
+  /// The app shell's ViewModel: theme and language state, owned by the
+  /// provider tree when injected, by this controller otherwise.
+  AppViewModel get appViewModel => _appViewModel;
 
   /// Runs a best-effort side effect — a preference write, a platform
   /// sync — logging a failure instead of propagating it: the in-memory
@@ -97,64 +98,35 @@ class AppController extends ChangeNotifier {
 
   List<WashEvent> get selectedEvents => List.unmodifiable(_selectedEvents);
   DateTime get focusedDay => _focusedDay;
-  AppThemeMode get themeMode => _themeMode;
-  AppPresetTheme get themePreset => _themePreset;
 
-  /// Stored language value: `'auto'` or a supported language code.
-  String get languageCode => _languageCode;
+  /// Localized string lookup for the effective UI language, delegated to
+  /// the [AppViewModel], which owns the language state.
+  String tr(String key) => _appViewModel.tr(key);
 
-  /// Effective UI language code after resolving `'auto'` from the OS locale.
-  String get effectiveLanguageCode {
-    if (_languageCode != LanguagePreference.auto) return _languageCode;
-    try {
-      final locale = WidgetsBinding.instance.platformDispatcher.locale;
-      return AppLocalizations.systemDefaultCode(
-        locale.languageCode,
-        locale.scriptCode,
-        locale.countryCode,
-      );
-    } catch (e) {
-      return 'en';
-    }
-  }
-
-  Locale get flutterLocale => Locale(effectiveLanguageCode);
-
-  /// Localized string lookup for the effective UI language.
-  String tr(String key) =>
-      AppLocalizations.stringFor(effectiveLanguageCode, key);
-
-  Future<void> setLanguageCode(String code) async {
-    _languageCode = _normalizeLanguage(code);
-    await _guarded(
-      () => _preferences.setLanguageCode(_languageCode),
-      'Error saving language',
-    );
+  /// Reacts to app-shell changes (theme, language) from the [AppViewModel].
+  ///
+  /// Every change is forwarded to this controller's listeners so the
+  /// pages that still watch the controller rebuild with the new state.
+  /// A change of the effective language additionally republishes the
+  /// three surfaces whose text is composed in the language in effect
+  /// when they are published — the scheduled reminder, the home widget
+  /// and the launcher shortcut: none of them follows an in-app language
+  /// change on its own, so without this republish they would keep the
+  /// old language until the next launch (audit finding A5). Same trio,
+  /// same order as the startup load. Before the initial load lands, the
+  /// load's own tail performs the republish, so the reaction waits for
+  /// initialization.
+  void _onAppStateChanged() {
     if (_disposed) return;
-    // Three surfaces carry text composed in the language in effect when
-    // they were published — the scheduled reminder, the home widget and
-    // the launcher shortcut — and none of them follows an in-app
-    // language change on its own; without this republish they keep the
-    // old language until the next launch (audit finding A5). Same trio,
-    // same order as the startup load.
-    await _syncReminder();
-    await _syncWidget();
+    notifyListeners();
+    if (!_initialized) return;
+    final language = _appViewModel.effectiveLanguageCode;
+    if (language == _lastSyncedLanguage) return;
+    _lastSyncedLanguage = language;
+    _syncReminder();
+    _syncWidget();
     _publishShortcutTitle();
-    // The awaits opened a window in which the controller may have been
-    // disposed; notifying then would throw.
-    if (!_disposed) notifyListeners();
   }
-
-  bool get useDynamicColor => _useDynamicColor;
-
-  bool get remindersEnabled => _remindersEnabled;
-
-  /// Chosen reminder time of day; the persisted form is minutes after
-  /// midnight (see [ReminderPreference]).
-  TimeOfDay get reminderTime => TimeOfDay(
-    hour: _reminderTimeMinutes ~/ 60,
-    minute: _reminderTimeMinutes % 60,
-  );
 
   int get totalWashes => StatisticsCalculator.getTotalWashes(_selectedEvents);
   int get currentWeekWashes =>
@@ -264,41 +236,6 @@ class AppController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> setThemeMode(AppThemeMode mode) async {
-    _themeMode = mode;
-    await _guarded(
-      () => _preferences.setThemeMode(mode),
-      'Error saving theme mode',
-    );
-    if (!_disposed) notifyListeners();
-  }
-
-  Future<void> setThemePreset(AppPresetTheme preset) async {
-    _themePreset = preset;
-    // Picking a seed accent opts out of system dynamic color.
-    if (_useDynamicColor) {
-      _useDynamicColor = false;
-      await _guarded(
-        () => _preferences.setUseDynamicColor(false),
-        'Error disabling dynamic color for the new preset',
-      );
-    }
-    await _guarded(
-      () => _preferences.setThemePreset(preset),
-      'Error saving theme preset',
-    );
-    if (!_disposed) notifyListeners();
-  }
-
-  Future<void> setUseDynamicColor(bool value) async {
-    _useDynamicColor = value;
-    await _guarded(
-      () => _preferences.setUseDynamicColor(value),
-      'Error saving dynamic color',
-    );
-    if (!_disposed) notifyListeners();
-  }
-
   void previousMonth() => _shiftFocusedMonth(-1);
 
   void nextMonth() => _shiftFocusedMonth(1);
@@ -321,29 +258,22 @@ class AppController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Loads events and preferences concurrently and publishes them in a single
-  /// notification, avoiding a rebuild per persisted field at startup.
+  /// Loads the wash history and publishes it in a single notification.
+  ///
+  /// The shell preferences load concurrently inside the [AppViewModel];
+  /// the republish tail below awaits its readiness so the reminder, the
+  /// widget and the shortcut are composed in the loaded language — the
+  /// ordering the old single combined load provided.
   Future<void> _initialize() async {
     try {
-      final results = await Future.wait<Object?>([
-        _repository.loadWashEvents(),
-        _preferences.getThemeMode(),
-        _preferences.getThemePreset(),
-        _preferences.getUseDynamicColor(),
-        _preferences.getLanguageCode(),
-        _preferences.getReminderEnabled(),
-        _preferences.getReminderTimeMinutes(),
-      ]);
+      final events = await _repository.loadWashEvents();
       if (_disposed) return;
-      _setEvents(results[0] as List<WashEvent>);
-      _themeMode = results[1] as AppThemeMode;
-      _themePreset = results[2] as AppPresetTheme;
-      _useDynamicColor = results[3] as bool;
-      _languageCode = _normalizeLanguage(results[4] as String);
-      _remindersEnabled = results[5] as bool;
-      _reminderTimeMinutes = results[6] as int;
+      _setEvents(events);
       notifyListeners();
       _initialized = true;
+      await _appViewModel.ready;
+      if (_disposed) return;
+      _lastSyncedLanguage = _appViewModel.effectiveLanguageCode;
       // The scheduled reminder (if any) was computed before this launch, so
       // re-derive it from the state just loaded: prediction, time and
       // language may all have moved since it was programmed. This runs
@@ -380,12 +310,6 @@ class AppController extends ChangeNotifier {
     }
   }
 
-  /// Re-derives the single scheduled reminder from the current state.
-  ///
-  /// Called after every change that feeds it — events, the reminder
-  /// preference — so the notification can never point at a stale prediction.
-  /// The notification text is localized here, at programming time, in the
-  /// language currently in effect.
   /// Re-reads the stored events and republishes them, re-deriving the
   /// reminder and the widget from the fresh list.
   ///
@@ -408,13 +332,29 @@ class AppController extends ChangeNotifier {
     }
   }
 
+  /// Re-derives the single scheduled reminder from the current state.
+  ///
+  /// Called after every change that feeds it — events, the reminder
+  /// preference — so the notification can never point at a stale prediction.
+  /// The notification text is localized here, at programming time, in the
+  /// language currently in effect.
+  ///
+  /// The reminder settings are read back from the persisted preferences
+  /// on every sync instead of being cached here: they are owned by the
+  /// settings feature (SettingsViewModel) since the MVVM migration
+  /// (plan piece P3), and a cached copy would go stale the moment the
+  /// user changed them there. SettingsViewModel invokes this through
+  /// [resyncReminder] right after persisting a change.
   Future<void> _syncReminder() async {
     final service = _reminders;
     if (service == null) return;
+    final enabled = await _preferences.getReminderEnabled();
+    final timeMinutes = await _preferences.getReminderTimeMinutes();
+    if (_disposed) return;
     await _guarded(
       () => service.syncReminder(
-        enabled: _remindersEnabled,
-        timeMinutes: _reminderTimeMinutes,
+        enabled: enabled,
+        timeMinutes: timeMinutes,
         nextWashDate: nextRecommendedWashDate,
         title: tr('appTitle'),
         body: tr('notifWashDayBody'),
@@ -423,6 +363,11 @@ class AppController extends ChangeNotifier {
       'Error syncing wash reminder',
     );
   }
+
+  /// Re-derives the scheduled reminder after a reminder preference
+  /// changed outside this controller; see [_syncReminder] for why the
+  /// sync reads the persisted settings itself.
+  Future<void> resyncReminder() => _syncReminder();
 
   /// Republishes the home-screen widget data from the current state.
   ///
@@ -509,43 +454,6 @@ class AppController extends ChangeNotifier {
     toggleWashDay(DateTime.now());
   }
 
-  Future<void> setRemindersEnabled(bool value) async {
-    // The platform permission is requested here and nowhere else: turning
-    // the switch on is the only moment the user has asked to be notified,
-    // so it is the only moment the app may ask.
-    if (value) {
-      await _guarded(
-        () async => _reminders?.requestPermission(),
-        'Error requesting notification permission',
-      );
-    }
-    _remindersEnabled = value;
-    await _guarded(
-      () => _preferences.setReminderEnabled(value),
-      'Error saving reminder preference',
-    );
-    await _syncReminder();
-    if (!_disposed) notifyListeners();
-  }
-
-  Future<void> setReminderTime(TimeOfDay time) async {
-    _reminderTimeMinutes = time.hour * 60 + time.minute;
-    await _guarded(
-      () => _preferences.setReminderTimeMinutes(_reminderTimeMinutes),
-      'Error saving reminder time',
-    );
-    await _syncReminder();
-    if (!_disposed) notifyListeners();
-  }
-
-  static String _normalizeLanguage(String code) {
-    final trimmed = code.trim();
-    final supported =
-        trimmed == LanguagePreference.auto ||
-        AppLocalizations.isSupported(trimmed);
-    return supported ? trimmed : 'en';
-  }
-
   /// Replaces the event list while preserving the one-event-per-day invariant;
   /// imported or restored duplicates would otherwise double-count statistics.
   void _setEvents(Iterable<WashEvent> events) {
@@ -571,84 +479,13 @@ class AppController extends ChangeNotifier {
     );
   }
 
-  /// Writes the versioned JSON backup and hands it to the share sheet.
-  ///
-  /// The caller renders any failure, so it is not wrapped again here.
-  Future<void> exportData() async {
-    final content = await _fileOperations.exportToJson(_selectedEvents);
-    final filename =
-        'hair_wash_tracker_backup_${DateFormat('yyyy-MM-dd').format(DateTime.now())}.json';
-    await _fileOperations.shareFile(content, filename);
-  }
-
-  /// Restores a backup and returns `false` when the picker was dismissed, so
-  /// callers can avoid reporting a successful import that never happened.
-  ///
-  /// Every file type is selectable on purpose. Android providers report CSV as
-  /// `text/csv`, `text/comma-separated-values` or plain `text/plain` depending
-  /// on how the file arrived, so an extension filter would hide a 1.0.x backup
-  /// from the very users who need it; the content sniffing in the service is
-  /// what actually decides whether a file is a backup.
-  Future<bool> importData() async {
-    if (_disposed) return false;
-    final path = await _pickBackupFile();
-    if (path == null || _disposed) return false;
-
-    final events = await _fileOperations.importFromBackup(path);
-    if (_disposed) return false;
-    // A backup can carry future dates (a mis-set clock, a hand edit);
-    // toggleWashDay refuses them interactively, and an import must not
-    // smuggle in what the calendar forbids — a future entry would
-    // anchor the prediction ahead of today (audit finding A4). The
-    // filter runs before the empty check, so an all-future backup is
-    // rejected like any other backup with no usable dates.
-    final todayKey = dayKeyOf(DateTime.now());
-    final usable = [
-      for (final event in events)
-        if (event.dayKey <= todayKey) event,
-    ];
-    _rejectEmptyImport(usable);
-    _setEvents(usable);
-    await _saveEvents();
-    await _syncReminder();
-    await _syncWidget();
-    if (_disposed) return false;
-    notifyListeners();
-    return true;
-  }
-
-  /// A backup with no usable dates is a failed restore, not an instruction to
-  /// erase the current history.
-  static void _rejectEmptyImport(List<WashEvent> events) {
-    if (events.isEmpty) {
-      throw const FormatException('No wash dates found in the selected file');
-    }
-  }
-
-  Future<String?> _pickBackupFile() async {
-    final picker = _pickFile;
-    if (picker != null) return picker();
-    final file = await FilePicker.pickFile(type: FileType.any);
-    return file?.path;
-  }
-
-  /// Wipes the store before the in-memory list: if the wipe fails the user keeps
-  /// a calendar that still matches the data on disk instead of an empty shell.
-  Future<void> clearAllData() async {
-    await _repository.clearWashEvents();
-    _setEvents(const []);
-    // With no history there is no prediction: the sync cancels the
-    // scheduled reminder instead of leaving it pointing at erased data,
-    // and the widget sync drops the erased dates it was still showing.
-    await _syncReminder();
-    await _syncWidget();
-    if (_disposed) return;
-    notifyListeners();
-  }
-
   @override
   void dispose() {
     _disposed = true;
+    _appViewModel.removeListener(_onAppStateChanged);
+    // Only a ViewModel this controller created itself is disposed here;
+    // an injected one is owned by the provider tree.
+    if (_ownsAppViewModel) _appViewModel.dispose();
     super.dispose();
   }
 }

@@ -320,7 +320,6 @@ void main() {
       final widgetSync = FakeWidgetSyncService();
       final controller = AppController(
         repository: FakeRepository([_wash(-1)]),
-        fileOperations: FakeFileOperations(),
         widgetSyncService: widgetSync,
       );
       await Future<void>.delayed(Duration.zero);
@@ -342,7 +341,6 @@ void main() {
         final shortcuts = FakeShortcutService();
         final controller = AppController(
           repository: FakeRepository([]),
-          fileOperations: FakeFileOperations(),
           shortcutService: shortcuts,
         );
         await Future<void>.delayed(Duration.zero);
@@ -366,7 +364,6 @@ void main() {
       final shortcuts = FakeShortcutService();
       final controller = AppController(
         repository: repository,
-        fileOperations: FakeFileOperations(),
         shortcutService: shortcuts,
       );
 
@@ -396,7 +393,6 @@ void main() {
         final shortcuts = FakeShortcutService();
         final controller = AppController(
           repository: repository,
-          fileOperations: FakeFileOperations(),
           shortcutService: shortcuts,
         );
 
@@ -430,7 +426,6 @@ void main() {
           ..launchAction = IShortcutService.washTodayType;
         final controller = AppController(
           repository: FakeRepository([_wash(-4)]),
-          fileOperations: FakeFileOperations(),
           shortcutService: shortcuts,
         );
         await Future<void>.delayed(Duration.zero);
@@ -453,7 +448,6 @@ void main() {
           ..launchAction = IShortcutService.washTodayType;
         final controller = AppController(
           repository: repository,
-          fileOperations: FakeFileOperations(),
           shortcutService: shortcuts,
         );
 
@@ -488,7 +482,6 @@ void main() {
         final shortcuts = FakeShortcutService();
         final controller = AppController(
           repository: repository,
-          fileOperations: FakeFileOperations(),
           shortcutService: shortcuts,
           widgetSyncService: widgetSync,
         );
@@ -520,7 +513,6 @@ void main() {
         ..launchAction = IShortcutService.washTodayType;
       final controller = AppController(
         repository: repository,
-        fileOperations: FakeFileOperations(),
         shortcutService: shortcuts,
       );
       gate.complete();
