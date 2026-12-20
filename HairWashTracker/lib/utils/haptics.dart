@@ -27,9 +27,9 @@ class Haptics {
   static Future<void> successHaptic() async {
     try {
       await HapticFeedback.lightImpact();
-      await Future.delayed(const Duration(milliseconds: 50));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
       await HapticFeedback.lightImpact();
-      await Future.delayed(const Duration(milliseconds: 50));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
       await HapticFeedback.mediumImpact();
     } catch (e) {
       debugPrint('Haptic feedback error (success): $e');
@@ -39,7 +39,7 @@ class Haptics {
   static Future<void> errorHaptic() async {
     try {
       await HapticFeedback.heavyImpact();
-      await Future.delayed(const Duration(milliseconds: 60));
+      await Future<void>.delayed(const Duration(milliseconds: 60));
       await HapticFeedback.heavyImpact();
     } catch (e) {
       debugPrint('Haptic feedback error (error): $e');

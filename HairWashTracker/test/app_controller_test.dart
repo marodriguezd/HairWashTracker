@@ -122,14 +122,14 @@ void main() {
 
     test('Initial state loads correctly', () async {
       // Allow async initial loads to finish
-      await Future.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
       expect(mockRepository.loadCalled, isTrue);
       expect(controller.selectedEvents, isEmpty);
       expect(controller.themeMode, AppThemeMode.system);
     });
 
     test('toggleWashDay adds and removes wash events', () async {
-      await Future.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
       final day = DateTime(2026, 7, 2);
 
       // Verify toggle wash day on
@@ -147,7 +147,7 @@ void main() {
     });
 
     test('toggleWashDay ignores days in the future', () async {
-      await Future.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
       final tomorrow = DateTime.now().add(const Duration(days: 1));
 
       controller.toggleWashDay(tomorrow);
@@ -165,7 +165,7 @@ void main() {
     });
 
     test('refreshEventsFromStorage picks up a widget-side wash instead of overwriting it', () async {
-      await Future.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
       final widgetDay = DateTime(2026, 7, 2);
       final inAppDay = DateTime(2026, 7, 5);
 
@@ -186,7 +186,7 @@ void main() {
     test(
       'setWashDetails replaces details on an existing wash and persists',
       () async {
-        await Future.delayed(Duration.zero);
+        await Future<void>.delayed(Duration.zero);
         final day = DateTime(2026, 7, 2);
         controller.toggleWashDay(day);
         mockRepository.saveCalled = false;
@@ -213,7 +213,7 @@ void main() {
     );
 
     test('setWashDetails never creates a wash day', () async {
-      await Future.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
       final day = DateTime(2026, 7, 2);
 
       controller.setWashDetails(day, note: 'Felt light');
@@ -224,7 +224,7 @@ void main() {
     });
 
     test('setWashDetails ignores future days', () async {
-      await Future.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
       final tomorrow = DateTime.now().add(const Duration(days: 1));
       // Seed a future event directly in the store: even then the editor
       // path must not touch it, matching the toggle's future block.
@@ -233,7 +233,7 @@ void main() {
         repository: mockRepository,
         fileOperations: mockFileOps,
       );
-      await Future.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
       mockRepository.saveCalled = false;
 
       seeded.setWashDetails(tomorrow, note: 'Too soon');
@@ -258,7 +258,7 @@ void main() {
     });
 
     test('clearAllData clears state and repository', () async {
-      await Future.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
       controller.toggleWashDay(DateTime(2026, 7, 2));
 
       await controller.clearAllData();
@@ -278,7 +278,7 @@ void main() {
     });
 
     test('averageInterval, medianInterval and nextRecommendedWashDate expose correct values', () async {
-      await Future.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
       expect(controller.averageInterval, 0.0);
       expect(controller.medianInterval, 0.0);
       expect(controller.nextRecommendedWashDate, isNull);
@@ -311,7 +311,7 @@ void main() {
     test(
       'predictedWashDates returns predictions from last wash forward',
       () async {
-        await Future.delayed(Duration.zero);
+        await Future<void>.delayed(Duration.zero);
         expect(controller.predictedWashDates, isEmpty);
 
         controller.toggleWashDay(DateTime(2026, 7, 2));
@@ -328,7 +328,7 @@ void main() {
     );
 
     test('isPredictedWashDay returns true for predicted dates', () async {
-      await Future.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
       controller.toggleWashDay(DateTime(2026, 7, 2));
       controller.toggleWashDay(DateTime(2026, 7, 5)); // 3-day interval
 
@@ -348,7 +348,7 @@ void main() {
     });
 
     test('themePreset loading and updating works', () async {
-      await Future.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
       expect(controller.themePreset, AppPresetTheme.verdigris);
 
       controller.setThemePreset(AppPresetTheme.lavenderMist);
@@ -356,7 +356,7 @@ void main() {
     });
 
     test('dynamic color defaults to off and preset opts out', () async {
-      await Future.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
       expect(controller.useDynamicColor, isFalse);
 
       controller.setThemePreset(AppPresetTheme.oceanBlue);
@@ -375,7 +375,7 @@ void main() {
         fileOperations: ops,
         pickFile: () async => null,
       );
-      await Future.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
 
       expect(await cancelled.importData(), isFalse);
       expect(ops.importCalled, isFalse);
@@ -389,7 +389,7 @@ void main() {
         fileOperations: ops,
         pickFile: () async => '/tmp/legacy_backup.csv',
       );
-      await Future.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
 
       expect(await importing.importData(), isTrue);
       expect(ops.importCalled, isTrue);
@@ -404,7 +404,7 @@ void main() {
         fileOperations: ops,
         pickFile: () async => '/tmp/backup.json',
       );
-      await Future.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
 
       expect(await importing.importData(), isTrue);
       expect(ops.importCalled, isTrue);
@@ -439,7 +439,7 @@ void main() {
         repository: repository,
         fileOperations: mockFileOps,
       );
-      await Future.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
 
       await expectLater(failing.clearAllData(), throwsA(isA<Exception>()));
       // The UI must not show an empty calendar over data that still exists.
@@ -461,7 +461,7 @@ void main() {
           fileOperations: ops,
           pickFile: () async => '/tmp/future.json',
         );
-        await Future.delayed(Duration.zero);
+        await Future<void>.delayed(Duration.zero);
 
         expect(await importing.importData(), isTrue);
         expect(importing.selectedEvents, hasLength(1));
@@ -481,7 +481,7 @@ void main() {
           fileOperations: ops,
           pickFile: () async => '/tmp/all_future.json',
         );
-        await Future.delayed(Duration.zero);
+        await Future<void>.delayed(Duration.zero);
 
         await expectLater(importing.importData(), throwsA(isA<Exception>()));
         expect(importing.selectedEvents, isEmpty);
@@ -496,7 +496,7 @@ void main() {
         fileOperations: ops,
         pickFile: () async => '/tmp/empty.json',
       );
-      await Future.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
       importing.toggleWashDay(DateTime(2026, 7, 2));
 
       await expectLater(importing.importData(), throwsA(isA<Exception>()));
@@ -505,7 +505,7 @@ void main() {
     });
 
     test('predictedWashDates cannot mutate the cached prediction', () async {
-      await Future.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
       controller.toggleWashDay(DateTime(2026, 7, 2));
 
       final dates = controller.predictedWashDates;
@@ -525,7 +525,7 @@ void main() {
         fileOperations: mockFileOps,
       );
 
-      await Future.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
 
       expect(deduped.selectedEvents, hasLength(2));
       expect(deduped.isWashDay(DateTime(2026, 7, 2)), isTrue);
@@ -539,7 +539,7 @@ void main() {
         fileOperations: MockFileOperations(),
         reminderService: reminders,
       );
-      await Future.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
       reminders.syncCalls = 0;
 
       await withReminders.setRemindersEnabled(true);
@@ -565,12 +565,12 @@ void main() {
           fileOperations: MockFileOperations(),
           reminderService: reminders,
         );
-        await Future.delayed(Duration.zero);
+        await Future<void>.delayed(Duration.zero);
         await withReminders.setRemindersEnabled(true);
         reminders.syncCalls = 0;
 
         withReminders.toggleWashDay(DateTime(2026, 7, 2));
-        await Future.delayed(Duration.zero);
+        await Future<void>.delayed(Duration.zero);
 
         expect(reminders.syncCalls, greaterThanOrEqualTo(1));
         expect(reminders.lastNextWashDate, isNotNull);
@@ -586,7 +586,7 @@ void main() {
           fileOperations: MockFileOperations(),
           reminderService: reminders,
         );
-        await Future.delayed(Duration.zero);
+        await Future<void>.delayed(Duration.zero);
         await localized.setRemindersEnabled(true);
         reminders.syncCalls = 0;
         final bodyBefore = reminders.lastBody;
@@ -617,9 +617,9 @@ void main() {
         fileOperations: MockFileOperations(),
         reminderService: reminders,
       );
-      await Future.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
       withReminders.toggleWashDay(DateTime(2026, 7, 2));
-      await Future.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
 
       await withReminders.clearAllData();
 
@@ -627,7 +627,7 @@ void main() {
     });
 
     test('cached prediction is invalidated when a wash day changes', () async {
-      await Future.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
 
       controller.toggleWashDay(DateTime(2026, 7, 2));
       final before = controller.predictedWashDates;

@@ -70,7 +70,10 @@ class FileOperationsService implements IFileOperations {
     }
     if (trimmed.startsWith('{')) return _importEnvelope(trimmed);
     if (trimmed.startsWith('[')) {
-      return washEventsFromJsonRows(jsonDecode(trimmed), 'backup row');
+      return washEventsFromJsonRows(
+        jsonDecode(trimmed) as List<dynamic>,
+        'backup row',
+      );
     }
     return _importCsv(content);
   }
