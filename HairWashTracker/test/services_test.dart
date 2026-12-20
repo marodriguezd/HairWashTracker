@@ -451,7 +451,7 @@ void main() {
         jsonEncode({
           'format': FileOperationsService.formatId,
           'version': FileOperationsService.backupVersion + 1,
-          'events': [],
+          'events': <dynamic>[],
         }),
       );
 
@@ -466,7 +466,10 @@ void main() {
     test('importFromBackup rejects an envelope without a version', () async {
       final file = File('${Directory.systemTemp.path}/test_noversion.json');
       await file.writeAsString(
-        jsonEncode({'format': FileOperationsService.formatId, 'events': []}),
+        jsonEncode({
+          'format': FileOperationsService.formatId,
+          'events': <dynamic>[],
+        }),
       );
 
       await expectLater(

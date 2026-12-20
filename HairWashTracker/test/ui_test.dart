@@ -509,7 +509,7 @@ void main() {
             body: Builder(
               builder: (context) => ElevatedButton(
                 onPressed: () {
-                  showDialog(
+                  showDialog<void>(
                     context: context,
                     builder: (_) => ConfirmationDialog(
                       title: 'Delete routine?',

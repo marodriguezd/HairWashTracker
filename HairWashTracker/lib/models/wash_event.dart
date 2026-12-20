@@ -83,7 +83,7 @@ class WashEvent {
     final rawNote = json['note'];
     final rawProducts = json['products'];
     return WashEvent(
-      date: DateTime.parse(json['date']),
+      date: DateTime.parse(json['date'] as String),
       note: rawNote is String ? rawNote : null,
       products: rawProducts is List
           ? [

@@ -323,14 +323,14 @@ void main() {
         fileOperations: FakeFileOperations(),
         widgetSyncService: widgetSync,
       );
-      await Future.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
 
       expect(widgetSync.syncCalls, 1);
       expect(widgetSync.lastEvents?.length, 1);
 
       controller.toggleWashDay(DateTime.now());
       // toggleWashDay fires the sync unawaited; let it land.
-      await Future.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
       expect(widgetSync.syncCalls, 2);
       expect(widgetSync.lastEvents?.length, 2);
       controller.dispose();
@@ -345,7 +345,7 @@ void main() {
           fileOperations: FakeFileOperations(),
           shortcutService: shortcuts,
         );
-        await Future.delayed(Duration.zero);
+        await Future<void>.delayed(Duration.zero);
 
         expect(shortcuts.publishedTitle, 'Wash today');
         expect(shortcuts.handler, isNotNull);
@@ -375,14 +375,14 @@ void main() {
       // queue that can never drain (audit finding A9).
       shortcuts.handler!(IShortcutService.washTodayType);
       gate.complete();
-      await Future.delayed(Duration.zero);
-      await Future.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
       expect(controller.selectedEvents, isEmpty);
       expect(controller.isWashDay(DateTime.now()), isFalse);
 
       // A later tap in the same session is dropped on arrival too.
       shortcuts.handler!(IShortcutService.washTodayType);
-      await Future.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
       expect(controller.selectedEvents, isEmpty);
       expect(controller.isWashDay(DateTime.now()), isFalse);
       controller.dispose();
@@ -404,13 +404,13 @@ void main() {
         // is registered, while the load is still gated: nothing may toggle
         // against the not-yet-loaded state.
         shortcuts.handler!(IShortcutService.washTodayType);
-        await Future.delayed(Duration.zero);
+        await Future<void>.delayed(Duration.zero);
         expect(controller.selectedEvents, isEmpty);
         expect(controller.isWashDay(DateTime.now()), isFalse);
 
         gate.complete();
-        await Future.delayed(Duration.zero);
-        await Future.delayed(Duration.zero);
+        await Future<void>.delayed(Duration.zero);
+        await Future<void>.delayed(Duration.zero);
 
         // After the load, the queued action lands on the loaded history.
         expect(controller.selectedEvents.length, 2);
@@ -433,8 +433,8 @@ void main() {
           fileOperations: FakeFileOperations(),
           shortcutService: shortcuts,
         );
-        await Future.delayed(Duration.zero);
-        await Future.delayed(Duration.zero);
+        await Future<void>.delayed(Duration.zero);
+        await Future<void>.delayed(Duration.zero);
 
         expect(shortcuts.recoverCalls, 1);
         expect(controller.selectedEvents.length, 2);
@@ -461,8 +461,8 @@ void main() {
         // still holding the action must not toggle today back off.
         shortcuts.handler!(IShortcutService.washTodayType);
         gate.complete();
-        await Future.delayed(Duration.zero);
-        await Future.delayed(Duration.zero);
+        await Future<void>.delayed(Duration.zero);
+        await Future<void>.delayed(Duration.zero);
 
         expect(shortcuts.recoverCalls, 0);
         expect(controller.selectedEvents.length, 2);
@@ -503,8 +503,8 @@ void main() {
         // delivery of the same launch arrives here.
         shortcuts.handler!(IShortcutService.washTodayType);
         syncGate.complete();
-        await Future.delayed(Duration.zero);
-        await Future.delayed(Duration.zero);
+        await Future<void>.delayed(Duration.zero);
+        await Future<void>.delayed(Duration.zero);
 
         expect(controller.selectedEvents.length, 2);
         expect(controller.isWashDay(DateTime.now()), isTrue);
@@ -524,8 +524,8 @@ void main() {
         shortcutService: shortcuts,
       );
       gate.complete();
-      await Future.delayed(Duration.zero);
-      await Future.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
 
       expect(shortcuts.recoverCalls, 0);
       expect(controller.selectedEvents, isEmpty);
