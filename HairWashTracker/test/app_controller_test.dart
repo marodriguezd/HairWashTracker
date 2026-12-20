@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hair_wash_tracker/features/stats/stats_view_model.dart';
 import 'package:hair_wash_tracker/models/wash_event.dart';
 import 'package:hair_wash_tracker/providers/app_controller.dart';
 import 'package:hair_wash_tracker/data/repositories/preferences_repository.dart';
@@ -212,76 +213,6 @@ void main() {
       expect(controller.focusedDay.month, initialDate.month);
     });
 
-    test('averageInterval, medianInterval and nextRecommendedWashDate expose correct values', () async {
-      await Future<void>.delayed(Duration.zero);
-      expect(controller.averageInterval, 0.0);
-      expect(controller.medianInterval, 0.0);
-      expect(controller.nextRecommendedWashDate, isNull);
-
-      controller.toggleWashDay(DateTime(2026, 7, 2));
-      expect(controller.averageInterval, 0.0);
-      expect(controller.medianInterval, 0.0);
-      // Single event: uses prior of 3 days
-      expect(controller.nextRecommendedWashDate, isNotNull);
-      expect(
-        controller.nextRecommendedWashDate!.isAfter(
-          DateTime(2026, 7, 2, 12, 0, 0),
-        ),
-        isTrue,
-      );
-
-      controller.toggleWashDay(DateTime(2026, 7, 6)); // 4 days later
-      expect(controller.averageInterval, 4.0);
-      expect(controller.medianInterval, 4.0); // same as avg for 1 interval
-      // With EWMA, next wash should be after the last wash
-      expect(controller.nextRecommendedWashDate, isNotNull);
-      expect(
-        controller.nextRecommendedWashDate!.isAfter(
-          DateTime(2026, 7, 6, 12, 0, 0),
-        ),
-        isTrue,
-      );
-    });
-
-    test(
-      'predictedWashDates returns predictions from last wash forward',
-      () async {
-        await Future<void>.delayed(Duration.zero);
-        expect(controller.predictedWashDates, isEmpty);
-
-        controller.toggleWashDay(DateTime(2026, 7, 2));
-        controller.toggleWashDay(DateTime(2026, 7, 5)); // 3-day interval
-
-        final predicted = controller.predictedWashDates;
-        expect(predicted, isNotEmpty);
-
-        // All predictions should be after the last wash
-        for (final date in predicted) {
-          expect(date.isAfter(DateTime(2026, 7, 5, 12, 0, 0)), isTrue);
-        }
-      },
-    );
-
-    test('isPredictedWashDay returns true for predicted dates', () async {
-      await Future<void>.delayed(Duration.zero);
-      controller.toggleWashDay(DateTime(2026, 7, 2));
-      controller.toggleWashDay(DateTime(2026, 7, 5)); // 3-day interval
-
-      // predictedWashDates only includes future dates
-      // So check that the first predicted date returns true
-      final predicted = controller.predictedWashDates;
-      if (predicted.isNotEmpty) {
-        expect(controller.isPredictedWashDay(predicted.first), isTrue);
-      }
-
-      // A non-predicted day should return false
-      expect(controller.isPredictedWashDay(DateTime(2020, 1, 1)), isFalse);
-
-      // Past wash days should not be marked as predicted
-      expect(controller.isPredictedWashDay(DateTime(2026, 7, 2)), isFalse);
-      expect(controller.isPredictedWashDay(DateTime(2026, 7, 5)), isFalse);
-    });
-
     test('month navigation clamps the day instead of overflowing', () {
       controller.setFocusedDay(DateTime(2026, 1, 31));
       controller.nextMonth();
@@ -302,15 +233,6 @@ void main() {
       expect(controller.focusedDay, DateTime(2026, 7, 1, 12));
     });
 
-    test('predictedWashDates cannot mutate the cached prediction', () async {
-      await Future<void>.delayed(Duration.zero);
-      controller.toggleWashDay(DateTime(2026, 7, 2));
-
-      final dates = controller.predictedWashDates;
-      expect(dates, isNotEmpty);
-      expect(() => dates.add(DateTime(2030)), throwsUnsupportedError);
-    });
-
     test('duplicate days from storage collapse into one event', () async {
       final repository = MockDataRepository()
         ..events = [
@@ -324,7 +246,11 @@ void main() {
 
       expect(deduped.selectedEvents, hasLength(2));
       expect(deduped.isWashDay(DateTime(2026, 7, 2)), isTrue);
-      expect(deduped.totalWashes, 2);
+      final stats = StatsViewModel(
+        history: deduped.history,
+        appViewModel: deduped.appViewModel,
+      );
+      expect(stats.totalWashes, 2);
     });
 
     test(
@@ -349,22 +275,5 @@ void main() {
         expect(reminders.lastNextWashDate, isNotNull);
       },
     );
-
-    test('cached prediction is invalidated when a wash day changes', () async {
-      await Future<void>.delayed(Duration.zero);
-
-      controller.toggleWashDay(DateTime(2026, 7, 2));
-      final before = controller.predictedWashDates;
-
-      controller.toggleWashDay(DateTime(2026, 7, 5));
-      final after = controller.predictedWashDates;
-
-      expect(identical(before, after), isFalse);
-      expect(after, isNotEmpty);
-      for (final date in after) {
-        expect(date.isAfter(DateTime(2026, 7, 5, 12)), isTrue);
-      }
-      expect(controller.isPredictedWashDay(after.first), isTrue);
-    });
   });
 }

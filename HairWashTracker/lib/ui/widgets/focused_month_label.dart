@@ -1,8 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
-import '../../providers/app_controller.dart';
-
 /// Label for the wash count of the month the calendar is focused on.
 ///
 /// The count follows the focused month as the user navigates, so when that
@@ -13,10 +11,10 @@ import '../../providers/app_controller.dart';
 /// UI language like every other string.
 String focusedMonthLabel(
   BuildContext context,
-  AppController controller,
+  DateTime focusedDay,
   String currentMonthLabel,
 ) {
-  final focused = controller.focusedDay;
+  final focused = focusedDay;
   final now = DateTime.now();
   if (focused.year == now.year && focused.month == now.month) {
     return currentMonthLabel;
