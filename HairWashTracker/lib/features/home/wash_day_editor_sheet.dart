@@ -3,7 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import 'home_view_model.dart';
-import '../../l10n/app_localizations_generated.dart';
+import '../../l10n/app_localizations.dart';
 import '../../data/wash_history.dart';
 import '../../core/theme/app_theme.dart';
 import '../../utils/haptics.dart';
@@ -90,7 +90,7 @@ class _WashDayEditorSheetState extends State<WashDayEditorSheet> {
     Navigator.of(context).pop();
   }
 
-  void _removeWash(HomeViewModel home, AppLocalizationsGenerated strings) {
+  void _removeWash(HomeViewModel home, AppLocalizations strings) {
     final navigator = Navigator.of(context);
     showDialog<void>(
       context: context,
@@ -110,7 +110,7 @@ class _WashDayEditorSheetState extends State<WashDayEditorSheet> {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final home = context.read<HomeViewModel>();
-    final strings = AppLocalizationsGenerated.of(context)!;
+    final strings = AppLocalizations.of(context)!;
     final history = context.watch<WashHistory>();
     // The wash can disappear under the sheet (e.g. toggled from elsewhere);
     // trust the history store over the copy captured when the sheet opened.

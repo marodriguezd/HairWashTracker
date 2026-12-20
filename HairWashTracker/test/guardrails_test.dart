@@ -15,9 +15,15 @@ import 'package:flutter_test/flutter_test.dart';
 // bind them without forbidding the generators themselves.
 bool _isGenerated(File file) {
   final path = file.path;
-  return path.endsWith('.freezed.dart') ||
-      path.endsWith('.g.dart') ||
-      path.contains('app_localizations_generated');
+  if (path.endsWith('.freezed.dart') || path.endsWith('.g.dart')) {
+    return true;
+  }
+  // The gen-l10n output in lib/l10n: the base class file and its
+  // per-locale siblings. app_language.dart lives in the same folder but
+  // is hand-written locale identity, so it stays in scope.
+  final name = path.split('/').last;
+  return name == 'app_localizations.dart' ||
+      RegExp(r'^app_localizations_[a-z]{2}\.dart$').hasMatch(name);
 }
 
 void main() {

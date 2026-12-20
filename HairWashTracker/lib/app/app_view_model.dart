@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/repositories/preferences_repository.dart';
-import '../l10n/app_localizations.dart';
+import '../l10n/app_language.dart';
 import '../domain/models/language_preference.dart';
 import '../domain/models/theme_preference.dart';
 
@@ -51,7 +51,7 @@ class AppViewModel extends ChangeNotifier {
     if (_languageCode != LanguagePreference.auto) return _languageCode;
     try {
       final locale = WidgetsBinding.instance.platformDispatcher.locale;
-      return AppLocalizations.systemDefaultCode(
+      return AppLanguage.systemDefaultCode(
         locale.languageCode,
         locale.scriptCode,
         locale.countryCode,
@@ -140,8 +140,7 @@ class AppViewModel extends ChangeNotifier {
   static String _normalizeLanguage(String code) {
     final trimmed = code.trim();
     final supported =
-        trimmed == LanguagePreference.auto ||
-        AppLocalizations.isSupported(trimmed);
+        trimmed == LanguagePreference.auto || AppLanguage.isSupported(trimmed);
     return supported ? trimmed : 'en';
   }
 

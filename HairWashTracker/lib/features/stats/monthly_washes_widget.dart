@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'stats_view_model.dart';
-import '../../l10n/app_localizations_generated.dart';
+import '../../l10n/app_localizations.dart';
 import 'focused_month_label.dart';
 
 class MonthlyWashesWidget extends StatelessWidget {
@@ -33,7 +33,7 @@ class MonthlyWashesWidget extends StatelessWidget {
                         focusedMonthLabel(
                           context,
                           stats.focusedDay,
-                          AppLocalizationsGenerated.of(context)!.monthTitle,
+                          AppLocalizations.of(context)!.monthTitle,
                         ),
                         style: Theme.of(context).textTheme.titleMedium
                             ?.copyWith(

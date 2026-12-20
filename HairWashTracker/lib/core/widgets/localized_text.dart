@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../l10n/app_localizations_generated.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Resolves a localized string through the generated localizations
 /// above [context], falling back to [fallback] when there are none —
@@ -14,10 +14,10 @@ import '../../l10n/app_localizations_generated.dart';
 /// reference rather than a stringly-typed lookup.
 String localizedOrFallback(
   BuildContext context,
-  String Function(AppLocalizationsGenerated strings) select,
+  String Function(AppLocalizations strings) select,
   String fallback,
 ) {
-  final strings = AppLocalizationsGenerated.of(context);
+  final strings = AppLocalizations.of(context);
   if (strings == null) return fallback;
   return select(strings);
 }

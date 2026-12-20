@@ -18,7 +18,7 @@ MVVM, following the vendored `flutter-apply-architecture-best-practices` skill. 
 | `core/theme/` | `AppTheme`, the palette registry and the palette tables — the only place seed colors live. |
 | `data/` | `repositories/` (persistence behind an interface), `services/` (platform-facing: files, notifications, widget, shortcuts) and `wash_history.dart`, the in-memory store the view models share. |
 | `domain/` | Pure logic that knows nothing of Flutter, storage or the other layers: the prediction model and the statistics calculator. `domain/models/` holds the data classes (`WashEvent`, `PredictionResult`, the preference and palette models). |
-| `l10n/` | The ARB sources and the generated localizations class (codegen below). |
+| `l10n/` | The ARB files are the string source of truth; the generated `AppLocalizations` class (codegen below) is how the app reads them. `app_language.dart` holds locale identity: the `AppLanguage` enum and the OS-locale resolution helpers. |
 | `utils/` | Only `haptics.dart`, the haptics facade — the guardrail test pins this exact path. |
 | `main.dart` | Wiring only: builds repositories, services, store and view models and hands them to the providers. |
 
@@ -27,7 +27,7 @@ Dependency direction: `features/` may import `data/`, `domain/` and `core/`; `da
 Two code generators, both with their output committed (neither CI nor the gauntlet runs them; a stale generated file is a review finding):
 
 - freezed models (`domain/models/*.freezed.dart`): after editing a model, run `dart run build_runner build --delete-conflicting-outputs` from `HairWashTracker/` and commit the regenerated files with the model change.
-- Localizations (`l10n/app_localizations_generated*.dart`): after editing an `.arb` file, run `flutter gen-l10n` from `HairWashTracker/` and commit the regenerated files with the ARB change.
+- Localizations (`l10n/app_localizations*.dart`): after editing an `.arb` file, run `flutter gen-l10n` from `HairWashTracker/` and commit the regenerated files with the ARB change.
 
 ## 3. The gauntlet
 

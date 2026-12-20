@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'settings_view_model.dart';
-import '../../l10n/app_localizations_generated.dart';
+import '../../l10n/app_localizations.dart';
 import '../../core/theme/app_theme.dart';
 import '../../utils/haptics.dart';
 import '../../core/widgets/app_snack_bar.dart';
@@ -32,7 +32,7 @@ class DataManagementSheet extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     // Strings follow the shell's language; the actions belong to the
     // settings feature's ViewModel.
-    final strings = AppLocalizationsGenerated.of(context)!;
+    final strings = AppLocalizations.of(context)!;
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -97,7 +97,7 @@ class DataManagementSheet extends StatelessWidget {
 
   Future<void> _handleImport(BuildContext context) async {
     final settings = context.read<SettingsViewModel>();
-    final strings = AppLocalizationsGenerated.of(context)!;
+    final strings = AppLocalizations.of(context)!;
     // The sheet closes immediately, so its context is unmounted before the
     // async work finishes; messenger must be captured first or the
     // confirmation snackbar would be silently dropped.
@@ -120,7 +120,7 @@ class DataManagementSheet extends StatelessWidget {
 
   Future<void> _handleExport(BuildContext context) async {
     final settings = context.read<SettingsViewModel>();
-    final strings = AppLocalizationsGenerated.of(context)!;
+    final strings = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
     Navigator.pop(context);
     try {
@@ -136,7 +136,7 @@ class DataManagementSheet extends StatelessWidget {
 
   void _handleClearData(BuildContext context) {
     final settings = context.read<SettingsViewModel>();
-    final strings = AppLocalizationsGenerated.of(context)!;
+    final strings = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
     final navigatorContext = Navigator.of(context).context;
     Navigator.pop(context);

@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:ui' show Locale;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hair_wash_tracker/l10n/app_localizations_generated.dart';
+import 'package:hair_wash_tracker/l10n/app_localizations.dart';
 import 'package:hair_wash_tracker/domain/models/wash_event.dart';
 import 'package:hair_wash_tracker/features/home/home_view_model.dart';
 import 'package:hair_wash_tracker/data/repositories/wash_repository.dart';
@@ -45,7 +45,7 @@ class FakeWidgetSyncService implements IWidgetSyncService {
   @override
   Future<void> syncWidget({
     required List<WashEvent> events,
-    required AppLocalizationsGenerated strings,
+    required AppLocalizations strings,
     DateTime? now,
   }) async {
     syncCalls++;
@@ -121,9 +121,7 @@ class FakeFileOperations implements IFileOperations {
 
 /// The generated English localizations, resolved through the same
 /// per-locale lookup the production composers use.
-final AppLocalizationsGenerated _en = lookupAppLocalizationsGenerated(
-  const Locale('en'),
-);
+final AppLocalizations _en = lookupAppLocalizations(const Locale('en'));
 
 /// Noon-anchored day [offset] days from today, matching stored events.
 DateTime _day(int offset) {
@@ -228,7 +226,7 @@ void main() {
       final snapshot = computeWidgetSnapshot(
         [_wash(-3)],
         now: DateTime.now(),
-        strings: lookupAppLocalizationsGenerated(const Locale('es')),
+        strings: lookupAppLocalizations(const Locale('es')),
       );
 
       expect(snapshot.data['last_wash_label'], 'Hace 3 días');

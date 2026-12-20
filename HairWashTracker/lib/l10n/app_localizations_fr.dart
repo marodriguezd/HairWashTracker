@@ -1,13 +1,13 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
 
-import 'app_localizations_generated.dart';
+import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
 
 /// The translations for French (`fr`).
-class AppLocalizationsGeneratedFr extends AppLocalizationsGenerated {
-  AppLocalizationsGeneratedFr([String locale = 'fr']) : super(locale);
+class AppLocalizationsFr extends AppLocalizations {
+  AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
   String get appTitle => 'Hair Wash Tracker';

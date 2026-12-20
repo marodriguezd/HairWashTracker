@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:hair_wash_tracker/features/home/home_view_model.dart';
-import 'package:hair_wash_tracker/l10n/app_localizations_generated.dart';
+import 'package:hair_wash_tracker/l10n/app_localizations.dart';
 
 import 'calendar_widget.dart';
 import '../settings/data_management_sheet.dart';
@@ -46,16 +46,15 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     }
   }
 
-  String _titleForIndex(AppLocalizationsGenerated strings, int index) =>
-      switch (index) {
-        0 => strings.appTitle,
-        1 => strings.pageStatistics,
-        _ => strings.navSettings,
-      };
+  String _titleForIndex(AppLocalizations strings, int index) => switch (index) {
+    0 => strings.appTitle,
+    1 => strings.pageStatistics,
+    _ => strings.navSettings,
+  };
 
   /// Single source for the bottom bar and the rail, so a new destination cannot
   /// drift between the two layouts.
-  List<_NavTab> _tabs(AppLocalizationsGenerated strings) => [
+  List<_NavTab> _tabs(AppLocalizations strings) => [
     (
       icon: Icons.calendar_month_outlined,
       selectedIcon: Icons.calendar_month,
@@ -83,7 +82,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     // The generated localizations are an inherited dependency: a
     // language change at the root reloads them and rebuilds this page
     // with the new strings, no view-model watch needed.
-    final strings = AppLocalizationsGenerated.of(context)!;
+    final strings = AppLocalizations.of(context)!;
     final tabs = _tabs(strings);
     final appBar = AppBar(
       title: Text(_titleForIndex(strings, _index)),

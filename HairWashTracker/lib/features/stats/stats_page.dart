@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 
 import 'stats_view_model.dart';
-import '../../l10n/app_localizations_generated.dart';
+import '../../l10n/app_localizations.dart';
 import '../../domain/models/prediction_result.dart';
 import '../../domain/models/wash_event.dart';
 import '../../core/theme/app_theme.dart';
@@ -38,7 +38,7 @@ class StatsPage extends StatelessWidget {
     Widget content = SafeArea(
       child: Consumer<StatsViewModel>(
         builder: (context, stats, child) {
-          final strings = AppLocalizationsGenerated.of(context)!;
+          final strings = AppLocalizations.of(context)!;
           if (stats.totalWashes == 0) {
             return Center(
               child: SingleChildScrollView(
@@ -372,9 +372,7 @@ class StatsPage extends StatelessWidget {
 
     if (embed) return content;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(AppLocalizationsGenerated.of(context)!.pageStatistics),
-      ),
+      appBar: AppBar(title: Text(AppLocalizations.of(context)!.pageStatistics)),
       body: content,
     );
   }
@@ -386,10 +384,7 @@ class StatsPage extends StatelessWidget {
 
   /// Relative phrasing for the next-wash date, counted in civil days so a
   /// DST switch cannot make tomorrow read as today (or the reverse).
-  static String _dueLabel(
-    AppLocalizationsGenerated strings,
-    DateTime nextWash,
-  ) {
+  static String _dueLabel(AppLocalizations strings, DateTime nextWash) {
     final now = DateTime.now();
     final days = civilDayDiff(now, nextWash);
     if (days <= 0) return strings.statsDueToday;

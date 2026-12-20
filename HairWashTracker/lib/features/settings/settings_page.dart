@@ -3,8 +3,8 @@ import 'package:provider/provider.dart';
 
 import '../../app/app_view_model.dart';
 import 'settings_view_model.dart';
+import '../../l10n/app_language.dart';
 import '../../l10n/app_localizations.dart';
-import '../../l10n/app_localizations_generated.dart';
 import '../../domain/models/language_preference.dart';
 import '../../domain/models/theme_preference.dart';
 import '../../core/theme/app_theme.dart';
@@ -25,24 +25,22 @@ class SettingsPage extends StatelessWidget {
   // A pure value mapping, so it is a switch expression: exhaustiveness
   // comes from the enum itself, and adding a preset without a label
   // becomes a compile error here instead of a silent fall-through.
-  static String presetLabel(
-    AppPresetTheme preset,
-    AppLocalizationsGenerated strings,
-  ) => switch (preset) {
-    AppPresetTheme.verdigris => strings.presetVerdigris,
-    AppPresetTheme.mocha => strings.presetMocha,
-    AppPresetTheme.blossom => strings.presetBlossom,
-    AppPresetTheme.midnight => strings.presetMidnight,
-    AppPresetTheme.dawn => strings.presetDawn,
-    AppPresetTheme.twilight => strings.presetTwilight,
-    AppPresetTheme.forest => strings.presetForest,
-    AppPresetTheme.sunset => strings.presetSunset,
-    AppPresetTheme.arctic => strings.presetArctic,
-    AppPresetTheme.warmCoral => strings.presetWarmCoral,
-    AppPresetTheme.lavenderMist => strings.presetLavender,
-    AppPresetTheme.sageMist => strings.presetSage,
-    AppPresetTheme.oceanBlue => strings.presetOcean,
-  };
+  static String presetLabel(AppPresetTheme preset, AppLocalizations strings) =>
+      switch (preset) {
+        AppPresetTheme.verdigris => strings.presetVerdigris,
+        AppPresetTheme.mocha => strings.presetMocha,
+        AppPresetTheme.blossom => strings.presetBlossom,
+        AppPresetTheme.midnight => strings.presetMidnight,
+        AppPresetTheme.dawn => strings.presetDawn,
+        AppPresetTheme.twilight => strings.presetTwilight,
+        AppPresetTheme.forest => strings.presetForest,
+        AppPresetTheme.sunset => strings.presetSunset,
+        AppPresetTheme.arctic => strings.presetArctic,
+        AppPresetTheme.warmCoral => strings.presetWarmCoral,
+        AppPresetTheme.lavenderMist => strings.presetLavender,
+        AppPresetTheme.sageMist => strings.presetSage,
+        AppPresetTheme.oceanBlue => strings.presetOcean,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +49,7 @@ class SettingsPage extends StatelessWidget {
     // reminder settings and forwards shell changes to the AppViewModel.
     final app = context.watch<AppViewModel>();
     final settings = context.watch<SettingsViewModel>();
-    final strings = AppLocalizationsGenerated.of(context)!;
+    final strings = AppLocalizations.of(context)!;
     final Widget list = ListView(
       // Embedded, this list scrolls under the shell's floating
       // navigation island, so it needs extra room at the end for the
