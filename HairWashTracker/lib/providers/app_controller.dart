@@ -31,6 +31,14 @@ class AppController extends ChangeNotifier {
   /// them (audit finding A5).
   String? _lastSyncedLanguage;
   bool _initialized = false;
+
+  /// Set when [_initialize] has run to completion, tail included. The
+  /// shell-change reaction republishes only after this: the AppViewModel
+  /// notifies its load synchronously before its `ready` future resumes
+  /// the startup tail, so without the gate that notification would
+  /// republish once on its own and the tail would publish the same
+  /// surfaces a second time.
+  bool _startupComplete = false;
   bool _pendingWashTodayShortcut = false;
 
   /// Set once any wash-today activation has reached the handler this
@@ -119,7 +127,7 @@ class AppController extends ChangeNotifier {
   void _onAppStateChanged() {
     if (_disposed) return;
     notifyListeners();
-    if (!_initialized) return;
+    if (!_startupComplete) return;
     final language = _appViewModel.effectiveLanguageCode;
     if (language == _lastSyncedLanguage) return;
     _lastSyncedLanguage = language;
@@ -298,9 +306,11 @@ class AppController extends ChangeNotifier {
       // entirely (see IShortcutService.recoverLaunchAction); ask for it
       // now that the real state is in place and can take the toggle.
       _recoverLaunchAction();
+      _startupComplete = true;
     } catch (e) {
       debugPrint('Error loading persisted state: $e');
       _initialLoadFailed = true;
+      _startupComplete = true;
       if (_pendingWashTodayShortcut) {
         _pendingWashTodayShortcut = false;
         debugPrint(
