@@ -1,7 +1,7 @@
 name: hair_wash_tracker
 description: "Local-first tracker for a hair-wash routine: calendar logging, statistics and adaptive next-wash predictions."
 publish_to: 'none'
-version: 1.4.1+13
+version: 1.5.0+14
 
 environment:
   # Pinned to the toolchain the project builds and tests with (Flutter

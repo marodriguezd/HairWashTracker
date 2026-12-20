@@ -1,0 +1,1 @@
+Under-the-hood rebuild: MVVM architecture with a ViewModel per feature, a formal data layer and freezed models, and localization on the standard ARB pipeline. No visible changes; history, settings and backups carry over exactly as in 1.4.1.
