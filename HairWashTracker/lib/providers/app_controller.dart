@@ -223,7 +223,7 @@ class AppController extends ChangeNotifier {
     final key = dayKeyOf(day);
     final index = _selectedEvents.indexWhere((event) => event.dayKey == key);
     if (index < 0) return;
-    _selectedEvents[index] = WashEvent(
+    _selectedEvents[index] = WashEvent.create(
       date: _selectedEvents[index].date,
       note: note,
       products: products,
@@ -247,7 +247,7 @@ class AppController extends ChangeNotifier {
     if (_washDays.contains(key)) {
       _selectedEvents.removeWhere((event) => event.dayKey == key);
     } else {
-      _selectedEvents.add(WashEvent(date: day));
+      _selectedEvents.add(WashEvent.create(date: day));
     }
     _invalidateDerived();
     _saveEvents();

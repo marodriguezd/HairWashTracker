@@ -128,7 +128,7 @@ class FileOperationsService implements IFileOperations {
       }
       // Noon anchor keeps the calendar day stable across DST boundaries.
       events.add(
-        WashEvent(
+        WashEvent.create(
           date: DateTime(parsed.year, parsed.month, parsed.day, 12, 0, 0),
         ),
       );

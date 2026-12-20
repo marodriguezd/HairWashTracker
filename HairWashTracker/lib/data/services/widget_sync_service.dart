@@ -124,7 +124,7 @@ List<WashEvent> toggledWashEvents(List<WashEvent> events, {DateTime? now}) {
         if (event.dayKey != key) event,
     ];
   }
-  return [...events, WashEvent(date: today)];
+  return [...events, WashEvent.create(date: today)];
 }
 
 /// The shared wash-today use case: toggle today in the store, then publish

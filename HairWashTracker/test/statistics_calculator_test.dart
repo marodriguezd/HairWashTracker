@@ -4,9 +4,9 @@ import 'package:hair_wash_tracker/utils/statistics_calculator.dart';
 
 void main() {
   group('WashEvent Tests', () {
-    test('Constructor normalizes date to noon', () {
+    test('WashEvent.create normalizes date to noon', () {
       final date = DateTime(2026, 7, 2, 8, 30, 45);
-      final event = WashEvent(date: date);
+      final event = WashEvent.create(date: date);
       expect(event.date, DateTime(2026, 7, 2, 12, 0, 0));
     });
 
