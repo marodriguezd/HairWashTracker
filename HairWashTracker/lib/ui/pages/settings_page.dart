@@ -20,36 +20,25 @@ class SettingsPage extends StatelessWidget {
   final bool embed;
   const SettingsPage({super.key, this.embed = false});
 
-  static String presetLabel(AppPresetTheme preset, AppController controller) {
-    switch (preset) {
-      case AppPresetTheme.verdigris:
-        return controller.tr('presetVerdigris');
-      case AppPresetTheme.mocha:
-        return controller.tr('presetMocha');
-      case AppPresetTheme.blossom:
-        return controller.tr('presetBlossom');
-      case AppPresetTheme.midnight:
-        return controller.tr('presetMidnight');
-      case AppPresetTheme.dawn:
-        return controller.tr('presetDawn');
-      case AppPresetTheme.twilight:
-        return controller.tr('presetTwilight');
-      case AppPresetTheme.forest:
-        return controller.tr('presetForest');
-      case AppPresetTheme.sunset:
-        return controller.tr('presetSunset');
-      case AppPresetTheme.arctic:
-        return controller.tr('presetArctic');
-      case AppPresetTheme.warmCoral:
-        return controller.tr('presetWarmCoral');
-      case AppPresetTheme.lavenderMist:
-        return controller.tr('presetLavender');
-      case AppPresetTheme.sageMist:
-        return controller.tr('presetSage');
-      case AppPresetTheme.oceanBlue:
-        return controller.tr('presetOcean');
-    }
-  }
+  // A pure value mapping, so it is a switch expression: exhaustiveness
+  // comes from the enum itself, and adding a preset without a label
+  // becomes a compile error here instead of a silent fall-through.
+  static String presetLabel(AppPresetTheme preset, AppController controller) =>
+      switch (preset) {
+        AppPresetTheme.verdigris => controller.tr('presetVerdigris'),
+        AppPresetTheme.mocha => controller.tr('presetMocha'),
+        AppPresetTheme.blossom => controller.tr('presetBlossom'),
+        AppPresetTheme.midnight => controller.tr('presetMidnight'),
+        AppPresetTheme.dawn => controller.tr('presetDawn'),
+        AppPresetTheme.twilight => controller.tr('presetTwilight'),
+        AppPresetTheme.forest => controller.tr('presetForest'),
+        AppPresetTheme.sunset => controller.tr('presetSunset'),
+        AppPresetTheme.arctic => controller.tr('presetArctic'),
+        AppPresetTheme.warmCoral => controller.tr('presetWarmCoral'),
+        AppPresetTheme.lavenderMist => controller.tr('presetLavender'),
+        AppPresetTheme.sageMist => controller.tr('presetSage'),
+        AppPresetTheme.oceanBlue => controller.tr('presetOcean'),
+      };
 
   @override
   Widget build(BuildContext context) {

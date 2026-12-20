@@ -46,26 +46,32 @@ class AppLocalizations {
     String? countryCode,
   ]) {
     final lang = (languageCode ?? '').toLowerCase();
-    switch (lang) {
-      case 'en':
-      case 'es':
-      case 'de':
-      case 'fr':
-      case 'it':
-        return lang;
-      case 'zh':
-        final script = (scriptCode ?? '').toLowerCase();
-        final country = (countryCode ?? '').toUpperCase();
-        if (script == 'hant' ||
-            country == 'TW' ||
-            country == 'HK' ||
-            country == 'MO') {
-          return 'en';
-        }
-        return 'zh';
-      default:
-        return 'en';
+    return switch (lang) {
+      'en' || 'es' || 'de' || 'fr' || 'it' => lang,
+      'zh' => _resolveChineseVariant(scriptCode, countryCode),
+      _ => 'en',
+    };
+  }
+
+  /// Resolves a Chinese locale to Simplified Chinese or to English.
+  ///
+  /// The app ships Simplified text only, so a Traditional variant —
+  /// the Hant script, or a Taiwan, Hong Kong or Macao locale — falls
+  /// back to English rather than receiving Simplified text it did not
+  /// ask for.
+  static String _resolveChineseVariant(
+    String? scriptCode,
+    String? countryCode,
+  ) {
+    final script = (scriptCode ?? '').toLowerCase();
+    final country = (countryCode ?? '').toUpperCase();
+    if (script == 'hant' ||
+        country == 'TW' ||
+        country == 'HK' ||
+        country == 'MO') {
+      return 'en';
     }
+    return 'zh';
   }
 
   static bool isSupported(String? code) =>
