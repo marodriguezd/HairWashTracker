@@ -1,4 +1,7 @@
 import 'package:flutter/foundation.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'wash_event.freezed.dart';
 
 /// Stable calendar-day key (`YYYYMMDD`) for set lookups and deduplication.
 int dayKeyOf(DateTime date) => date.year * 10000 + date.month * 100 + date.day;
@@ -37,23 +40,72 @@ int civilDayDiff(DateTime from, DateTime to) => DateTime.utc(
   to.day,
 ).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
 
-class WashEvent {
-  final DateTime date;
+/// A single logged wash, on the freezed codegen adopted by the MVVM
+/// migration — with two deliberate carve-outs from the generated
+/// defaults, because both are load-bearing behavior:
+///
+/// - Equality stays the wash's calendar-day identity alone
+///   (`@Freezed(equal: false)` plus the hand-written `==` below): two
+///   entries for the same day are the same wash even when their details
+///   differ, and deduplication across storage, import and the widget
+///   relies on exactly that.
+/// - The JSON format stays hand-written (see [WashEvent.fromJson] and
+///   [WashEvent.toJson]): generated serialization would write absent
+///   details as explicit nulls and reject corrupt detail fields, which
+///   breaks byte parity with backups written by older builds and the
+///   tolerant-import rule that a damaged detail must never cost the
+///   wash date itself.
+@Freezed(equal: false)
+abstract class WashEvent with _$WashEvent {
+  const WashEvent._();
 
-  /// Optional free-text note for the wash; `null` when the user wrote
-  /// nothing, so "no note" and "blank note" stay the same state everywhere.
-  final String? note;
+  const factory WashEvent({
+    required DateTime date,
 
-  /// Products used for the wash, in the order the user entered them.
-  final List<String> products;
+    /// Optional free-text note for the wash; `null` when the user wrote
+    /// nothing, so "no note" and "blank note" stay the same state everywhere.
+    String? note,
 
-  WashEvent({
+    /// Products used for the wash, in the order the user entered them.
+    @Default(<String>[]) List<String> products,
+  }) = _WashEvent;
+
+  /// The construction path production code uses: it applies the
+  /// normalizations the pre-freezed hand-written constructor enforced,
+  /// so every stored event is anchored to local noon (the calendar day
+  /// survives DST and timezone shifts), a blank note collapses to
+  /// `null`, and the products list is copied into an unmodifiable one
+  /// the caller cannot mutate afterwards. The generated factory above
+  /// stays the low-level constructor and stores what it is given.
+  factory WashEvent.create({
     required DateTime date,
     String? note,
     List<String> products = const [],
-  }) : date = DateTime(date.year, date.month, date.day, 12, 0, 0),
-       note = _normalizeNote(note),
-       products = List.unmodifiable(products);
+  }) {
+    return WashEvent(
+      date: DateTime(date.year, date.month, date.day, 12, 0, 0),
+      note: _normalizeNote(note),
+      products: List.unmodifiable(products),
+    );
+  }
+
+  factory WashEvent.fromJson(Map<String, dynamic> json) {
+    // Detail fields are read tolerantly on purpose: a corrupt note or
+    // product list must cost the details, never the wash date itself,
+    // because the date is the record the whole history is built on.
+    final rawNote = json['note'];
+    final rawProducts = json['products'];
+    return WashEvent.create(
+      date: DateTime.parse(json['date'] as String),
+      note: rawNote is String ? rawNote : null,
+      products: rawProducts is List
+          ? [
+              for (final entry in rawProducts)
+                if (entry is String && entry.trim().isNotEmpty) entry.trim(),
+            ]
+          : const [],
+    );
+  }
 
   /// Day identity of this event; matches [dayKeyOf] for any instant that day.
   int get dayKey => dayKeyOf(date);
@@ -74,24 +126,6 @@ class WashEvent {
     if (note != null) json['note'] = note;
     if (products.isNotEmpty) json['products'] = products;
     return json;
-  }
-
-  factory WashEvent.fromJson(Map<String, dynamic> json) {
-    // Detail fields are read tolerantly on purpose: a corrupt note or
-    // product list must cost the details, never the wash date itself,
-    // because the date is the record the whole history is built on.
-    final rawNote = json['note'];
-    final rawProducts = json['products'];
-    return WashEvent(
-      date: DateTime.parse(json['date'] as String),
-      note: rawNote is String ? rawNote : null,
-      products: rawProducts is List
-          ? [
-              for (final entry in rawProducts)
-                if (entry is String && entry.trim().isNotEmpty) entry.trim(),
-            ]
-          : const [],
-    );
   }
 
   @override

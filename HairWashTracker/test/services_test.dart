@@ -177,12 +177,12 @@ void main() {
 
   group('WashEvent JSON Tests', () {
     test('toJson omits note and products when they carry nothing', () {
-      final event = WashEvent(date: DateTime(2026, 7, 2));
+      final event = WashEvent.create(date: DateTime(2026, 7, 2));
       expect(event.toJson(), {'date': '2026-07-02T12:00:00.000'});
     });
 
     test('toJson includes note and products when present', () {
-      final event = WashEvent(
+      final event = WashEvent.create(
         date: DateTime(2026, 7, 2),
         note: 'Felt light',
         products: ['Shampoo'],
@@ -195,9 +195,18 @@ void main() {
     });
 
     test('blank and whitespace-only notes normalize to null', () {
-      expect(WashEvent(date: DateTime(2026, 7, 2), note: '').note, isNull);
-      expect(WashEvent(date: DateTime(2026, 7, 2), note: '   ').note, isNull);
-      expect(WashEvent(date: DateTime(2026, 7, 2), note: '  ok  ').note, 'ok');
+      expect(
+        WashEvent.create(date: DateTime(2026, 7, 2), note: '').note,
+        isNull,
+      );
+      expect(
+        WashEvent.create(date: DateTime(2026, 7, 2), note: '   ').note,
+        isNull,
+      );
+      expect(
+        WashEvent.create(date: DateTime(2026, 7, 2), note: '  ok  ').note,
+        'ok',
+      );
     });
 
     test('fromJson round-trips details and tolerates their absence', () {
@@ -232,7 +241,7 @@ void main() {
     });
 
     test('products cannot be mutated from outside', () {
-      final event = WashEvent(
+      final event = WashEvent.create(
         date: DateTime(2026, 7, 2),
         products: ['Shampoo'],
       );
@@ -251,8 +260,8 @@ void main() {
       'exportToJson writes a versioned envelope with ISO-8601 dates',
       () async {
         final events = [
-          WashEvent(date: DateTime(2026, 7, 2)),
-          WashEvent(date: DateTime(2026, 7, 8)),
+          WashEvent.create(date: DateTime(2026, 7, 2)),
+          WashEvent.create(date: DateTime(2026, 7, 8)),
         ];
 
         final payload = jsonDecode(
@@ -271,12 +280,12 @@ void main() {
 
     test('exportToJson writes version 2 and carries event details', () async {
       final events = [
-        WashEvent(
+        WashEvent.create(
           date: DateTime(2026, 7, 2),
           note: 'Felt light',
           products: ['Shampoo', 'Hair mask'],
         ),
-        WashEvent(date: DateTime(2026, 7, 8)),
+        WashEvent.create(date: DateTime(2026, 7, 8)),
       ];
 
       final payload = jsonDecode(
@@ -344,9 +353,9 @@ void main() {
       'exportToJson output survives a full write and import round-trip',
       () async {
         final events = [
-          WashEvent(date: DateTime(2026, 3, 29)),
-          WashEvent(date: DateTime(2026, 10, 25)),
-          WashEvent(date: DateTime(2026, 12, 31)),
+          WashEvent.create(date: DateTime(2026, 3, 29)),
+          WashEvent.create(date: DateTime(2026, 10, 25)),
+          WashEvent.create(date: DateTime(2026, 12, 31)),
         ];
         final file = File('${Directory.systemTemp.path}/test_roundtrip.json');
         await file.writeAsString(await fileOps.exportToJson(events));
