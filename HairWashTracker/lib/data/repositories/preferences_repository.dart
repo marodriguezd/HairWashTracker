@@ -65,14 +65,16 @@ class PreferencesRepository {
   /// Whether system dynamic color is used instead of the seed preset.
   /// Defaults to false so fresh installs land on the Verdigris house
   /// palette; a stored true (the user picked "System" in Settings)
-  /// still wins.
+  /// still wins. A failed read falls back to false as well: dynamic
+  /// color is an opt-in, so an unreadable store must never enable it
+  /// silently (Miguel's ruling, 21 Dec 2026).
   Future<bool> getUseDynamicColor() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       return prefs.getBool(_dynamicColorKey) ?? false;
     } catch (e) {
       debugPrint('Error reading dynamic color preference: $e');
-      return true;
+      return false;
     }
   }
 
