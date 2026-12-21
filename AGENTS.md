@@ -29,6 +29,8 @@ Two code generators, both with their output committed (neither CI nor the gauntl
 - freezed models (`domain/models/*.freezed.dart`): after editing a model, run `dart run build_runner build --delete-conflicting-outputs` from `HairWashTracker/` and commit the regenerated files with the model change.
 - Localizations (`l10n/app_localizations*.dart`): after editing an `.arb` file, run `flutter gen-l10n` from `HairWashTracker/` and commit the regenerated files with the ARB change.
 
+Screen previews: every screen of the app is catalogued as a real render in `lib/previews/app_previews.dart` with the SDK's built-in Widget Previewer (`@Preview`, `flutter widget-preview start` from `HairWashTracker/`) — the fleet's design-prototype standard (21 Dec 2026): prototypes are renders of the actual code, never mock images. No third-party dependency was adopted for this (the previewer ships with Flutter; Widgetbook was considered and set aside as more machinery than this app justifies). Nothing in the app imports the previews file, so it is tree-shaken out of release builds. The previews run on in-memory fakes — never on real storage or platform services — and `test/previews_test.dart` renders every one of them in the gauntlet so the catalogue cannot rot; a new screen is not done until its preview joins the catalogue. There are no pixel goldens by design: the app bundles only its display face and keeps body text in the platform sans, which in tests is the Ahem test font, so a golden would pin test-font metrics rather than the app's rendering.
+
 ## 3. The gauntlet
 
 One command is the whole quality gate — run it from `HairWashTracker/` before pushing:
