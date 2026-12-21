@@ -258,5 +258,19 @@ void main() {
       final updatedVal = await preferences.getUseDynamicColor();
       expect(updatedVal, isTrue);
     });
+
+    test(
+      'getUseDynamicColor falls back to false when the read fails',
+      () async {
+        // A non-bool stored under the key makes the typed read throw
+        // inside the repository; the fallback must be the documented
+        // default (dynamic color is opt-in), never true.
+        SharedPreferences.setMockInitialValues({
+          'use_dynamic_color': 'not-a-bool',
+        });
+        final value = await preferences.getUseDynamicColor();
+        expect(value, isFalse);
+      },
+    );
   });
 }
