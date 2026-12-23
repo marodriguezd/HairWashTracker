@@ -214,23 +214,25 @@ void main() {
 
     // Regression guard for the 1.3.0 device finding: stock components
     // paint selected states with secondaryContainer, which the
-    // expressive variant rotates to brown on Verdigris, so the
-    // navigation pill and the segmented button's active segment came
-    // out brown. Selected states take the scheme's primaryContainer
-    // pair instead — the roles Mountain's own selected pill and chip
-    // render with (#295017 / #C0F0A5 on Verdigris dark, sampled
-    // 17 Dec 2026).
+    // expressive variant rotates to brown on Verdigris, so the rail's
+    // indicator and the segmented button's active segment came out
+    // brown. Selected states take the scheme's primaryContainer pair
+    // instead — the roles Mountain's own selected pill and chip render
+    // with (#295017 / #C0F0A5 on Verdigris dark, sampled 17 Dec 2026).
+    // The assertions sit on the rail theme because the compact
+    // island reads the scheme directly; there is no NavigationBar
+    // theme left to assert on.
     test('selected states take the scheme primaryContainer pair', () {
       for (final brightness in Brightness.values) {
         final theme = AppTheme.getTheme(AppPresetTheme.verdigris, brightness);
         final scheme = theme.colorScheme;
         expect(
-          theme.navigationBarTheme.indicatorColor,
+          theme.navigationRailTheme.indicatorColor,
           scheme.primaryContainer,
           reason: brightness.name,
         );
         expect(
-          theme.navigationBarTheme.indicatorColor,
+          theme.navigationRailTheme.indicatorColor,
           isNot(scheme.secondaryContainer),
           reason: brightness.name,
         );
@@ -263,7 +265,7 @@ void main() {
         Brightness.dark,
         dynamicScheme: dynamic,
       );
-      expect(theme.navigationBarTheme.indicatorColor, const Color(0xFF224466));
+      expect(theme.navigationRailTheme.indicatorColor, const Color(0xFF224466));
       final segmented = theme.segmentedButtonTheme.style!;
       expect(
         segmented.backgroundColor!.resolve({WidgetState.selected}),

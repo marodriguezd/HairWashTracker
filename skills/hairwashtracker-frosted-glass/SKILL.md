@@ -14,7 +14,7 @@ transparency is a defect, not a fallback.
 
 ## The one component
 
-`FrostedNavigationBar` (`lib/ui/widgets/frosted_navigation_bar.dart`)
+`FrostedNavigationBar` (`lib/core/widgets/frosted_navigation_bar.dart`)
 is the whole system. Its structure, outside in:
 
 1. `SafeArea(top: false)` + `Padding(16, 0, 16, 12)` — the island
