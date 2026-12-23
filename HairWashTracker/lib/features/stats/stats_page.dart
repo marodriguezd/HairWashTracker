@@ -8,6 +8,7 @@ import '../../domain/models/prediction_result.dart';
 import '../../domain/models/wash_event.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/empty_state.dart';
+import '../../core/widgets/section_header.dart';
 import 'focused_month_label.dart';
 import '../../core/widgets/frosted_navigation_bar.dart';
 import 'interval_chart.dart';
@@ -177,14 +178,7 @@ class StatsPage extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 24),
-                  Text(
-                    strings.statsCadence,
-                    style: textTheme.labelSmall?.copyWith(
-                      color: colorScheme.primary,
-                      fontWeight: FontWeight.w500,
-                      letterSpacing: 0.75,
-                    ),
-                  ),
+                  SectionHeader(strings.statsCadence),
                   const SizedBox(height: 8),
                   Row(
                     children: [
@@ -272,22 +266,9 @@ class StatsPage extends StatelessWidget {
                   // chart only appears once two gaps can be compared.
                   if (stats.intervalHistory.length >= 2) ...[
                     const SizedBox(height: 24),
-                    Text(
-                      strings.statsIntervalChart,
-                      style: textTheme.labelSmall?.copyWith(
-                        color: colorScheme.primary,
-                        fontWeight: FontWeight.w500,
-                        letterSpacing: 0.75,
-                      ),
-                    ),
+                    SectionHeader(strings.statsIntervalChart),
                     const SizedBox(height: 8),
                     Card(
-                      color: colorScheme.surfaceContainerLow,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(
-                          AppTheme.radiusCard,
-                        ),
-                      ),
                       child: Padding(
                         padding: const EdgeInsets.all(16),
                         child: IntervalChart(
@@ -298,20 +279,9 @@ class StatsPage extends StatelessWidget {
                     ),
                   ],
                   const SizedBox(height: 24),
-                  Text(
-                    strings.statsVolume,
-                    style: textTheme.labelSmall?.copyWith(
-                      color: colorScheme.primary,
-                      fontWeight: FontWeight.w500,
-                      letterSpacing: 0.75,
-                    ),
-                  ),
+                  SectionHeader(strings.statsVolume),
                   const SizedBox(height: 8),
                   Card(
-                    color: colorScheme.surfaceContainerLow,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppTheme.radiusCard),
-                    ),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
                         vertical: 16,
@@ -404,10 +374,6 @@ class StatsPage extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Card(
-      color: colorScheme.surfaceContainerLow,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppTheme.radiusCard),
-      ),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(

@@ -287,6 +287,12 @@ class AppTheme {
           ),
         ),
       ),
+      // Every text field in the app takes the outlined border from
+      // here; the three call sites that used to pass the same
+      // decoration by hand now inherit it.
+      inputDecorationTheme: const InputDecorationTheme(
+        border: OutlineInputBorder(),
+      ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: scheme.inverseSurface,
         contentTextStyle: TextStyle(color: scheme.onInverseSurface),

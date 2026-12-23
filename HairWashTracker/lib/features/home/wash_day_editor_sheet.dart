@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 import 'home_view_model.dart';
 import '../../l10n/app_localizations.dart';
 import '../../data/wash_history.dart';
-import '../../core/theme/app_theme.dart';
 import '../../utils/haptics.dart';
 import '../../core/widgets/confirmation_dialog.dart';
 
@@ -25,12 +24,6 @@ class WashDayEditorSheet extends StatefulWidget {
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(AppTheme.radiusDialog),
-        ),
-      ),
       builder: (_) => WashDayEditorSheet(day: day),
     );
   }
@@ -160,7 +153,6 @@ class _WashDayEditorSheetState extends State<WashDayEditorSheet> {
                   decoration: InputDecoration(
                     labelText: strings.dayNote,
                     hintText: strings.dayNoteHint,
-                    border: const OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -170,7 +162,6 @@ class _WashDayEditorSheetState extends State<WashDayEditorSheet> {
                   decoration: InputDecoration(
                     labelText: strings.dayProducts,
                     hintText: strings.dayProductsHint,
-                    border: const OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 20),
