@@ -24,7 +24,7 @@ class CalendarWidget extends StatelessWidget {
       painter: _DashedBorderPainter(
         color: colorScheme.tertiary.withValues(alpha: 0.65),
         strokeWidth: strokeWidth,
-        cornerRadius: AppTheme.radiusButton - 2,
+        cornerRadius: AppTheme.radiusFull - 2,
       ),
     );
   }
@@ -55,7 +55,7 @@ class CalendarWidget extends StatelessWidget {
         height: size,
         decoration: BoxDecoration(
           color: background,
-          borderRadius: BorderRadius.circular(AppTheme.radiusButton),
+          borderRadius: BorderRadius.circular(AppTheme.radiusFull),
           border: borderColor == null
               ? null
               : Border.all(color: borderColor, width: borderWidth),
