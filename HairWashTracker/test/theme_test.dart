@@ -18,8 +18,45 @@ void main() {
       // radius (about 24dp on its rendered cards) instead.
       expect(AppTheme.radiusCard, 24.0);
       expect(AppTheme.radiusLarge, 16.0);
-      expect(AppTheme.radiusButton, 999.0);
+      expect(AppTheme.radiusFull, 999.0);
       expect(AppTheme.radiusDialog, 28.0);
+      expect(AppTheme.radiusButtonExpressive, 16.0);
+      expect(AppTheme.radiusButtonExpressivePressed, 8.0);
+    });
+
+    test('buttons run the expressive variant with the house squircle', () {
+      final theme = AppTheme.getTheme(
+        AppPresetTheme.warmCoral,
+        Brightness.light,
+      );
+
+      // The variant supplies the expressive size scale and press
+      // machinery; TextButton's theme has no variant field in this
+      // fork version, so it is covered by the pinned shape alone.
+      expect(theme.filledButtonTheme.variant, StyleVariant.material3Expressive);
+      expect(
+        theme.outlinedButtonTheme.variant,
+        StyleVariant.material3Expressive,
+      );
+      expect(theme.iconButtonTheme.variant, StyleVariant.material3Expressive);
+
+      // The pinned shape is a squircle at rest and the tighter
+      // expressive squircle while pressed — never a stadium.
+      final filledShape = theme.filledButtonTheme.style!.shape!;
+      final atRest = filledShape.resolve({}) as RoundedSuperellipseBorder;
+      expect(
+        atRest.borderRadius,
+        BorderRadius.circular(AppTheme.radiusButtonExpressive),
+      );
+      final pressed = filledShape.resolve({
+        WidgetState.pressed,
+      }) as RoundedSuperellipseBorder;
+      expect(
+        pressed.borderRadius,
+        BorderRadius.circular(AppTheme.radiusButtonExpressivePressed),
+      );
+      final textShape = theme.textButtonTheme.style!.shape!;
+      expect(textShape.resolve({}), isA<RoundedSuperellipseBorder>());
     });
 
     test('8dp spacing system conforms to M3 scale', () {

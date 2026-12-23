@@ -121,7 +121,7 @@ class StatsPage extends StatelessWidget {
                                     alpha: 0.15,
                                   ),
                                   borderRadius: BorderRadius.circular(
-                                    AppTheme.radiusButton,
+                                    AppTheme.radiusFull,
                                   ),
                                 ),
                                 child: Row(

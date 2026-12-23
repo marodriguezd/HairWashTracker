@@ -6,8 +6,10 @@ import 'package:flutter_test/flutter_test.dart';
 // AGENTS.md. Each scan runs over lib/ and fails on the first
 // reintroduction, so the rules below are now machine-enforced:
 // no shadow-based elevation, haptics only through the Haptics facade,
-// no elastic/bounce motion curves, and no single-word layout-marker
-// comments (// Bar, // Header, ...).
+// no elastic/bounce motion curves, no capsule (stadium) shapes —
+// clickables are exact squircles and capsules are reserved for unique
+// visual elements — and no single-word layout-marker comments
+// (// Bar, // Header, ...).
 //
 // Generated files are out of scope: their content is machine output that
 // regeneration rewrites verbatim (the freezed banner is a single-word
@@ -33,6 +35,16 @@ void main() {
         .whereType<File>()
         .where((f) => f.path.endsWith('.dart') && !_isGenerated(f))
         .toList();
+
+    test('no StadiumBorder anywhere in lib', () {
+      for (final file in dartFiles) {
+        expect(
+          file.readAsStringSync(),
+          isNot(contains('StadiumBorder')),
+          reason: file.path,
+        );
+      }
+    });
 
     test('no BoxShadow anywhere in lib', () {
       for (final file in dartFiles) {

@@ -14,11 +14,41 @@ import 'theme_palettes.dart';
 class AppTheme {
   /// Shape tokens. The card radius follows Project Mountain's containers
   /// as measured on its real interface (about 24dp on its task cards),
-  /// not the MD3 spec's medium 12; large 16, xl 28, full pill.
+  /// not the MD3 spec's medium 12; large 16, xl 28.
   static const double radiusCard = 24.0;
   static const double radiusLarge = 16.0;
-  static const double radiusButton = 999.0;
   static const double radiusDialog = 28.0;
+
+  /// Full-round radius: circles and the one capsule the house law allows
+  /// as a unique visual element (the calendar's day cells, the stats
+  /// confidence badge). Buttons do NOT use this token — their shape is
+  /// the expressive squircle below; the token's old name (radiusButton)
+  /// claimed a consumer it never had.
+  static const double radiusFull = 999.0;
+
+  /// The house button shape under the M3 Expressive variant: a squircle
+  /// at 16dp on the variant's 40dp small buttons (ratio 0.40, in line
+  /// with Project Mountain's reconciled 20 on 48), morphing to 8dp while
+  /// pressed — the pressed radius the fork's own expressive defaults
+  /// use at this size. The variant's resting "round" shape in this fork
+  /// version is a stadium (a capsule), which the house law reserves for
+  /// unique visual elements, so the themes pin this shape over it; the
+  /// variant still supplies the sizes, paddings and toggle machinery.
+  static const double radiusButtonExpressive = 16.0;
+  static const double radiusButtonExpressivePressed = 8.0;
+
+  /// The pinned button shape: expressive squircle at rest, tighter
+  /// squircle while pressed (the fork's expressive press morph, with
+  /// house geometry instead of the stadium/rounded-rect pair).
+  static WidgetStateProperty<OutlinedBorder> get expressiveButtonShape =>
+      WidgetStateProperty.resolveWith((states) {
+        final radius = states.contains(WidgetState.pressed)
+            ? radiusButtonExpressivePressed
+            : radiusButtonExpressive;
+        return RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(radius),
+        );
+      });
 
   /// MD3 8dp spacing scale
   static const double spacingScreen = 16.0;
@@ -173,6 +203,25 @@ class AppTheme {
         },
       ),
       scaffoldBackgroundColor: scheme.surface,
+      // Buttons run the fork's M3 Expressive variant (size scale,
+      // paddings, toggle support, press morph) with the house squircle
+      // pinned over its resting shape — see radiusButtonExpressive.
+      // TextButton's theme exposes no variant field in this fork
+      // version, so it takes the pinned shape alone.
+      filledButtonTheme: FilledButtonThemeData(
+        variant: StyleVariant.material3Expressive,
+        style: ButtonStyle(shape: expressiveButtonShape),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        variant: StyleVariant.material3Expressive,
+        style: ButtonStyle(shape: expressiveButtonShape),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: ButtonStyle(shape: expressiveButtonShape),
+      ),
+      iconButtonTheme: const IconButtonThemeData(
+        variant: StyleVariant.material3Expressive,
+      ),
       cardTheme: CardThemeData(
         elevation: 0,
         // Cards sit on the low container step, the step Mountain's own
