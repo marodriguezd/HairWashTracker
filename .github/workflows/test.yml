@@ -40,3 +40,10 @@ jobs:
         run: flutter pub get
       - name: Run the gauntlet
         run: bash tool/gauntlet.sh
+      - name: Upload gauntlet log
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: gauntlet-log
+          path: HairWashTracker/gauntlet.log
+          if-no-files-found: ignore
