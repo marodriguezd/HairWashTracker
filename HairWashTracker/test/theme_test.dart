@@ -59,6 +59,20 @@ void main() {
       expect(textShape.resolve({}), isA<RoundedSuperellipseBorder>());
     });
 
+    test('the segmented control takes the house squircle from its theme', () {
+      final theme = AppTheme.getTheme(
+        AppPresetTheme.warmCoral,
+        Brightness.light,
+      );
+
+      final shape = theme.segmentedButtonTheme.style!.shape!.resolve({});
+      expect(shape, isA<RoundedSuperellipseBorder>());
+      expect(
+        (shape as RoundedSuperellipseBorder).borderRadius,
+        BorderRadius.circular(12),
+      );
+    });
+
     test('8dp spacing system conforms to M3 scale', () {
       expect(AppTheme.spacingScreen, 16.0);
       expect(AppTheme.spacingCard, 16.0);

@@ -261,6 +261,15 @@ class AppTheme {
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(
+          // The fork's M3 defaults shape the segmented control as a
+          // stadium (a capsule); the house law gives clickables an
+          // exact squircle instead, pinned here at 12dp on the 40dp
+          // control. The widget itself stays the stock SegmentedButton.
+          shape: const WidgetStatePropertyAll<OutlinedBorder>(
+            RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.all(Radius.circular(12)),
+            ),
+          ),
           backgroundColor: WidgetStateProperty.resolveWith(
             (states) => states.contains(WidgetState.selected)
                 ? selectionContainer
