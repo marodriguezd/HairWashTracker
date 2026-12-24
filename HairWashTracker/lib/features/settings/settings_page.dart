@@ -10,6 +10,7 @@ import '../../domain/models/theme_preference.dart';
 import '../../core/theme/app_theme.dart';
 import '../../utils/haptics.dart';
 import '../../core/widgets/frosted_navigation_bar.dart';
+import '../../core/widgets/section_header.dart';
 import 'theme_switch.dart';
 
 /// Settings page: language, appearance (theme mode + accent color) and
@@ -62,14 +63,7 @@ class SettingsPage extends StatelessWidget {
         AppTheme.spacingScreen + (embed ? frostedNavigationBarClearance : 0),
       ),
       children: [
-        Text(
-          strings.setLanguage,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-            color: Theme.of(context).colorScheme.primary,
-            fontWeight: FontWeight.w500,
-            letterSpacing: 0.75,
-          ),
-        ),
+        SectionHeader(strings.setLanguage),
         const SizedBox(height: 12),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -83,7 +77,6 @@ class SettingsPage extends StatelessWidget {
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               initialValue: app.languageCode,
-              decoration: const InputDecoration(border: OutlineInputBorder()),
               items: [
                 DropdownMenuItem(
                   value: LanguagePreference.auto,
@@ -105,25 +98,11 @@ class SettingsPage extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 32),
-        Text(
-          strings.setAppearance,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-            color: Theme.of(context).colorScheme.primary,
-            fontWeight: FontWeight.w500,
-            letterSpacing: 0.75,
-          ),
-        ),
+        SectionHeader(strings.setAppearance),
         const SizedBox(height: 12),
         const ThemeSwitch(),
         const SizedBox(height: 32),
-        Text(
-          strings.setAccent,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-            color: Theme.of(context).colorScheme.primary,
-            fontWeight: FontWeight.w500,
-            letterSpacing: 0.75,
-          ),
-        ),
+        SectionHeader(strings.setAccent),
         const SizedBox(height: 12),
         Consumer<AppViewModel>(
           builder: (context, app, _) {
@@ -186,14 +165,7 @@ class SettingsPage extends StatelessWidget {
           },
         ),
         const SizedBox(height: 32),
-        Text(
-          strings.setReminders,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-            color: Theme.of(context).colorScheme.primary,
-            fontWeight: FontWeight.w500,
-            letterSpacing: 0.75,
-          ),
-        ),
+        SectionHeader(strings.setReminders),
         const SizedBox(height: 12),
         Column(
           children: [

@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 
 import 'settings_view_model.dart';
 import '../../l10n/app_localizations.dart';
-import '../../core/theme/app_theme.dart';
 import '../../utils/haptics.dart';
 import '../../core/widgets/app_snack_bar.dart';
 import '../../core/widgets/confirmation_dialog.dart';
@@ -17,12 +16,6 @@ class DataManagementSheet extends StatelessWidget {
     return showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
-      backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(AppTheme.radiusDialog),
-        ),
-      ),
       builder: (_) => const DataManagementSheet(),
     );
   }
