@@ -89,7 +89,7 @@ installée est rejeté au lieu de charger un historique partiel.
 
 ## Démarrage
 
-Requiert Flutter 3.50.3 (Dart 3.14.3) ou plus récent.
+Requiert Flutter 3.50.4 (Dart 3.14.4) ou plus récent.
 
 ```bash
 git clone https://github.com/marodriguezd/HairWashTracker.git

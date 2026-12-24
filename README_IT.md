@@ -89,7 +89,7 @@ rifiutato invece di caricare una cronologia parziale.
 
 ## Per iniziare
 
-Richiede Flutter 3.50.3 (Dart 3.14.3) o successivo.
+Richiede Flutter 3.50.4 (Dart 3.14.4) o successivo.
 
 ```bash
 git clone https://github.com/marodriguezd/HairWashTracker.git
