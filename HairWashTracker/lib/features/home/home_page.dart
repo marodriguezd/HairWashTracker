@@ -162,6 +162,11 @@ class _AdaptiveBody extends StatelessWidget {
     }
     if (index == 2) return const SettingsPage(embed: true);
     final scheme = Theme.of(context).colorScheme;
+    // The gradient backdrop belongs to this tab alone, deliberately
+    // (visual-finesse decision D5, 23 Dec 2026): the calendar is the
+    // landing screen and carries the app's one decorative backdrop,
+    // while the stats and settings tabs sit on the flat surface —
+    // data and settings surfaces stay plain by house norm.
     final gradientColors = [
       scheme.surface,
       scheme.surfaceContainerHighest.withValues(alpha: 0.5),

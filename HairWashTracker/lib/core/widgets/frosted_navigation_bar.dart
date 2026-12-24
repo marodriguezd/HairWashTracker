@@ -27,6 +27,11 @@ const double frostedNavigationBarClearance = 88.0;
 /// When the system asks for reduced motion, the backdrop blur is
 /// dropped and the tint goes fully opaque: a static glass pane would
 /// still sample a live backdrop the user asked the system to calm.
+///
+/// The bar owns its colors: it reads the [ColorScheme] directly and
+/// no NavigationBarTheme feeds it (the theme entry was removed with
+/// this note — the stock NavigationBar is never instantiated in
+/// this app, so its theme governed nothing).
 class FrostedNavigationBar extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onDestinationSelected;

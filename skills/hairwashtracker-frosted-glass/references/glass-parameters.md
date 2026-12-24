@@ -1,6 +1,6 @@
 # Glass parameters — HairWashTracker island bar
 
-All values from `lib/ui/widgets/frosted_navigation_bar.dart` and its
+All values from `lib/core/widgets/frosted_navigation_bar.dart` and its
 call site in `lib/ui/pages/home_page.dart`, as merged in PR #57 and
 PR #59 (December 2026). Mountain's column is the reference the values
 were adapted from (its device captures of 2026-12-18 and its own

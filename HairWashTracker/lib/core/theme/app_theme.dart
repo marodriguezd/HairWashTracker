@@ -176,16 +176,17 @@ class AppTheme {
     final ColorScheme scheme =
         dynamicScheme ?? ThemePalettes.schemeOf(preset, brightness);
 
-    // Selected-state surfaces (the navigation bar's indicator pill, the
-    // segmented button's active segment) default to secondaryContainer
-    // in stock Material 3 components. Project Mountain's own interface
-    // paints its selected pill and selected chip with primaryContainer
-    // instead — sampled from the real app on 17 Dec 2026 (#295017 with
-    // #C0F0A5 text on Verdigris dark) — so selected states here take
-    // the scheme's primaryContainer pair for every scheme, dynamic
-    // included. That also keeps the rotated expressive
-    // secondaryContainer (brown on Verdigris, the 1.3.0 device
-    // finding) out of selection entirely.
+    // Selected-state surfaces (the rail's indicator, the segmented
+    // button's active segment, and the navigation island's selected
+    // block, which reads the scheme directly) default to
+    // secondaryContainer in stock Material 3 components. Project
+    // Mountain's own interface paints its selected pill and selected
+    // chip with primaryContainer instead — sampled from the real app
+    // on 17 Dec 2026 (#295017 with #C0F0A5 text on Verdigris dark) —
+    // so selected states here take the scheme's primaryContainer pair
+    // for every scheme, dynamic included. That also keeps the rotated
+    // expressive secondaryContainer (brown on Verdigris, the 1.3.0
+    // device finding) out of selection entirely.
     final Color selectionContainer = scheme.primaryContainer;
     final Color onSelectionContainer = scheme.onPrimaryContainer;
 
@@ -246,15 +247,12 @@ class AppTheme {
           ),
         ),
       ),
-      navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: scheme.surfaceContainer,
-        indicatorColor: selectionContainer,
-        iconTheme: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected)
-              ? IconThemeData(color: onSelectionContainer)
-              : null,
-        ),
-      ),
+      // No navigationBarTheme: the stock NavigationBar is never
+      // instantiated — the compact shell's island is a custom
+      // component that reads the scheme itself (see
+      // FrostedNavigationBar), and the wide layout's rail takes the
+      // theme below. A theme entry nothing consumes only pretends
+      // to govern the bar.
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: scheme.surface,
         indicatorColor: selectionContainer,
@@ -301,7 +299,6 @@ class AppTheme {
           borderRadius: BorderRadius.circular(radiusCard),
         ),
       ),
-      progressIndicatorTheme: ProgressIndicatorThemeData(color: scheme.primary),
       appBarTheme: AppBarTheme(
         backgroundColor: scheme.surface,
         scrolledUnderElevation: 2,
