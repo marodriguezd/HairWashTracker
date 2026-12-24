@@ -88,7 +88,7 @@ the installed app is rejected instead of loading a partial history.
 
 ## Getting started
 
-Requires Flutter 3.50.3 (Dart 3.14.3) or later.
+Requires Flutter 3.50.4 (Dart 3.14.4) or later.
 
 ```bash
 git clone https://github.com/marodriguezd/HairWashTracker.git

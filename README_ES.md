@@ -87,7 +87,7 @@ en lugar de cargar un historial parcial.
 
 ## Empezando
 
-Requiere Flutter 3.50.3 (Dart 3.14.3) o posterior.
+Requiere Flutter 3.50.4 (Dart 3.14.4) o posterior.
 
 ```bash
 git clone https://github.com/marodriguezd/HairWashTracker.git

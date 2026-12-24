@@ -90,7 +90,7 @@ statt einen Teilverlauf zu laden.
 
 ## Erste Schritte
 
-Erfordert Flutter 3.50.3 (Dart 3.14.3) oder neuer.
+Erfordert Flutter 3.50.4 (Dart 3.14.4) oder neuer.
 
 ```bash
 git clone https://github.com/marodriguezd/HairWashTracker.git

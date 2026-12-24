@@ -5,10 +5,10 @@ version: 1.5.0+14
 
 environment:
   # Pinned to the toolchain the project builds and tests with (Flutter
-  # 3.50.3 / Dart 3.14.3, the same pin as CI); a lower claim would
+  # 3.50.4 / Dart 3.14.4, the same pin as CI); a lower claim would
   # advertise an SDK range the gauntlet never verifies.
-  sdk: ^3.14.3
-  flutter: '>=3.50.3'
+  sdk: ^3.14.4
+  flutter: '>=3.50.4'
 
 dependencies:
   flutter:

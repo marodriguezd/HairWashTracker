@@ -83,7 +83,7 @@
 
 ## 快速开始
 
-需要 Flutter 3.50.3（Dart 3.14.3）或更高版本。
+需要 Flutter 3.50.4（Dart 3.14.4）或更高版本。
 
 ```bash
 git clone https://github.com/marodriguezd/HairWashTracker.git
