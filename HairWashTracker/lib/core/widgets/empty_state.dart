@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../utils/haptics.dart';
-import '../theme/app_theme.dart';
 import 'localized_text.dart';
 
 /// Placeholder shown when the statistics have nothing to summarize yet.
@@ -83,40 +82,17 @@ class EmptyState extends StatelessWidget {
               ),
             const SizedBox(height: 32),
             if (actionLabel != null && onAction != null)
-              Card(
-                margin: EdgeInsets.zero,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 12,
-                  ),
-                  child: InkWell(
-                    onTap: () {
-                      Haptics.mediumHaptic();
-                      onAction!();
-                    },
-                    borderRadius: BorderRadius.circular(AppTheme.radiusCard),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.add_rounded,
-                          color: colorScheme.primary,
-                          size: 20,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          actionLabel!,
-                          style: Theme.of(context).textTheme.labelLarge
-                              ?.copyWith(
-                                color: colorScheme.primary,
-                                fontWeight: FontWeight.w600,
-                              ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+              // The call to action is a stock tonal button: the hand-
+              // rolled Card + InkWell it replaces gave the action no
+              // button semantics and a ripple smaller than its own
+              // visible surface (the padding sat outside the InkWell).
+              FilledButton.tonalIcon(
+                onPressed: () {
+                  Haptics.mediumHaptic();
+                  onAction!();
+                },
+                icon: const Icon(Icons.add_rounded, size: 20),
+                label: Text(actionLabel!),
               ),
           ],
         ),
