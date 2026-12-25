@@ -152,11 +152,9 @@ void main() {
       },
     );
 
-    test('cancelAll and requestPermission delegate to the gateway', () async {
-      await service.cancelAll();
+    test('requestPermission delegates to the gateway', () async {
       expect(await service.requestPermission(), isTrue);
 
-      expect(gateway.cancelAllCalls, 1);
       expect(gateway.permissionRequests, 1);
     });
   });

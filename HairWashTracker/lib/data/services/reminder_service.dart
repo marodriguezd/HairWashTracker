@@ -44,8 +44,6 @@ abstract class IReminderService {
     DateTime? now,
   });
 
-  Future<void> cancelAll();
-
   /// Asks the platform for the notification permission. Only ever called
   /// when the user turns reminders on in Settings, never at startup.
   Future<bool> requestPermission();
@@ -100,9 +98,6 @@ class ReminderService implements IReminderService {
       channelName: channelName,
     );
   }
-
-  @override
-  Future<void> cancelAll() => _gateway.cancelAll();
 
   @override
   Future<bool> requestPermission() => _gateway.requestPermission();
