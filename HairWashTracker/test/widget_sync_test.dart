@@ -146,9 +146,6 @@ void main() {
           strings: _en,
         );
 
-        expect(snapshot.lastWashDate, isNull);
-        expect(snapshot.nextWashDate, isNull);
-        expect(snapshot.washedToday, isFalse);
         expect(snapshot.data['last_wash_iso'], isNull);
         expect(snapshot.data['next_wash_iso'], isNull);
         expect(snapshot.data['last_wash_label'], 'No washes yet');
@@ -166,9 +163,8 @@ void main() {
         strings: _en,
       );
 
-      expect(snapshot.washedToday, isTrue);
+      expect(snapshot.data['washed_today'], isTrue);
       expect(snapshot.data['last_wash_label'], 'Today');
-      expect(snapshot.nextWashDate, _day(3));
       expect(snapshot.data['next_wash_label'], 'In 3 days');
       expect(snapshot.data['next_wash_iso'], _day(3).toIso8601String());
       // The provider's periodic refresh re-derives counts from the raw
@@ -188,9 +184,9 @@ void main() {
         strings: _en,
       );
 
-      expect(snapshot.washedToday, isFalse);
+      expect(snapshot.data['washed_today'], isFalse);
       expect(snapshot.data['last_wash_label'], '3 days ago');
-      expect(snapshot.nextWashDate, _day(0));
+      expect(snapshot.data['next_wash_iso'], _day(0).toIso8601String());
       expect(snapshot.data['next_wash_label'], 'Today');
     });
 
@@ -204,7 +200,7 @@ void main() {
       );
 
       expect(snapshot.data['last_wash_label'], 'Yesterday');
-      expect(snapshot.nextWashDate, _day(2));
+      expect(snapshot.data['next_wash_iso'], _day(2).toIso8601String());
       expect(snapshot.data['next_wash_label'], 'In 2 days');
     });
 
@@ -218,7 +214,7 @@ void main() {
       );
 
       expect(snapshot.data['last_wash_label'], '2 days ago');
-      expect(snapshot.nextWashDate, _day(1));
+      expect(snapshot.data['next_wash_iso'], _day(1).toIso8601String());
       expect(snapshot.data['next_wash_label'], 'Tomorrow');
     });
 

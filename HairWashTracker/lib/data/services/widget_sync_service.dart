@@ -24,17 +24,9 @@ const String washTodayWidgetUri = 'homewidget://wash-today';
 /// counts are recomputed natively — the prediction itself always comes from
 /// Dart, so the model exists exactly once.
 class WidgetSnapshot {
-  final DateTime? lastWashDate;
-  final DateTime? nextWashDate;
-  final bool washedToday;
   final Map<String, Object?> data;
 
-  const WidgetSnapshot({
-    required this.lastWashDate,
-    required this.nextWashDate,
-    required this.washedToday,
-    required this.data,
-  });
+  const WidgetSnapshot({required this.data});
 }
 
 String _lastWashLabel(
@@ -100,9 +92,6 @@ WidgetSnapshot computeWidgetSnapshot(
       : WashPredictiveModel.predict(events).nextWashDate;
   final washedToday = lastWash != null && dayKeyOf(lastWash) == dayKeyOf(now);
   return WidgetSnapshot(
-    lastWashDate: lastWash,
-    nextWashDate: nextWash,
-    washedToday: washedToday,
     data: <String, Object?>{
       // Raw dates: the provider's periodic refresh re-derives the relative
       // texts from these, so they must be the civil dates, at noon like
