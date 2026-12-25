@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../core/guarded.dart';
 import '../data/repositories/preferences_repository.dart';
 import '../l10n/app_language.dart';
 import '../domain/models/language_preference.dart';
@@ -92,7 +93,7 @@ class AppViewModel extends ChangeNotifier {
 
   Future<void> setThemeMode(AppThemeMode mode) async {
     _themeMode = mode;
-    await _guarded(
+    await guarded(
       () => _preferences.setThemeMode(mode),
       'Error saving theme mode',
     );
@@ -104,12 +105,12 @@ class AppViewModel extends ChangeNotifier {
     // Picking a seed accent opts out of system dynamic color.
     if (_useDynamicColor) {
       _useDynamicColor = false;
-      await _guarded(
+      await guarded(
         () => _preferences.setUseDynamicColor(false),
         'Error disabling dynamic color for the new preset',
       );
     }
-    await _guarded(
+    await guarded(
       () => _preferences.setThemePreset(preset),
       'Error saving theme preset',
     );
@@ -118,7 +119,7 @@ class AppViewModel extends ChangeNotifier {
 
   Future<void> setUseDynamicColor(bool value) async {
     _useDynamicColor = value;
-    await _guarded(
+    await guarded(
       () => _preferences.setUseDynamicColor(value),
       'Error saving dynamic color',
     );
@@ -127,7 +128,7 @@ class AppViewModel extends ChangeNotifier {
 
   Future<void> setLanguageCode(String code) async {
     _languageCode = _normalizeLanguage(code);
-    await _guarded(
+    await guarded(
       () => _preferences.setLanguageCode(_languageCode),
       'Error saving language',
     );
@@ -142,22 +143,6 @@ class AppViewModel extends ChangeNotifier {
     final supported =
         trimmed == LanguagePreference.auto || AppLanguage.isSupported(trimmed);
     return supported ? trimmed : 'en';
-  }
-
-  /// Runs a best-effort side effect — a preference write — logging a
-  /// failure instead of propagating it: the in-memory state has already
-  /// moved on, and a storage error must not break the interaction that
-  /// triggered the effect. [errorLabel] is the log line's prefix, kept
-  /// specific per call site (audit finding C4).
-  Future<void> _guarded(
-    Future<void> Function() action,
-    String errorLabel,
-  ) async {
-    try {
-      await action();
-    } catch (e) {
-      debugPrint('$errorLabel: $e');
-    }
   }
 
   @override

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_view_model.dart';
+import '../../core/guarded.dart';
 import '../../l10n/app_localizations.dart';
 import '../../domain/models/wash_event.dart';
 import '../../data/repositories/preferences_repository.dart';
@@ -110,23 +111,6 @@ class HomeViewModel extends ChangeNotifier {
   /// effective language the pages render in.
   AppLocalizations get _strings =>
       lookupAppLocalizations(Locale(_appViewModel.effectiveLanguageCode));
-
-  /// Runs a best-effort side effect — a preference write, a platform
-  /// sync — logging a failure instead of propagating it: the in-memory
-  /// state has already moved on, and a storage or platform error must
-  /// not break the interaction that triggered the effect. [errorLabel]
-  /// is the log line's prefix, kept specific per call site (audit
-  /// finding C4).
-  Future<void> _guarded(
-    Future<void> Function() action,
-    String errorLabel,
-  ) async {
-    try {
-      await action();
-    } catch (e) {
-      debugPrint('$errorLabel: $e');
-    }
-  }
 
   /// Reacts to app-shell changes (theme, language) from the [AppViewModel].
   ///
@@ -281,7 +265,7 @@ class HomeViewModel extends ChangeNotifier {
     final enabled = await _preferences.getReminderEnabled();
     final timeMinutes = await _preferences.getReminderTimeMinutes();
     if (_disposed) return;
-    await _guarded(
+    await guarded(
       () => service.syncReminder(
         enabled: enabled,
         timeMinutes: timeMinutes,
@@ -308,7 +292,7 @@ class HomeViewModel extends ChangeNotifier {
   Future<void> _syncWidget() async {
     final service = _widgetSync;
     if (service == null) return;
-    await _guarded(
+    await guarded(
       () => service.syncWidget(events: _history.events, strings: _strings),
       'Error syncing home widget',
     );
@@ -385,7 +369,7 @@ class HomeViewModel extends ChangeNotifier {
   }
 
   Future<void> _saveEvents() async {
-    await _guarded(
+    await guarded(
       () => _repository.saveWashEvents(_history.events),
       'Error saving events',
     );
