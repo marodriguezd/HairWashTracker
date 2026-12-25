@@ -6,6 +6,7 @@ import '../../l10n/app_localizations.dart';
 import '../../utils/haptics.dart';
 import '../../core/widgets/app_snack_bar.dart';
 import '../../core/widgets/confirmation_dialog.dart';
+import '../../core/widgets/sheet_title.dart';
 
 /// Modal bottom sheet for local data backup, restore, and wipe operations.
 class DataManagementSheet extends StatelessWidget {
@@ -36,13 +37,7 @@ class DataManagementSheet extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-              child: Text(
-                strings.dataTitle,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: colorScheme.onSurface,
-                ),
-              ),
+              child: SheetTitle(strings.dataTitle),
             ),
             const SizedBox(height: 8),
             ListTile(
@@ -88,42 +83,60 @@ class DataManagementSheet extends StatelessWidget {
     );
   }
 
-  Future<void> _handleImport(BuildContext context) async {
-    final settings = context.read<SettingsViewModel>();
+  Future<void> _handleImport(BuildContext context) {
     final strings = AppLocalizations.of(context)!;
+    return _runDataAction(
+      context,
+      action: (settings) => settings.importData(),
+      successMessage: strings.msgImported,
+      errorMessage: strings.msgImportError,
+      errorLog: 'Error importing data',
+    );
+  }
+
+  Future<void> _handleExport(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
+    return _runDataAction(
+      context,
+      action: (settings) async {
+        await settings.exportData();
+        return true;
+      },
+      successMessage: strings.msgExported,
+      errorMessage: strings.msgExportError,
+      errorLog: 'Error exporting data',
+    );
+  }
+
+  /// The reporting shape both data actions share: close the sheet,
+  /// run the action, then report the outcome — success haptic and
+  /// message, or the generic error message with the detail kept in
+  /// the log. The action answers whether anything happened: a false
+  /// (the user dismissed the import picker) reports nothing.
+  Future<void> _runDataAction(
+    BuildContext context, {
+    required Future<bool> Function(SettingsViewModel settings) action,
+    required String successMessage,
+    required String errorMessage,
+    required String errorLog,
+  }) async {
+    final settings = context.read<SettingsViewModel>();
     // The sheet closes immediately, so its context is unmounted before the
     // async work finishes; messenger must be captured first or the
     // confirmation snackbar would be silently dropped.
     final messenger = ScaffoldMessenger.of(context);
     Navigator.pop(context);
     try {
-      final imported = await settings.importData();
-      // Dismissing the picker is not an import: report nothing.
-      if (!imported) return;
+      final done = await action(settings);
+      if (!done) return;
       Haptics.successHaptic();
-      showAppSnackBar(messenger, strings.msgImported);
+      showAppSnackBar(messenger, successMessage);
     } catch (e) {
       // The raw exception is diagnostics, not UI copy: the user gets the
       // localized generic message, the detail stays in the log.
-      debugPrint('Error importing data: $e');
+      debugPrint('$errorLog: $e');
       Haptics.errorHaptic();
-      showAppSnackBar(messenger, strings.msgImportError, isError: true);
-    }
-  }
-
-  Future<void> _handleExport(BuildContext context) async {
-    final settings = context.read<SettingsViewModel>();
-    final strings = AppLocalizations.of(context)!;
-    final messenger = ScaffoldMessenger.of(context);
-    Navigator.pop(context);
-    try {
-      await settings.exportData();
-      Haptics.successHaptic();
-      showAppSnackBar(messenger, strings.msgExported);
-    } catch (e) {
-      debugPrint('Error exporting data: $e');
-      Haptics.errorHaptic();
-      showAppSnackBar(messenger, strings.msgExportError, isError: true);
+      showAppSnackBar(messenger, errorMessage, isError: true);
     }
   }
 

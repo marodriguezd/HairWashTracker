@@ -52,16 +52,7 @@ class SettingsPage extends StatelessWidget {
     final settings = context.watch<SettingsViewModel>();
     final strings = AppLocalizations.of(context)!;
     final Widget list = ListView(
-      // Embedded, this list scrolls under the shell's floating
-      // navigation island, so it needs extra room at the end for the
-      // last row to clear the bar; the standalone route keeps the
-      // plain screen padding on every side.
-      padding: EdgeInsets.fromLTRB(
-        AppTheme.spacingScreen,
-        AppTheme.spacingScreen,
-        AppTheme.spacingScreen,
-        AppTheme.spacingScreen + (embed ? frostedNavigationBarClearance : 0),
-      ),
+      padding: pageListPadding(embed: embed),
       children: [
         SectionHeader(strings.setLanguage),
         const SizedBox(height: 12),

@@ -26,15 +26,7 @@ class StatsPage extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    // Embedded, this page scrolls under the shell's floating navigation
-    // island, so its lists need extra room at the end for the last item
-    // to clear the bar; the standalone route keeps the plain padding.
-    final listPadding = EdgeInsets.fromLTRB(
-      AppTheme.spacingScreen,
-      AppTheme.spacingScreen,
-      AppTheme.spacingScreen,
-      AppTheme.spacingScreen + (embed ? frostedNavigationBarClearance : 0),
-    );
+    final listPadding = pageListPadding(embed: embed);
 
     Widget content = SafeArea(
       child: Consumer<StatsViewModel>(
@@ -180,87 +172,65 @@ class StatsPage extends StatelessWidget {
                   const SizedBox(height: 24),
                   SectionHeader(strings.statsCadence),
                   const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _buildMetricTile(
-                          context,
-                          title: strings.statsInterval,
-                          value:
-                              '${stats.adaptiveInterval.toStringAsFixed(1)} d',
-                          icon: Icons.timelapse_rounded,
-                          color: colorScheme.primary,
-                          subtitle: strings.statsEwma,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _buildMetricTile(
-                          context,
-                          title: strings.statsTrend,
-                          value: trendStr,
-                          icon: trendIcon,
-                          color: colorScheme.secondary,
-                          subtitle: strings.statsRecentPace,
-                        ),
-                      ),
-                    ],
+                  _buildTileRow(
+                    _buildMetricTile(
+                      context,
+                      title: strings.statsInterval,
+                      value: '${stats.adaptiveInterval.toStringAsFixed(1)} d',
+                      icon: Icons.timelapse_rounded,
+                      color: colorScheme.primary,
+                      subtitle: strings.statsEwma,
+                    ),
+                    _buildMetricTile(
+                      context,
+                      title: strings.statsTrend,
+                      value: trendStr,
+                      icon: trendIcon,
+                      color: colorScheme.secondary,
+                      subtitle: strings.statsRecentPace,
+                    ),
                   ),
                   const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _buildMetricTile(
-                          context,
-                          title: strings.statsAverage,
-                          value: _formatInterval(
-                            stats.averageInterval,
-                            stats.totalWashes,
-                          ),
-                          icon: Icons.functions_rounded,
-                          color: colorScheme.tertiary,
-                        ),
+                  _buildTileRow(
+                    _buildMetricTile(
+                      context,
+                      title: strings.statsAverage,
+                      value: _formatInterval(
+                        stats.averageInterval,
+                        stats.totalWashes,
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _buildMetricTile(
-                          context,
-                          title: strings.statsMedian,
-                          value: _formatInterval(
-                            stats.medianInterval,
-                            stats.totalWashes,
-                          ),
-                          icon: Icons.horizontal_rule_rounded,
-                          color: colorScheme.primary,
-                        ),
+                      icon: Icons.functions_rounded,
+                      color: colorScheme.tertiary,
+                    ),
+                    _buildMetricTile(
+                      context,
+                      title: strings.statsMedian,
+                      value: _formatInterval(
+                        stats.medianInterval,
+                        stats.totalWashes,
                       ),
-                    ],
+                      icon: Icons.horizontal_rule_rounded,
+                      color: colorScheme.primary,
+                    ),
                   ),
                   const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _buildMetricTile(
-                          context,
-                          title: strings.statsCurrentStreak,
-                          value: '${streaks.current}',
-                          icon: Icons.whatshot_rounded,
-                          color: colorScheme.tertiary,
-                          subtitle: strings.statsStreakUnit,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _buildMetricTile(
-                          context,
-                          title: strings.statsBestStreak,
-                          value: '${streaks.best}',
-                          icon: Icons.emoji_events_rounded,
-                          color: colorScheme.secondary,
-                          subtitle: strings.statsStreakUnit,
-                        ),
-                      ),
-                    ],
+                  _buildTileRow(
+                    _buildMetricTile(
+                      context,
+                      title: strings.statsCurrentStreak,
+                      value: '${streaks.current}',
+                      icon: Icons.whatshot_rounded,
+                      color: colorScheme.tertiary,
+                      subtitle: strings.statsStreakUnit,
+                    ),
+                    _buildMetricTile(
+                      context,
+                      title: strings.statsBestStreak,
+                      value: '${streaks.best}',
+                      icon: Icons.emoji_events_rounded,
+                      color: colorScheme.secondary,
+                      subtitle: strings.statsStreakUnit,
+                    ),
                   ),
                   // One interval is a single number, not a series: the
                   // chart only appears once two gaps can be compared.
@@ -296,13 +266,7 @@ class StatsPage extends StatelessWidget {
                               label: strings.statsAllTime,
                             ),
                           ),
-                          Container(
-                            height: 40,
-                            width: 1,
-                            color: colorScheme.outlineVariant.withValues(
-                              alpha: 0.5,
-                            ),
-                          ),
+                          _buildVolumeDivider(context),
                           Expanded(
                             child: _buildVolumeColumn(
                               context,
@@ -310,13 +274,7 @@ class StatsPage extends StatelessWidget {
                               label: strings.statsThisWeek,
                             ),
                           ),
-                          Container(
-                            height: 40,
-                            width: 1,
-                            color: colorScheme.outlineVariant.withValues(
-                              alpha: 0.5,
-                            ),
-                          ),
+                          _buildVolumeDivider(context),
                           Expanded(
                             child: _buildVolumeColumn(
                               context,
@@ -360,6 +318,18 @@ class StatsPage extends StatelessWidget {
     if (days <= 0) return strings.statsDueToday;
     if (days == 1) return strings.statsDueTomorrow;
     return strings.statsDueInDays(days);
+  }
+
+  /// A row of two metric tiles at equal width with the house gap
+  /// between them — the shape every tile pair on this page shares.
+  Widget _buildTileRow(Widget left, Widget right) {
+    return Row(
+      children: [
+        Expanded(child: left),
+        const SizedBox(width: 12),
+        Expanded(child: right),
+      ],
+    );
   }
 
   Widget _buildMetricTile(
@@ -412,6 +382,17 @@ class StatsPage extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  /// The hairline between the volume columns: a fixed-height rule
+  /// in the outline tone at half strength.
+  Widget _buildVolumeDivider(BuildContext context) {
+    return Container(
+      height: 40,
+      width: 1,
+      color: Theme.of(context).colorScheme.outlineVariant
+          .withValues(alpha: 0.5),
     );
   }
 

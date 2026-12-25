@@ -7,6 +7,7 @@ import '../../l10n/app_localizations.dart';
 import '../../data/wash_history.dart';
 import '../../utils/haptics.dart';
 import '../../core/widgets/confirmation_dialog.dart';
+import '../../core/widgets/sheet_title.dart';
 
 /// Editor for a single calendar day: mark it as a wash and attach the note
 /// and products for that wash.
@@ -127,13 +128,7 @@ class _WashDayEditorSheetState extends State<WashDayEditorSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                title,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: colorScheme.onSurface,
-                ),
-              ),
+              SheetTitle(title),
               const SizedBox(height: 16),
               if (!isWash)
                 SizedBox(

@@ -50,11 +50,9 @@ class AppViewModel extends ChangeNotifier {
   String get effectiveLanguageCode {
     if (_languageCode != LanguagePreference.auto) return _languageCode;
     try {
-      final locale = WidgetsBinding.instance.platformDispatcher.locale;
-      return AppLanguage.systemDefaultCode(
-        locale.languageCode,
-        locale.scriptCode,
-        locale.countryCode,
+      return AppLanguage.resolveEffectiveCode(
+        _languageCode,
+        WidgetsBinding.instance.platformDispatcher.locale,
       );
     } catch (e) {
       return 'en';

@@ -4,7 +4,6 @@ import 'package:home_widget/home_widget.dart';
 
 import '../../l10n/app_language.dart';
 import '../../l10n/app_localizations.dart';
-import '../../domain/models/language_preference.dart';
 import '../../domain/models/wash_event.dart';
 import '../../domain/wash_predictive_model.dart';
 import '../repositories/preferences_repository.dart';
@@ -173,17 +172,13 @@ Future<void> toggleWashTodayViaRepository({
 
 /// Effective language for widget texts composed outside the widget tree:
 /// the persisted in-app choice when there is one, otherwise the platform
-/// locale resolved exactly like the app shell resolves `'auto'`.
+/// locale — the same resolution the app shell applies, shared through
+/// [AppLanguage.resolveEffectiveCode].
 Future<String> resolveWidgetLanguageCode() async {
   final stored = await PreferencesRepository().getLanguageCode();
-  if (stored != LanguagePreference.auto && AppLanguage.isSupported(stored)) {
-    return stored;
-  }
-  final locale = PlatformDispatcher.instance.locale;
-  return AppLanguage.systemDefaultCode(
-    locale.languageCode,
-    locale.scriptCode,
-    locale.countryCode,
+  return AppLanguage.resolveEffectiveCode(
+    stored,
+    PlatformDispatcher.instance.locale,
   );
 }
 
