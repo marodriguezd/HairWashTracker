@@ -135,29 +135,6 @@ class WashHistory extends ChangeNotifier {
     notifyListeners();
   }
 
-  void previousMonth() => _shiftFocusedMonth(-1);
-
-  void nextMonth() => _shiftFocusedMonth(1);
-
-  /// Shifts the focused month while clamping the day to the target
-  /// month's length, so Jan 31 → Feb 28 instead of overflowing into
-  /// March.
-  void _shiftFocusedMonth(int delta) {
-    final firstOfTarget = DateTime(
-      _focusedDay.year,
-      _focusedDay.month + delta,
-      1,
-    );
-    final daysInTarget = DateTime(
-      firstOfTarget.year,
-      firstOfTarget.month + 1,
-      0,
-    ).day;
-    final day = _focusedDay.day > daysInTarget ? daysInTarget : _focusedDay.day;
-    _focusedDay = DateTime(firstOfTarget.year, firstOfTarget.month, day, 12);
-    notifyListeners();
-  }
-
   void _invalidateDerived() {
     _prediction = null;
     _washDayKeys = null;
