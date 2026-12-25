@@ -7,7 +7,7 @@ import '../../l10n/app_localizations.dart';
 /// bare widget tests render some widgets without the localization
 /// delegates, and those must still show sensible (English) text
 /// instead of throwing. Shared by the widgets that render outside the
-/// pages' usual reach (audit finding C6).
+/// pages' usual reach.
 ///
 /// The string is chosen by [select], a typed getter on the generated
 /// class, so every key this helper can produce is a compile-time

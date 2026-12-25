@@ -148,7 +148,7 @@ class AppViewModel extends ChangeNotifier {
   /// failure instead of propagating it: the in-memory state has already
   /// moved on, and a storage error must not break the interaction that
   /// triggered the effect. [errorLabel] is the log line's prefix, kept
-  /// specific per call site (audit finding C4).
+  /// specific per call site.
   Future<void> _guarded(
     Future<void> Function() action,
     String errorLabel,

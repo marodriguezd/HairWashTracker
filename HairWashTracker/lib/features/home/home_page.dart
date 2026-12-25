@@ -41,7 +41,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed) {
       // The widget's background callback may have logged a wash while
       // the app was away; reload before the next in-app save can
-      // overwrite it (audit finding A3).
+      // overwrite it.
       context.read<HomeViewModel>().refreshEventsFromStorage();
     }
   }
