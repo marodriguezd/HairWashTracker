@@ -298,6 +298,18 @@ class HomeViewModel extends ChangeNotifier {
     );
   }
 
+  /// Synchronous twin of [_guarded] for the shortcut service's
+  /// fire-and-forget calls, which return no future to guard: a
+  /// platform failure is logged and dropped, because the shortcut
+  /// surface must never break the interaction that triggered the call.
+  void _guardedSync(void Function() action, String errorLabel) {
+    try {
+      action();
+    } catch (e) {
+      debugPrint('$errorLabel: $e');
+    }
+  }
+
   /// Routes launcher shortcut activations into [_onShortcutAction].
   ///
   /// Registered from the constructor, before the initial load: on a cold
@@ -307,21 +319,19 @@ class HomeViewModel extends ChangeNotifier {
   void _registerShortcutHandler() {
     final service = _shortcuts;
     if (service == null) return;
-    try {
-      service.initialize(_onShortcutAction);
-    } catch (e) {
-      debugPrint('Error registering launcher shortcut: $e');
-    }
+    _guardedSync(
+      () => service.initialize(_onShortcutAction),
+      'Error registering launcher shortcut',
+    );
   }
 
   void _publishShortcutTitle() {
     final service = _shortcuts;
     if (service == null) return;
-    try {
-      service.setWashTodayTitle(_strings.widgetWashToday);
-    } catch (e) {
-      debugPrint('Error publishing launcher shortcut: $e');
-    }
+    _guardedSync(
+      () => service.setWashTodayTitle(_strings.widgetWashToday),
+      'Error publishing launcher shortcut',
+    );
   }
 
   /// Asks the platform to repeat its launch-action read, once, at the end
@@ -331,11 +341,10 @@ class HomeViewModel extends ChangeNotifier {
   void _recoverLaunchAction() {
     final service = _shortcuts;
     if (service == null || _shortcutActionHandled) return;
-    try {
-      service.recoverLaunchAction();
-    } catch (e) {
-      debugPrint('Error recovering the launch shortcut action: $e');
-    }
+    _guardedSync(
+      service.recoverLaunchAction,
+      'Error recovering the launch shortcut action',
+    );
   }
 
   void _onShortcutAction(String type) {

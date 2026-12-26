@@ -2,10 +2,26 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/app_theme.dart';
+
 /// Extra bottom room an embedded page needs at the end of its scrollable
 /// content so the last item can scroll fully clear of the floating bar:
 /// the bar's height plus its bottom margin, with a little air on top.
 const double frostedNavigationBarClearance = 88.0;
+
+/// Padding for a page's scrolling content: the house screen inset on
+/// every side, with the bottom extended by
+/// [frostedNavigationBarClearance] when the page is embedded under
+/// the shell's floating island, so the last item can scroll fully
+/// clear of the bar; a standalone route keeps the plain inset on
+/// every side. One shared shape because the embedded pages used to
+/// copy the same fromLTRB by hand.
+EdgeInsets pageListPadding({required bool embed}) => EdgeInsets.fromLTRB(
+  AppTheme.spacingScreen,
+  AppTheme.spacingScreen,
+  AppTheme.spacingScreen,
+  AppTheme.spacingScreen + (embed ? frostedNavigationBarClearance : 0),
+);
 
 /// The compact bottom navigation as a floating frosted-glass island,
 /// following Project Mountain's navigation treatment adapted to this

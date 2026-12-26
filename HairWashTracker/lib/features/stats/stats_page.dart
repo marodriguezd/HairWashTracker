@@ -101,81 +101,59 @@ class StatsPage extends StatelessWidget {
                   const SizedBox(height: 24),
                   SectionHeader(strings.statsCadence),
                   const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _MetricTile(
-                          title: strings.statsInterval,
-                          value:
-                              '${stats.adaptiveInterval.toStringAsFixed(1)} d',
-                          icon: Icons.timelapse_rounded,
-                          color: colorScheme.primary,
-                          subtitle: strings.statsEwma,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _MetricTile(
-                          title: strings.statsTrend,
-                          value: trendStr,
-                          icon: trendIcon,
-                          color: colorScheme.secondary,
-                          subtitle: strings.statsRecentPace,
-                        ),
-                      ),
-                    ],
+                  _MetricTileRow(
+                    left: _MetricTile(
+                      title: strings.statsInterval,
+                      value: '${stats.adaptiveInterval.toStringAsFixed(1)} d',
+                      icon: Icons.timelapse_rounded,
+                      color: colorScheme.primary,
+                      subtitle: strings.statsEwma,
+                    ),
+                    right: _MetricTile(
+                      title: strings.statsTrend,
+                      value: trendStr,
+                      icon: trendIcon,
+                      color: colorScheme.secondary,
+                      subtitle: strings.statsRecentPace,
+                    ),
                   ),
                   const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _MetricTile(
-                          title: strings.statsAverage,
-                          value: _formatInterval(
-                            stats.averageInterval,
-                            stats.totalWashes,
-                          ),
-                          icon: Icons.functions_rounded,
-                          color: colorScheme.tertiary,
-                        ),
+                  _MetricTileRow(
+                    left: _MetricTile(
+                      title: strings.statsAverage,
+                      value: _formatInterval(
+                        stats.averageInterval,
+                        stats.totalWashes,
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _MetricTile(
-                          title: strings.statsMedian,
-                          value: _formatInterval(
-                            stats.medianInterval,
-                            stats.totalWashes,
-                          ),
-                          icon: Icons.horizontal_rule_rounded,
-                          color: colorScheme.primary,
-                        ),
+                      icon: Icons.functions_rounded,
+                      color: colorScheme.tertiary,
+                    ),
+                    right: _MetricTile(
+                      title: strings.statsMedian,
+                      value: _formatInterval(
+                        stats.medianInterval,
+                        stats.totalWashes,
                       ),
-                    ],
+                      icon: Icons.horizontal_rule_rounded,
+                      color: colorScheme.primary,
+                    ),
                   ),
                   const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _MetricTile(
-                          title: strings.statsCurrentStreak,
-                          value: '${streaks.current}',
-                          icon: Icons.whatshot_rounded,
-                          color: colorScheme.tertiary,
-                          subtitle: strings.statsStreakUnit,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _MetricTile(
-                          title: strings.statsBestStreak,
-                          value: '${streaks.best}',
-                          icon: Icons.emoji_events_rounded,
-                          color: colorScheme.secondary,
-                          subtitle: strings.statsStreakUnit,
-                        ),
-                      ),
-                    ],
+                  _MetricTileRow(
+                    left: _MetricTile(
+                      title: strings.statsCurrentStreak,
+                      value: '${streaks.current}',
+                      icon: Icons.whatshot_rounded,
+                      color: colorScheme.tertiary,
+                      subtitle: strings.statsStreakUnit,
+                    ),
+                    right: _MetricTile(
+                      title: strings.statsBestStreak,
+                      value: '${streaks.best}',
+                      icon: Icons.emoji_events_rounded,
+                      color: colorScheme.secondary,
+                      subtitle: strings.statsStreakUnit,
+                    ),
                   ),
                   // One interval is a single number, not a series: the
                   // chart only appears once two gaps can be compared.
@@ -342,6 +320,26 @@ class _NextWashCard extends StatelessWidget {
   }
 }
 
+/// A row of two metric tiles sharing the width, with the fixed gap
+/// between them — the one layout every metric row on this page uses.
+class _MetricTileRow extends StatelessWidget {
+  final Widget left;
+  final Widget right;
+
+  const _MetricTileRow({required this.left, required this.right});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(child: left),
+        const SizedBox(width: 12),
+        Expanded(child: right),
+      ],
+    );
+  }
+}
+
 /// One metric in the two-column rows: a titled value with an icon, plus
 /// an optional subtitle naming the method behind the number.
 class _MetricTile extends StatelessWidget {
@@ -453,8 +451,6 @@ class _VolumeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
     return Card(
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
@@ -463,22 +459,14 @@ class _VolumeCard extends StatelessWidget {
             Expanded(
               child: _VolumeColumn(count: totalWashes, label: allTimeLabel),
             ),
-            Container(
-              height: 40,
-              width: 1,
-              color: colorScheme.outlineVariant.withValues(alpha: 0.5),
-            ),
+            const _VolumeDivider(),
             Expanded(
               child: _VolumeColumn(
                 count: currentWeekWashes,
                 label: thisWeekLabel,
               ),
             ),
-            Container(
-              height: 40,
-              width: 1,
-              color: colorScheme.outlineVariant.withValues(alpha: 0.5),
-            ),
+            const _VolumeDivider(),
             Expanded(
               child: _VolumeColumn(
                 count: currentMonthWashes,
@@ -488,6 +476,23 @@ class _VolumeCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The hairline between two volume columns — one definition, so the
+/// separators in the card can never drift apart.
+class _VolumeDivider extends StatelessWidget {
+  const _VolumeDivider();
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Container(
+      height: 40,
+      width: 1,
+      color: colorScheme.outlineVariant.withValues(alpha: 0.5),
     );
   }
 }

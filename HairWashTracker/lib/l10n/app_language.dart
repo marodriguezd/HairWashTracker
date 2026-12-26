@@ -24,13 +24,10 @@ enum AppLanguage {
 
   static const List<AppLanguage> supported = AppLanguage.values;
 
-  static const List<String> supportedCodes = [
-    'en',
-    'es',
-    'de',
-    'fr',
-    'it',
-    'zh',
+  /// The supported codes, derived from the enum itself so the list
+  /// can never drift from the languages it names.
+  static List<String> get supportedCodes => [
+    for (final language in values) language.code,
   ];
 
   /// Maps a raw locale language code (e.g. from the OS) to a supported
@@ -73,4 +70,19 @@ enum AppLanguage {
 
   static bool isSupported(String? code) =>
       code != null && supportedCodes.contains(code.trim());
+
+  /// Resolves a stored language value to the effective code: a
+  /// supported stored code is used as-is; anything else — the `auto`
+  /// sentinel, an unknown or a missing value — resolves from the OS
+  /// [locale] via [systemDefaultCode]. The app shell and the widget
+  /// background callback share this one rule, so the language reads
+  /// the same on every surface.
+  static String resolveEffectiveCode(String? storedCode, Locale locale) {
+    if (isSupported(storedCode)) return storedCode!;
+    return systemDefaultCode(
+      locale.languageCode,
+      locale.scriptCode,
+      locale.countryCode,
+    );
+  }
 }
