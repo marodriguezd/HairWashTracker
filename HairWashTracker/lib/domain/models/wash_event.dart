@@ -7,7 +7,7 @@ part 'wash_event.freezed.dart';
 int dayKeyOf(DateTime date) => date.year * 10000 + date.month * 100 + date.day;
 
 /// Tolerantly parses decoded JSON [rows] into wash events, shared by the
-/// storage load and the backup import (audit finding C7).
+/// storage load and the backup import.
 ///
 /// One damaged row must not discard the rest of the history: the loaded
 /// list is what the next save persists, so dropping everything on a bad
@@ -33,7 +33,7 @@ List<WashEvent> washEventsFromJsonRows(List<dynamic> rows, String source) {
 /// arithmetic truncates a 23-hour DST day to zero and stretches a
 /// 25-hour one, which used to collapse averages twice a year. Single
 /// shared implementation — statistics, prediction, widget sync and the
-/// stats page all count days through here (audit finding C1).
+/// stats page all count days through here.
 int civilDayDiff(DateTime from, DateTime to) => DateTime.utc(
   to.year,
   to.month,

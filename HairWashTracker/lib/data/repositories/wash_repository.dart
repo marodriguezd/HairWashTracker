@@ -28,7 +28,7 @@ class WashRepository {
     // background callback writes through its own isolate, and without a
     // reload those writes stay invisible here: the running app kept its
     // startup snapshot and its resume refresh re-read that snapshot
-    // (audit finding A3, confirmed on hardware against 1.2.0). Reloading
+    // (confirmed on hardware against 1.2.0). Reloading
     // first makes every load see the latest stored value.
     await prefs.reload();
     final jsonString = prefs.getString(_key);
@@ -67,7 +67,7 @@ class WashRepository {
     await prefs.remove(_key);
     // Clear-all means all: the quarantined corrupt payload is still the
     // user's history in raw form, and leaving it behind would keep data
-    // the user explicitly asked to erase (audit finding A8).
+    // the user explicitly asked to erase.
     await prefs.remove(_quarantineKey);
   }
 }

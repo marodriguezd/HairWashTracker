@@ -147,7 +147,7 @@ class SettingsViewModel extends ChangeNotifier {
     // A backup can carry future dates (a mis-set clock, a hand edit);
     // toggleWashDay refuses them interactively, and an import must not
     // smuggle in what the calendar forbids — a future entry would
-    // anchor the prediction ahead of today (audit finding A4). The
+    // anchor the prediction ahead of today. The
     // filter runs before the empty check, so an all-future backup is
     // rejected like any other backup with no usable dates.
     final todayKey = dayKeyOf(DateTime.now());
@@ -197,8 +197,7 @@ class SettingsViewModel extends ChangeNotifier {
   /// request — logging a failure instead of propagating it: the
   /// in-memory state has already moved on, and a storage or platform
   /// error must not break the interaction that triggered the effect.
-  /// [errorLabel] is the log line's prefix, kept specific per call site
-  /// (audit finding C4).
+  /// [errorLabel] is the log line's prefix, kept specific per call site.
   Future<void> _guarded(
     Future<void> Function() action,
     String errorLabel,

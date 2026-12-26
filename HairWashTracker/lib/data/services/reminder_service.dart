@@ -134,7 +134,7 @@ class PluginNotificationGateway implements NotificationGateway {
       // The flag is set only on success: setting it before the attempt
       // (as this used to do) poisoned the whole process after a single
       // failure — no later sync ever retried, and the reminder silently
-      // never posted (audit finding A7).
+      // never posted.
       _initialized = true;
     } catch (e) {
       debugPrint('Error initializing notifications: $e');

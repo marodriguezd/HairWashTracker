@@ -11,10 +11,10 @@ import '../domain/wash_predictive_model.dart';
 /// but the loaded list itself, the calendar's focused month and every
 /// cache derived from the list live here, so the home and stats features
 /// can never hold divergent copies of the history or compute the
-/// prediction twice. The migration plan's end state folds this store
-/// into the repository layer; it is a separate class for now so the
-/// persistence interface and its test doubles keep their shape while
-/// the features split around it (MVVM migration, plan piece P4).
+/// prediction twice. The store owns the list's mutations, so every
+/// derived cache is invalidated in the same place the list changes;
+/// the repository, by contrast, only moves the list between memory
+/// and storage and holds no live state of its own.
 class WashHistory extends ChangeNotifier {
   List<WashEvent> _events = [];
 

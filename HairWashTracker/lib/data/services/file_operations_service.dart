@@ -139,7 +139,7 @@ class FileOperationsService implements IFileOperations {
   /// How long an exported copy is kept for the receiving app. The share
   /// future resolves when the sheet is dispatched, not when the target
   /// reads the file, so deleting on completion (as this used to do) could
-  /// pull the backup from under a slow receiver (audit finding A6).
+  /// pull the backup from under a slow receiver.
   static const Duration _exportLifetime = Duration(hours: 24);
 
   @override
