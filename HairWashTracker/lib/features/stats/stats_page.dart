@@ -24,7 +24,6 @@ class StatsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
 
     // Embedded, this page scrolls under the shell's floating navigation
     // island, so its lists need extra room at the end for the last item
@@ -91,91 +90,13 @@ class StatsPage extends StatelessWidget {
               child: ListView(
                 padding: listPadding,
                 children: [
-                  Card(
-                    color: colorScheme.primaryContainer,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(24.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                strings.statsNextWash,
-                                style: textTheme.labelLarge?.copyWith(
-                                  color: colorScheme.onPrimaryContainer
-                                      .withValues(alpha: 0.8),
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 4,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: colorScheme.primary.withValues(
-                                    alpha: 0.15,
-                                  ),
-                                  borderRadius: BorderRadius.circular(
-                                    AppTheme.radiusFull,
-                                  ),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      confidenceIcon,
-                                      size: 16,
-                                      color: colorScheme.onPrimaryContainer,
-                                    ),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      confidenceStr,
-                                      style: textTheme.labelSmall?.copyWith(
-                                        color: colorScheme.onPrimaryContainer,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 16),
-                          Text(
-                            nextWashStr,
-                            style: textTheme.headlineMedium?.copyWith(
-                              color: colorScheme.onPrimaryContainer,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          if (dueLabel != null) ...[
-                            const SizedBox(height: 4),
-                            Text(
-                              dueLabel,
-                              style: textTheme.titleSmall?.copyWith(
-                                color: colorScheme.onPrimaryContainer,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                          const SizedBox(height: 8),
-                          Text(
-                            strings.statsCalcDesc,
-                            style: textTheme.bodySmall?.copyWith(
-                              color: colorScheme.onPrimaryContainer.withValues(
-                                alpha: 0.8,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                  _NextWashCard(
+                    title: strings.statsNextWash,
+                    nextWashLabel: nextWashStr,
+                    dueLabel: dueLabel,
+                    confidenceLabel: confidenceStr,
+                    confidenceIcon: confidenceIcon,
+                    description: strings.statsCalcDesc,
                   ),
                   const SizedBox(height: 24),
                   SectionHeader(strings.statsCadence),
@@ -183,8 +104,7 @@ class StatsPage extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: _buildMetricTile(
-                          context,
+                        child: _MetricTile(
                           title: strings.statsInterval,
                           value:
                               '${stats.adaptiveInterval.toStringAsFixed(1)} d',
@@ -195,8 +115,7 @@ class StatsPage extends StatelessWidget {
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: _buildMetricTile(
-                          context,
+                        child: _MetricTile(
                           title: strings.statsTrend,
                           value: trendStr,
                           icon: trendIcon,
@@ -210,8 +129,7 @@ class StatsPage extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: _buildMetricTile(
-                          context,
+                        child: _MetricTile(
                           title: strings.statsAverage,
                           value: _formatInterval(
                             stats.averageInterval,
@@ -223,8 +141,7 @@ class StatsPage extends StatelessWidget {
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: _buildMetricTile(
-                          context,
+                        child: _MetricTile(
                           title: strings.statsMedian,
                           value: _formatInterval(
                             stats.medianInterval,
@@ -240,8 +157,7 @@ class StatsPage extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: _buildMetricTile(
-                          context,
+                        child: _MetricTile(
                           title: strings.statsCurrentStreak,
                           value: '${streaks.current}',
                           icon: Icons.whatshot_rounded,
@@ -251,8 +167,7 @@ class StatsPage extends StatelessWidget {
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: _buildMetricTile(
-                          context,
+                        child: _MetricTile(
                           title: strings.statsBestStreak,
                           value: '${streaks.best}',
                           icon: Icons.emoji_events_rounded,
@@ -268,68 +183,24 @@ class StatsPage extends StatelessWidget {
                     const SizedBox(height: 24),
                     SectionHeader(strings.statsIntervalChart),
                     const SizedBox(height: 8),
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: IntervalChart(
-                          intervals: stats.intervalHistory,
-                          semanticsPrefix: strings.statsIntervalsSummary,
-                        ),
-                      ),
+                    _IntervalChartCard(
+                      intervals: stats.intervalHistory,
+                      semanticsPrefix: strings.statsIntervalsSummary,
                     ),
                   ],
                   const SizedBox(height: 24),
                   SectionHeader(strings.statsVolume),
                   const SizedBox(height: 8),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 16,
-                        horizontal: 8,
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: _buildVolumeColumn(
-                              context,
-                              count: stats.totalWashes,
-                              label: strings.statsAllTime,
-                            ),
-                          ),
-                          Container(
-                            height: 40,
-                            width: 1,
-                            color: colorScheme.outlineVariant.withValues(
-                              alpha: 0.5,
-                            ),
-                          ),
-                          Expanded(
-                            child: _buildVolumeColumn(
-                              context,
-                              count: stats.currentWeekWashes,
-                              label: strings.statsThisWeek,
-                            ),
-                          ),
-                          Container(
-                            height: 40,
-                            width: 1,
-                            color: colorScheme.outlineVariant.withValues(
-                              alpha: 0.5,
-                            ),
-                          ),
-                          Expanded(
-                            child: _buildVolumeColumn(
-                              context,
-                              count: stats.currentMonthWashes,
-                              label: focusedMonthLabel(
-                                context,
-                                stats.focusedDay,
-                                strings.statsThisMonth,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+                  _VolumeCard(
+                    totalWashes: stats.totalWashes,
+                    currentWeekWashes: stats.currentWeekWashes,
+                    currentMonthWashes: stats.currentMonthWashes,
+                    allTimeLabel: strings.statsAllTime,
+                    thisWeekLabel: strings.statsThisWeek,
+                    thisMonthLabel: focusedMonthLabel(
+                      context,
+                      stats.focusedDay,
+                      strings.statsThisMonth,
                     ),
                   ),
                 ],
@@ -361,15 +232,135 @@ class StatsPage extends StatelessWidget {
     if (days == 1) return strings.statsDueTomorrow;
     return strings.statsDueInDays(days);
   }
+}
 
-  Widget _buildMetricTile(
-    BuildContext context, {
-    required String title,
-    required String value,
-    String? subtitle,
-    required IconData icon,
-    required Color color,
-  }) {
+/// The hero card at the top of the page: when the next wash is due, how
+/// that reads relative to today, and how much to trust the prediction.
+class _NextWashCard extends StatelessWidget {
+  final String title;
+  final String nextWashLabel;
+  final String? dueLabel;
+  final String confidenceLabel;
+  final IconData confidenceIcon;
+  final String description;
+
+  const _NextWashCard({
+    required this.title,
+    required this.nextWashLabel,
+    required this.dueLabel,
+    required this.confidenceLabel,
+    required this.confidenceIcon,
+    required this.description,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Card(
+      color: colorScheme.primaryContainer,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(24.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  title,
+                  style: textTheme.labelLarge?.copyWith(
+                    color: colorScheme.onPrimaryContainer.withValues(
+                      alpha: 0.8,
+                    ),
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: colorScheme.primary.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(AppTheme.radiusFull),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        confidenceIcon,
+                        size: 16,
+                        color: colorScheme.onPrimaryContainer,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        confidenceLabel,
+                        style: textTheme.labelSmall?.copyWith(
+                          color: colorScheme.onPrimaryContainer,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Text(
+              nextWashLabel,
+              style: textTheme.headlineMedium?.copyWith(
+                color: colorScheme.onPrimaryContainer,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            if (dueLabel != null) ...[
+              const SizedBox(height: 4),
+              Text(
+                dueLabel!,
+                style: textTheme.titleSmall?.copyWith(
+                  color: colorScheme.onPrimaryContainer,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+            const SizedBox(height: 8),
+            Text(
+              description,
+              style: textTheme.bodySmall?.copyWith(
+                color: colorScheme.onPrimaryContainer.withValues(alpha: 0.8),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One metric in the two-column rows: a titled value with an icon, plus
+/// an optional subtitle naming the method behind the number.
+class _MetricTile extends StatelessWidget {
+  final String title;
+  final String value;
+  final String? subtitle;
+  final IconData icon;
+  final Color color;
+
+  const _MetricTile({
+    required this.title,
+    required this.value,
+    this.subtitle,
+    required this.icon,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
@@ -403,7 +394,7 @@ class StatsPage extends StatelessWidget {
             if (subtitle != null) ...[
               const SizedBox(height: 4),
               Text(
-                subtitle,
+                subtitle!,
                 style: textTheme.bodySmall?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),
@@ -414,12 +405,102 @@ class StatsPage extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _buildVolumeColumn(
-    BuildContext context, {
-    required int count,
-    required String label,
-  }) {
+/// The interval chart in its card, as it appears under its section
+/// header once the history holds at least two gaps.
+class _IntervalChartCard extends StatelessWidget {
+  final List<int> intervals;
+  final String semanticsPrefix;
+
+  const _IntervalChartCard({
+    required this.intervals,
+    required this.semanticsPrefix,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: IntervalChart(
+          intervals: intervals,
+          semanticsPrefix: semanticsPrefix,
+        ),
+      ),
+    );
+  }
+}
+
+/// The volume card: all-time, this-week and this-month wash counts in
+/// three columns separated by hairline dividers.
+class _VolumeCard extends StatelessWidget {
+  final int totalWashes;
+  final int currentWeekWashes;
+  final int currentMonthWashes;
+  final String allTimeLabel;
+  final String thisWeekLabel;
+  final String thisMonthLabel;
+
+  const _VolumeCard({
+    required this.totalWashes,
+    required this.currentWeekWashes,
+    required this.currentMonthWashes,
+    required this.allTimeLabel,
+    required this.thisWeekLabel,
+    required this.thisMonthLabel,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+        child: Row(
+          children: [
+            Expanded(
+              child: _VolumeColumn(count: totalWashes, label: allTimeLabel),
+            ),
+            Container(
+              height: 40,
+              width: 1,
+              color: colorScheme.outlineVariant.withValues(alpha: 0.5),
+            ),
+            Expanded(
+              child: _VolumeColumn(
+                count: currentWeekWashes,
+                label: thisWeekLabel,
+              ),
+            ),
+            Container(
+              height: 40,
+              width: 1,
+              color: colorScheme.outlineVariant.withValues(alpha: 0.5),
+            ),
+            Expanded(
+              child: _VolumeColumn(
+                count: currentMonthWashes,
+                label: thisMonthLabel,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One count in the volume card: the number over its period label.
+class _VolumeColumn extends StatelessWidget {
+  final int count;
+  final String label;
+
+  const _VolumeColumn({required this.count, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
 
