@@ -91,9 +91,6 @@ class FakeReminderService implements IReminderService {
   }
 
   @override
-  Future<void> cancelAll() async {}
-
-  @override
   Future<bool> requestPermission() async {
     permissionRequests++;
     return true;
