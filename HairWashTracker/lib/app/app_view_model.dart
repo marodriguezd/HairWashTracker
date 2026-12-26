@@ -56,6 +56,11 @@ class AppViewModel extends ChangeNotifier {
         WidgetsBinding.instance.platformDispatcher.locale,
       );
     } catch (e) {
+      // The one silent catch the sweep found (DEC-6): every other
+      // failure path in the app logs, so this fallback does too — an
+      // unresolvable locale must be visible in the log, not just in
+      // the language the UI happens to fall back to.
+      debugPrint('Error resolving the effective language code: $e');
       return 'en';
     }
   }
