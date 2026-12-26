@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_view_model.dart';
@@ -212,14 +213,16 @@ class HomeViewModel extends ChangeNotifier {
       _recoverLaunchAction();
       _startupComplete = true;
     } catch (e) {
-      debugPrint('Error loading persisted state: $e');
+      if (kDebugMode) debugPrint('Error loading persisted state: $e');
       _initialLoadFailed = true;
       _startupComplete = true;
       if (_pendingWashTodayShortcut) {
         _pendingWashTodayShortcut = false;
-        debugPrint(
-          'Dropping the queued wash-today shortcut: the initial load failed',
-        );
+        if (kDebugMode) {
+          debugPrint(
+            'Dropping the queued wash-today shortcut: the initial load failed',
+          );
+        }
       }
     }
   }
@@ -242,7 +245,7 @@ class HomeViewModel extends ChangeNotifier {
       await _syncReminder();
       await _syncWidget();
     } catch (e) {
-      debugPrint('Error refreshing events: $e');
+      if (kDebugMode) debugPrint('Error refreshing events: $e');
     }
   }
 
@@ -306,7 +309,7 @@ class HomeViewModel extends ChangeNotifier {
     try {
       action();
     } catch (e) {
-      debugPrint('$errorLabel: $e');
+      if (kDebugMode) debugPrint('$errorLabel: $e');
     }
   }
 
@@ -361,7 +364,9 @@ class HomeViewModel extends ChangeNotifier {
     }
     if (!_initialized) {
       if (_initialLoadFailed) {
-        debugPrint('Dropping a wash-today shortcut: the initial load failed');
+        if (kDebugMode) {
+          debugPrint('Dropping a wash-today shortcut: the initial load failed');
+        }
         return;
       }
       _pendingWashTodayShortcut = true;

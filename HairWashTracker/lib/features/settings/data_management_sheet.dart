@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -134,7 +135,7 @@ class DataManagementSheet extends StatelessWidget {
     } catch (e) {
       // The raw exception is diagnostics, not UI copy: the user gets the
       // localized generic message, the detail stays in the log.
-      debugPrint('$errorLog: $e');
+      if (kDebugMode) debugPrint('$errorLog: $e');
       Haptics.errorHaptic();
       showAppSnackBar(messenger, errorMessage, isError: true);
     }
@@ -158,7 +159,7 @@ class DataManagementSheet extends StatelessWidget {
             Haptics.heavyHaptic();
             showAppSnackBar(messenger, strings.msgCleared);
           } catch (e) {
-            debugPrint('Error clearing data: $e');
+            if (kDebugMode) debugPrint('Error clearing data: $e');
             Haptics.errorHaptic();
             showAppSnackBar(messenger, strings.msgClearError, isError: true);
           }

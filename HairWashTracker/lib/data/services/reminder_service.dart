@@ -128,7 +128,7 @@ class PluginNotificationGateway implements NotificationGateway {
         final local = await FlutterTimezone.getLocalTimezone();
         tz.setLocalLocation(tz.getLocation(local.identifier));
       } catch (e) {
-        debugPrint('Error resolving local timezone: $e');
+        if (kDebugMode) debugPrint('Error resolving local timezone: $e');
       }
       await initializePlugin();
       // The flag is set only on success: setting it before the attempt
@@ -137,7 +137,7 @@ class PluginNotificationGateway implements NotificationGateway {
       // never posted.
       _initialized = true;
     } catch (e) {
-      debugPrint('Error initializing notifications: $e');
+      if (kDebugMode) debugPrint('Error initializing notifications: $e');
     }
   }
 

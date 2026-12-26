@@ -1,4 +1,5 @@
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -76,7 +77,7 @@ class SettingsViewModel extends ChangeNotifier {
       _reminderTimeMinutes = results[1] as int;
       notifyListeners();
     } catch (e) {
-      debugPrint('Error loading reminder settings: $e');
+      if (kDebugMode) debugPrint('Error loading reminder settings: $e');
     }
   }
 

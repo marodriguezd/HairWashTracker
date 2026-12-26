@@ -32,7 +32,7 @@ class Haptics {
       await Future<void>.delayed(const Duration(milliseconds: 50));
       await HapticFeedback.mediumImpact();
     } catch (e) {
-      debugPrint('Haptic feedback error (success): $e');
+      if (kDebugMode) debugPrint('Haptic feedback error (success): $e');
     }
   }
 
@@ -42,7 +42,7 @@ class Haptics {
       await Future<void>.delayed(const Duration(milliseconds: 60));
       await HapticFeedback.heavyImpact();
     } catch (e) {
-      debugPrint('Haptic feedback error (error): $e');
+      if (kDebugMode) debugPrint('Haptic feedback error (error): $e');
     }
   }
 
@@ -53,7 +53,7 @@ class Haptics {
     try {
       await feedback();
     } catch (e) {
-      debugPrint('Haptic feedback error ($label): $e');
+      if (kDebugMode) debugPrint('Haptic feedback error ($label): $e');
     }
   }
 }

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/guarded.dart';
@@ -60,7 +61,9 @@ class AppViewModel extends ChangeNotifier {
       // failure path in the app logs, so this fallback does too — an
       // unresolvable locale must be visible in the log, not just in
       // the language the UI happens to fall back to.
-      debugPrint('Error resolving the effective language code: $e');
+      if (kDebugMode) {
+        debugPrint('Error resolving the effective language code: $e');
+      }
       return 'en';
     }
   }
@@ -88,7 +91,7 @@ class AppViewModel extends ChangeNotifier {
       // so reaching here means something unexpected; the in-memory
       // defaults above are the same defaults, and the shell must still
       // come up.
-      debugPrint('Error loading shell preferences: $e');
+      if (kDebugMode) debugPrint('Error loading shell preferences: $e');
     } finally {
       if (!_ready.isCompleted) _ready.complete();
     }

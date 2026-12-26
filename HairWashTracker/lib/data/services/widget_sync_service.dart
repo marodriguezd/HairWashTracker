@@ -185,7 +185,7 @@ Future<void> widgetBackgroundCallback(Uri? uri) async {
     // A failed toggle must not crash the background isolate: the widget
     // keeps showing the last published state, and the next app launch
     // republishes from the store anyway.
-    debugPrint('Error handling widget wash-today tap: $e');
+    if (kDebugMode) debugPrint('Error handling widget wash-today tap: $e');
   }
 }
 
