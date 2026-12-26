@@ -10,11 +10,6 @@ import '../../domain/wash_predictive_model.dart';
 import '../repositories/preferences_repository.dart';
 import '../repositories/wash_repository.dart';
 
-/// URI the widget's wash-today button broadcasts; the background callback
-/// below answers only to this host, so any other interactive element the
-/// widget gains later cannot trigger a wash toggle by accident.
-const String washTodayWidgetUri = 'homewidget://wash-today';
-
 /// Everything the home-screen widget renders, derived from the event list.
 ///
 /// Two forms of the relative texts are published on purpose: labels composed
