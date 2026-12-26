@@ -206,24 +206,15 @@ void main() {
 
     test('Month navigation works', () {
       final initialDate = home.history.focusedDay;
-      home.history.nextMonth();
+      // The calendar's page callback is the only month navigation in
+      // production: it hands the store a day in the newly shown month.
+      home.history.setFocusedDay(
+        DateTime(initialDate.year, initialDate.month + 1),
+      );
       expect(home.history.focusedDay.month, (initialDate.month % 12) + 1);
 
-      home.history.previousMonth();
+      home.history.setFocusedDay(initialDate);
       expect(home.history.focusedDay.month, initialDate.month);
-    });
-
-    test('month navigation clamps the day instead of overflowing', () {
-      home.history.setFocusedDay(DateTime(2026, 1, 31));
-      home.history.nextMonth();
-      expect(home.history.focusedDay, DateTime(2026, 2, 28, 12));
-
-      home.history.nextMonth();
-      expect(home.history.focusedDay, DateTime(2026, 3, 28, 12));
-
-      home.history.setFocusedDay(DateTime(2026, 3, 31));
-      home.history.previousMonth();
-      expect(home.history.focusedDay, DateTime(2026, 2, 28, 12));
     });
 
     test('setFocusedDay keeps the focused day in the local-noon frame', () {
