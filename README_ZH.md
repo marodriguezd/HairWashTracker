@@ -109,4 +109,6 @@ bash tool/gauntlet.sh
 
 ## 许可证
 
+Hair Wash Tracker — Copyright (C) 2026 Miguel Ángel Rodríguez Dalí (@marodriguezd)
+
 GPL-3.0-only——全文见 [LICENSE](LICENSE)。
