@@ -42,7 +42,7 @@ class WashRepository {
       }
       return washEventsFromJsonRows(decoded, 'wash event');
     } catch (e) {
-      debugPrint('Error loading wash events: $e');
+      if (kDebugMode) debugPrint('Error loading wash events: $e');
       await _quarantine(prefs, jsonString);
       return [];
     }

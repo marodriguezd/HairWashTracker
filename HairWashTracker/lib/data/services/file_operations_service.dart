@@ -58,7 +58,7 @@ class FileOperationsService implements IFileOperations {
     try {
       content = await File(filePath).readAsString();
     } catch (e) {
-      debugPrint('Error reading backup file: $e');
+      if (kDebugMode) debugPrint('Error reading backup file: $e');
       throw Exception('Error importing backup: $e');
     }
 
@@ -123,7 +123,7 @@ class FileOperationsService implements IFileOperations {
       // position, so headerless exports do not lose their first date.
       final parsed = DateTime.tryParse(line);
       if (parsed == null) {
-        debugPrint('Skipping non-date CSV row: $line');
+        if (kDebugMode) debugPrint('Skipping non-date CSV row: $line');
         continue;
       }
       // Noon anchor keeps the calendar day stable across DST boundaries.
@@ -181,7 +181,7 @@ class FileOperationsService implements IFileOperations {
         if (modified.isBefore(cutoff)) await entity.delete();
       }
     } catch (e) {
-      debugPrint('Error sweeping stale exports: $e');
+      if (kDebugMode) debugPrint('Error sweeping stale exports: $e');
     }
   }
 }

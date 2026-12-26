@@ -14,6 +14,6 @@ Future<void> guarded(Future<void> Function() action, String errorLabel) async {
   try {
     await action();
   } catch (e) {
-    debugPrint('$errorLabel: $e');
+    if (kDebugMode) debugPrint('$errorLabel: $e');
   }
 }

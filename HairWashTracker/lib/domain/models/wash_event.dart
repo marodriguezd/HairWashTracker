@@ -20,7 +20,7 @@ List<WashEvent> washEventsFromJsonRows(List<dynamic> rows, String source) {
     try {
       events.add(WashEvent.fromJson(Map<String, dynamic>.from(row)));
     } catch (e) {
-      debugPrint('Skipping invalid $source: $e');
+      if (kDebugMode) debugPrint('Skipping invalid $source: $e');
     }
   }
   return events;

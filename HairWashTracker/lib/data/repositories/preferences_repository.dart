@@ -40,7 +40,7 @@ class PreferencesRepository {
       final prefs = await SharedPreferences.getInstance();
       return read(prefs, key);
     } catch (e) {
-      debugPrint('Error reading $label preference: $e');
+      if (kDebugMode) debugPrint('Error reading $label preference: $e');
       return fallback;
     }
   }
