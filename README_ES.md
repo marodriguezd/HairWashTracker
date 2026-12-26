@@ -114,4 +114,6 @@ corre la suite completa de tests: los mismos pasos que ejecuta CI.
 
 ## Licencia
 
+Hair Wash Tracker — Copyright (C) 2026 Miguel Ángel Rodríguez Dalí (@marodriguezd)
+
 GPL-3.0-only — consulta [LICENSE](LICENSE) para el texto completo.

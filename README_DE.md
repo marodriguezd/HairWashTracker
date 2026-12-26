@@ -116,4 +116,6 @@ Es prüft die Formatierung, führt den Analyzer mit Infos und Warnungen als Fehl
 
 ## Lizenz
 
+Hair Wash Tracker — Copyright (C) 2026 Miguel Ángel Rodríguez Dalí (@marodriguezd)
+
 GPL-3.0-only — der vollständige Text steht in [LICENSE](LICENSE).

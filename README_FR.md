@@ -115,4 +115,6 @@ Il vérifie le formatage, exécute l'analyseur avec les infos et avertissements 
 
 ## Licence
 
+Hair Wash Tracker — Copyright (C) 2026 Miguel Ángel Rodríguez Dalí (@marodriguezd)
+
 GPL-3.0-only — voir [LICENSE](LICENSE) pour le texte complet.
