@@ -144,7 +144,12 @@ class WashPredictiveModel {
   }
 
   /// Median of a non-empty sample.
-  static double _median(List<double> values) {
+  ///
+  /// Public because it is the one median implementation in the domain
+  /// layer: [StatisticsCalculator.getMedianIntervalDays] calls it too, so
+  /// the published median and the median this model's winsorizing works
+  /// with can never drift into two subtly different midpoint rules.
+  static double medianOf(List<double> values) {
     final sorted = List<double>.from(values)..sort();
     final n = sorted.length;
     if (n.isOdd) return sorted[n ~/ 2];
@@ -156,11 +161,11 @@ class WashPredictiveModel {
   /// interval can never be an outlier (there is no baseline yet).
   static List<double> _winsorize(List<double> intervals) {
     if (intervals.length < 2) return List<double>.from(intervals);
-    final median = _median(intervals);
+    final median = medianOf(intervals);
     final deviations = intervals
         .map((x) => (x - median).abs())
         .toList(growable: false);
-    final scale = max(_median(deviations), minScaleDays);
+    final scale = max(medianOf(deviations), minScaleDays);
     final cap = median + 3 * scale;
     return intervals
         .map((x) => x.clamp(minIntervalDays, cap))

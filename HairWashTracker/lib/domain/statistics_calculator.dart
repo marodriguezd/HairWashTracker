@@ -37,46 +37,29 @@ class StatisticsCalculator {
   }
 
   static double getAverageIntervalDays(List<WashEvent> events) {
-    if (events.length < 2) return 0.0;
-
-    final sortedEvents = List<WashEvent>.from(events)
-      ..sort((a, b) => a.date.compareTo(b.date));
+    final intervals = getIntervalsDays(events);
+    if (intervals.isEmpty) return 0.0;
 
     var totalDays = 0.0;
-    for (int i = 0; i < sortedEvents.length - 1; i++) {
-      totalDays += civilDayDiff(
-        sortedEvents[i].date,
-        sortedEvents[i + 1].date,
-      ).toDouble();
+    for (final gap in intervals) {
+      totalDays += gap.toDouble();
     }
 
-    return totalDays / (sortedEvents.length - 1);
+    return totalDays / intervals.length;
   }
 
   /// Calculates the median interval between washes.
   /// Less sensitive to outliers than the average.
   /// Returns 0.0 if there are fewer than 2 events.
   static double getMedianIntervalDays(List<WashEvent> events) {
-    if (events.length < 2) return 0.0;
+    final intervals = getIntervalsDays(events);
+    if (intervals.isEmpty) return 0.0;
 
-    final sortedEvents = List<WashEvent>.from(events)
-      ..sort((a, b) => a.date.compareTo(b.date));
-
-    final intervals = <double>[];
-    for (int i = 0; i < sortedEvents.length - 1; i++) {
-      intervals.add(
-        civilDayDiff(sortedEvents[i].date, sortedEvents[i + 1].date).toDouble(),
-      );
-    }
-
-    intervals.sort();
-    final n = intervals.length;
-
-    if (n.isOdd) {
-      return intervals[n ~/ 2];
-    } else {
-      return (intervals[n ~/ 2 - 1] + intervals[n ~/ 2]) / 2.0;
-    }
+    // Whole-day gaps convert to doubles exactly, so the shared median sees
+    // the same sample the old inline sort did.
+    return WashPredictiveModel.medianOf([
+      for (final gap in intervals) gap.toDouble(),
+    ]);
   }
 
   /// Whole calendar days between consecutive washes, oldest first.
