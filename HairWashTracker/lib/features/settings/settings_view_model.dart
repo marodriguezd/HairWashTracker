@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_view_model.dart';
+import '../../core/guarded.dart';
 import '../../data/repositories/preferences_repository.dart';
 import '../../data/repositories/wash_repository.dart';
 import '../../data/services/file_operations_service.dart';
@@ -93,13 +94,13 @@ class SettingsViewModel extends ChangeNotifier {
     // the switch on is the only moment the user has asked to be notified,
     // so it is the only moment the app may ask.
     if (value) {
-      await _guarded(
+      await guarded(
         () async => _reminderService?.requestPermission(),
         'Error requesting notification permission',
       );
     }
     _remindersEnabled = value;
-    await _guarded(
+    await guarded(
       () => _preferences.setReminderEnabled(value),
       'Error saving reminder preference',
     );
@@ -109,7 +110,7 @@ class SettingsViewModel extends ChangeNotifier {
 
   Future<void> setReminderTime(TimeOfDay time) async {
     _reminderTimeMinutes = time.hour * 60 + time.minute;
-    await _guarded(
+    await guarded(
       () => _preferences.setReminderTimeMinutes(_reminderTimeMinutes),
       'Error saving reminder time',
     );
@@ -147,7 +148,7 @@ class SettingsViewModel extends ChangeNotifier {
     // A backup can carry future dates (a mis-set clock, a hand edit);
     // toggleWashDay refuses them interactively, and an import must not
     // smuggle in what the calendar forbids — a future entry would
-    // anchor the prediction ahead of today. The
+    // anchor the prediction ahead of today (audit finding A4). The
     // filter runs before the empty check, so an all-future backup is
     // rejected like any other backup with no usable dates.
     final todayKey = dayKeyOf(DateTime.now());
@@ -156,7 +157,7 @@ class SettingsViewModel extends ChangeNotifier {
         if (event.dayKey <= todayKey) event,
     ];
     _rejectEmptyImport(usable);
-    await _guarded(
+    await guarded(
       () => _repository.saveWashEvents(usable),
       'Error saving events',
     );
@@ -191,22 +192,6 @@ class SettingsViewModel extends ChangeNotifier {
     // history owner cancel the scheduled reminder instead of leaving it
     // pointing at erased data, and drop the erased dates from the widget.
     await _onHistoryChanged?.call();
-  }
-
-  /// Runs a best-effort side effect — a preference write, a permission
-  /// request — logging a failure instead of propagating it: the
-  /// in-memory state has already moved on, and a storage or platform
-  /// error must not break the interaction that triggered the effect.
-  /// [errorLabel] is the log line's prefix, kept specific per call site.
-  Future<void> _guarded(
-    Future<void> Function() action,
-    String errorLabel,
-  ) async {
-    try {
-      await action();
-    } catch (e) {
-      debugPrint('$errorLabel: $e');
-    }
   }
 
   @override

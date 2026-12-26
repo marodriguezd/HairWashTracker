@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_view_model.dart';
+import '../../core/guarded.dart';
 import '../../l10n/app_localizations.dart';
 import '../../domain/models/wash_event.dart';
 import '../../data/repositories/preferences_repository.dart';
@@ -44,7 +45,7 @@ class HomeViewModel extends ChangeNotifier {
   /// The effective language the reminder, widget and shortcut texts were
   /// last published in. Compared against the shell's current language on
   /// every shell change so only an actual language change republishes
-  /// them.
+  /// them (audit finding A5).
   String? _lastSyncedLanguage;
   bool _initialized = false;
 
@@ -64,7 +65,7 @@ class HomeViewModel extends ChangeNotifier {
 
   /// Set when the initial load has failed for good: [_initialized] then
   /// stays false all session, and shortcut taps must be dropped rather
-  /// than queued into a queue that can never drain.
+  /// than queued into a queue that can never drain (audit finding A9).
   bool _initialLoadFailed = false;
 
   bool _disposed = false;
@@ -111,22 +112,6 @@ class HomeViewModel extends ChangeNotifier {
   AppLocalizations get _strings =>
       lookupAppLocalizations(Locale(_appViewModel.effectiveLanguageCode));
 
-  /// Runs a best-effort side effect — a preference write, a platform
-  /// sync — logging a failure instead of propagating it: the in-memory
-  /// state has already moved on, and a storage or platform error must
-  /// not break the interaction that triggered the effect. [errorLabel]
-  /// is the log line's prefix, kept specific per call site.
-  Future<void> _guarded(
-    Future<void> Function() action,
-    String errorLabel,
-  ) async {
-    try {
-      await action();
-    } catch (e) {
-      debugPrint('$errorLabel: $e');
-    }
-  }
-
   /// Reacts to app-shell changes (theme, language) from the [AppViewModel].
   ///
   /// A change of the effective language republishes the three surfaces
@@ -134,7 +119,7 @@ class HomeViewModel extends ChangeNotifier {
   /// published — the scheduled reminder, the home widget and the
   /// launcher shortcut: none of them follows an in-app language change
   /// on its own, so without this republish they would keep the old
-  /// language until the next launch. Same trio, same
+  /// language until the next launch (audit finding A5). Same trio, same
   /// order as the startup load. Before the initial load lands, the
   /// load's own tail performs the republish, so the reaction waits for
   /// the startup gate. Rebuilding pages is not this reaction's job: the
@@ -245,7 +230,7 @@ class HomeViewModel extends ChangeNotifier {
   /// The home widget's background callback writes through its own
   /// repository instance while the app is backgrounded; without this
   /// reload the in-memory list stays stale and the next in-app save
-  /// silently overwrites the widget's toggle. The
+  /// silently overwrites the widget's toggle (audit finding A3). The
   /// home page calls this when the app returns to the foreground.
   Future<void> refreshEventsFromStorage() async {
     if (!_initialized || _disposed) return;
@@ -280,7 +265,7 @@ class HomeViewModel extends ChangeNotifier {
     final enabled = await _preferences.getReminderEnabled();
     final timeMinutes = await _preferences.getReminderTimeMinutes();
     if (_disposed) return;
-    await _guarded(
+    await guarded(
       () => service.syncReminder(
         enabled: enabled,
         timeMinutes: timeMinutes,
@@ -307,7 +292,7 @@ class HomeViewModel extends ChangeNotifier {
   Future<void> _syncWidget() async {
     final service = _widgetSync;
     if (service == null) return;
-    await _guarded(
+    await guarded(
       () => service.syncWidget(events: _history.events, strings: _strings),
       'Error syncing home widget',
     );
@@ -384,7 +369,7 @@ class HomeViewModel extends ChangeNotifier {
   }
 
   Future<void> _saveEvents() async {
-    await _guarded(
+    await guarded(
       () => _repository.saveWashEvents(_history.events),
       'Error saving events',
     );
