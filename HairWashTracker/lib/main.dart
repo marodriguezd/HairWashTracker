@@ -23,7 +23,7 @@ void main() {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   // Answers taps on the widget's wash-today button in a background isolate.
-  // In home_widget 0.10 the registration entry point is named
+  // In home_widget 0.11 the registration entry point is named
   // registerInteractivityCallback; registerBackgroundCallback is its
   // deprecated alias for the same platform registration.
   HomeWidget.registerInteractivityCallback(widgetBackgroundCallback);
