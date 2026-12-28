@@ -52,6 +52,7 @@ It runs, in order: `dart format --output=none --set-exit-if-changed lib test`, `
 | Reminder: at most one, inexact, on the predicted day, only when enabled; preference persistence and migration | `test/reminder_test.dart` (delivery on a device: §6) |
 | Widget and shortcut share the app's use case; composed labels and raw dates published together; prediction never recomputed natively | `test/widget_sync_test.dart` (on a device: §6) |
 | Localization parity: same keys, same order, in all six languages | `test/localization_test.dart` |
+| About · Licenses screen presents the bundled GPL byte-identical to the root LICENSE and the Syne OFL that ships with the fonts | `test/about_page_test.dart` |
 | Material 3 from tokens; no dark-mode surface overrides | `test/theme_test.dart` |
 | Identity `com.marodriguezd.hairwashtracker` (changed once, deliberately, in 1.1.1 — never again); `allowBackup="false"`; no hardcoded `Color(0x…)` in `lib/features/` or `lib/core/widgets/` | `test/android_contract_test.dart` |
 | No `BoxShadow` in `lib/`; `HapticFeedback` only inside `utils/haptics.dart`; no elastic/bounce curves; no single-word layout-marker comments (`// Bar`, `// Header`) | `test/guardrails_test.dart` |

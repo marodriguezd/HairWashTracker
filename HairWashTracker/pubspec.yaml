@@ -97,11 +97,14 @@ flutter_launcher_icons:
 flutter:
   generate: true
   uses-material-design: true
-  # Only the fonts directory ships as runtime assets: the icon sources
-  # and README screenshots under assets/ are build-time/repo files that
-  # nothing loads through the asset bundle.
+  # Only the fonts and licenses directories ship as runtime assets: the
+  # icon sources and README screenshots under assets/ are build-time/repo
+  # files that nothing loads through the asset bundle. The licenses
+  # directory carries the GPL-3.0 text the About screen presents (a copy
+  # of the repository's LICENSE, kept identical by a contract test).
   assets:
     - assets/fonts/
+    - assets/licenses/
   # Syne is the house display face (Project Mountain's line): headlines and
   # titles render in it, body text stays in the platform sans. Open Font
   # License 1.1, text in assets/fonts/OFL.txt.

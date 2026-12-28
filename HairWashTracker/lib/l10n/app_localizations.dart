@@ -409,6 +409,54 @@ abstract class AppLocalizations {
   /// **'Reminder time'**
   String get setReminderTime;
 
+  /// No description provided for @aboutSection.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get aboutSection;
+
+  /// No description provided for @aboutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About · Licenses'**
+  String get aboutTitle;
+
+  /// No description provided for @aboutOrigin.
+  ///
+  /// In en, this message translates to:
+  /// **'Hair Wash Tracker is an original app by Miguel Ángel Rodríguez Dalí (marodriguezd). It is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License v3.0, whose full text is included in this section. The bundled Syne typeface is licensed separately, under the SIL Open Font License 1.1.'**
+  String get aboutOrigin;
+
+  /// No description provided for @aboutAppLicense.
+  ///
+  /// In en, this message translates to:
+  /// **'App license (GPL-3.0)'**
+  String get aboutAppLicense;
+
+  /// No description provided for @aboutFontsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bundled fonts'**
+  String get aboutFontsTitle;
+
+  /// No description provided for @aboutThirdParty.
+  ///
+  /// In en, this message translates to:
+  /// **'Third-party licenses'**
+  String get aboutThirdParty;
+
+  /// No description provided for @aboutThirdPartyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Licenses of the packages and components included in the app'**
+  String get aboutThirdPartyDesc;
+
+  /// No description provided for @aboutLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'The license text could not be loaded.'**
+  String get aboutLoadError;
+
   /// No description provided for @notifWashDayBody.
   ///
   /// In en, this message translates to:
