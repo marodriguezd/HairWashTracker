@@ -11,6 +11,7 @@ import '../../core/theme/app_theme.dart';
 import '../../utils/haptics.dart';
 import '../../core/widgets/frosted_navigation_bar.dart';
 import '../../core/widgets/section_header.dart';
+import 'about_page.dart';
 import 'theme_switch.dart';
 
 /// Settings page: language, appearance (theme mode + accent color) and
@@ -191,6 +192,21 @@ class SettingsPage extends StatelessWidget {
               ),
             ],
           ],
+        ),
+        const SizedBox(height: 32),
+        SectionHeader(strings.aboutSection),
+        const SizedBox(height: 12),
+        ListTile(
+          leading: const Icon(Icons.info_outline),
+          title: Text(strings.aboutTitle),
+          subtitle: Text(strings.aboutAppLicense),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () {
+            Haptics.selectionHaptic();
+            Navigator.of(
+              context,
+            ).push(MaterialPageRoute<void>(builder: (_) => const AboutPage()));
+          },
         ),
       ],
     );

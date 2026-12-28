@@ -14,6 +14,7 @@ import 'package:hair_wash_tracker/core/widgets/confirmation_dialog.dart';
 import 'package:hair_wash_tracker/features/home/home_page.dart';
 import 'package:hair_wash_tracker/features/home/home_view_model.dart';
 import 'package:hair_wash_tracker/features/home/wash_day_editor_sheet.dart';
+import 'package:hair_wash_tracker/features/settings/about_page.dart';
 import 'package:hair_wash_tracker/features/settings/data_management_sheet.dart';
 import 'package:hair_wash_tracker/features/settings/settings_page.dart';
 import 'package:hair_wash_tracker/features/settings/settings_view_model.dart';
@@ -321,6 +322,33 @@ Widget settingsRemindersOnPreview() => _previewApp(
   events: _sampleEvents(),
   brightness: Brightness.dark,
   remindersEnabled: true,
+);
+
+@Preview(
+  name: 'About — licenses',
+  group: 'Screens',
+  size: Size(390, 844),
+  brightness: Brightness.dark,
+)
+Widget aboutPreview() => _previewApp(
+  child: const AboutPage(),
+  events: _sampleEvents(),
+  brightness: Brightness.dark,
+);
+
+@Preview(
+  name: 'About — GPL text',
+  group: 'Screens',
+  size: Size(390, 844),
+  brightness: Brightness.dark,
+)
+Widget aboutLicenseTextPreview() => _previewApp(
+  child: const LicenseTextPage(
+    title: 'GNU General Public License v3.0',
+    assetPath: AboutPage.appLicenseAsset,
+  ),
+  events: _sampleEvents(),
+  brightness: Brightness.dark,
 );
 
 @Preview(

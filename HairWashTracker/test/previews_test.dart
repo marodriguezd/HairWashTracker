@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hair_wash_tracker/core/widgets/confirmation_dialog.dart';
 import 'package:hair_wash_tracker/features/home/home_page.dart';
 import 'package:hair_wash_tracker/features/home/wash_day_editor_sheet.dart';
+import 'package:hair_wash_tracker/features/settings/about_page.dart';
 import 'package:hair_wash_tracker/features/settings/data_management_sheet.dart';
 import 'package:hair_wash_tracker/features/settings/settings_page.dart';
 import 'package:hair_wash_tracker/features/stats/stats_page.dart';
@@ -85,6 +86,18 @@ void main() {
   ) async {
     await pumpPreview(tester, settingsRemindersOnPreview());
     expect(find.byType(SettingsPage), findsOneWidget);
+  });
+
+  testWidgets('about preview renders the licenses screen', (tester) async {
+    await pumpPreview(tester, aboutPreview());
+    expect(find.byType(AboutPage), findsOneWidget);
+  });
+
+  testWidgets('about GPL preview renders the license text page', (
+    tester,
+  ) async {
+    await pumpPreview(tester, aboutLicenseTextPreview());
+    expect(find.byType(LicenseTextPage), findsOneWidget);
   });
 
   testWidgets('day editor preview renders an existing wash', (tester) async {

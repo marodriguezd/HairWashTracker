@@ -169,6 +169,33 @@ class AppLocalizationsFr extends AppLocalizations {
   String get setReminderTime => 'Heure du rappel';
 
   @override
+  String get aboutSection => 'À propos';
+
+  @override
+  String get aboutTitle => 'À propos · Licences';
+
+  @override
+  String get aboutOrigin =>
+      'Hair Wash Tracker est une application originale de Miguel Ángel Rodríguez Dalí (marodriguezd). C\'est un logiciel libre : vous pouvez le redistribuer et/ou le modifier selon les termes de la Licence publique générale GNU v3.0, dont le texte complet est inclus dans cette section. La police Syne incluse est sous sa propre licence, la SIL Open Font License 1.1.';
+
+  @override
+  String get aboutAppLicense => 'Licence de l\'application (GPL-3.0)';
+
+  @override
+  String get aboutFontsTitle => 'Polices incluses';
+
+  @override
+  String get aboutThirdParty => 'Licences tierces';
+
+  @override
+  String get aboutThirdPartyDesc =>
+      'Licences des paquets et composants inclus dans l\'application';
+
+  @override
+  String get aboutLoadError =>
+      'Le texte de la licence n\'a pas pu être chargé.';
+
+  @override
   String get notifWashDayBody => 'Aujourd’hui est votre jour de lavage prévu';
 
   @override

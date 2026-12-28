@@ -163,6 +163,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String get setReminderTime => '提醒时间';
 
   @override
+  String get aboutSection => '关于';
+
+  @override
+  String get aboutTitle => '关于 · 许可证';
+
+  @override
+  String get aboutOrigin =>
+      'Hair Wash Tracker 是 Miguel Ángel Rodríguez Dalí (marodriguezd) 的原创应用。它是自由软件：您可以根据 GNU 通用公共许可证 v3.0 的条款重新分发和/或修改它，全文包含在本节中。随附的 Syne 字体另行采用 SIL 开放字体许可证 1.1。';
+
+  @override
+  String get aboutAppLicense => '应用许可证 (GPL-3.0)';
+
+  @override
+  String get aboutFontsTitle => '随附字体';
+
+  @override
+  String get aboutThirdParty => '第三方许可证';
+
+  @override
+  String get aboutThirdPartyDesc => '应用中包含的软件包和组件的许可证';
+
+  @override
+  String get aboutLoadError => '无法加载许可证文本。';
+
+  @override
   String get notifWashDayBody => '今天是你预计的洗头日';
 
   @override
