@@ -72,7 +72,7 @@ Each pin carries its reason as a comment in `pubspec.yaml`; `pubspec.lock` is co
 - `table_calendar` is pinned exactly to 4.0.0-dev.1: the first line built on `material_ui`; the 3.x line still uses the deprecated Material library and breaks when mixed with it (no Material ancestor, header overflow). Revisit when 4.0.0 goes stable.
 - `flutter_local_notifications` 23.x: the line that requires (and pairs with) compileSdk 37, adopted with the Android 17 move.
 - `shared_preferences_android >=2.5.2 <3.0.0`: the old exact pin blocked the platform-interface line carrying the R8 consumer-rules fix.
-- Toolchain: Flutter 3.50.3 / Dart 3.14.3 in CI (`FLUTTER_VERSION` in the workflows) and in pubspec (`sdk: ^3.14.3`); minSdk 24, target/compileSdk 37 (Android 17; pinned literally in `android/app/build.gradle.kts` because the Flutter tool's defaults still point at 36).
+- Toolchain: Flutter 3.50.4 / Dart 3.14.4 in CI (`FLUTTER_VERSION` in the workflows) and in pubspec (`sdk: ^3.14.4`); minSdk 24, target/compileSdk 37 (Android 17; pinned literally in `android/app/build.gradle.kts` because the Flutter tool's defaults still point at 36).
 
 ## 6. What machines cannot check
 
