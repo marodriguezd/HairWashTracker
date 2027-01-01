@@ -136,6 +136,46 @@ void main() {
       );
     });
 
+    test('treated statistics count only mask and treatment washes', () {
+      final mixed = [
+        WashEvent.create(date: DateTime(2026, 6, 1)),
+        WashEvent.create(date: DateTime(2026, 6, 8), kind: WashKind.mask),
+        WashEvent.create(date: DateTime(2026, 6, 15)),
+        WashEvent.create(date: DateTime(2026, 6, 29), kind: WashKind.treatment),
+        WashEvent.create(date: DateTime(2026, 7, 6), kind: WashKind.mask),
+      ];
+
+      expect(StatisticsCalculator.getTreatedWashCount(mixed), 3);
+      // Treated gaps: Jun 8 → Jun 29 = 21, Jun 29 → Jul 6 = 7.
+      expect(StatisticsCalculator.getTreatedIntervalsDays(mixed), [21, 7]);
+      expect(StatisticsCalculator.getAverageTreatedIntervalDays(mixed), 14.0);
+      expect(
+        StatisticsCalculator.getLastTreatedWashDate(mixed),
+        DateTime(2026, 7, 6, 12),
+      );
+      // The whole-history statistics keep counting treated washes.
+      expect(StatisticsCalculator.getTotalWashes(mixed), 5);
+    });
+
+    test('treated statistics degrade cleanly below two treated washes', () {
+      final one = [
+        WashEvent.create(date: DateTime(2026, 6, 1)),
+        WashEvent.create(date: DateTime(2026, 6, 8), kind: WashKind.mask),
+      ];
+      expect(StatisticsCalculator.getTreatedWashCount(one), 1);
+      expect(StatisticsCalculator.getTreatedIntervalsDays(one), isEmpty);
+      expect(StatisticsCalculator.getAverageTreatedIntervalDays(one), 0.0);
+      expect(
+        StatisticsCalculator.getLastTreatedWashDate(one),
+        DateTime(2026, 6, 8, 12),
+      );
+
+      final none = [WashEvent.create(date: DateTime(2026, 6, 1))];
+      expect(StatisticsCalculator.getTreatedWashCount(none), 0);
+      expect(StatisticsCalculator.getLastTreatedWashDate(none), isNull);
+      expect(StatisticsCalculator.getLastTreatedWashDate(const []), isNull);
+    });
+
     test('getMedianIntervalDays returns correct median', () {
       // Intervals: 1, 6, 10, 1 → sorted: [1, 1, 6, 10] → median: (1+6)/2 = 3.5
       expect(StatisticsCalculator.getMedianIntervalDays(events), 3.5);

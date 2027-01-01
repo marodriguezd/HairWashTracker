@@ -130,6 +130,22 @@
   "statsAllTime": "All time",
   "statsThisWeek": "This week",
   "statsThisMonth": "This month",
+  "statsTreatedSection": "Masks & treatments",
+  "statsTreatedTotal": "Treated",
+  "statsTreatedInterval": "Average gap",
+  "statsTreatedLast": "Last one",
+  "statsTreatedToday": "Today",
+  "statsTreatedYesterday": "Yesterday",
+  "statsTreatedDaysAgo": "{days} days ago",
+  "@statsTreatedDaysAgo": {
+    "description": "Relative label for the last treated wash on the stats page.",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
   "statsCurrentStreak": "Current streak",
   "statsBestStreak": "Best streak",
   "statsStreakUnit": "washes",

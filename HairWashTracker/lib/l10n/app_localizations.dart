@@ -721,6 +721,48 @@ abstract class AppLocalizations {
   /// **'This month'**
   String get statsThisMonth;
 
+  /// No description provided for @statsTreatedSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Masks & treatments'**
+  String get statsTreatedSection;
+
+  /// No description provided for @statsTreatedTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Treated'**
+  String get statsTreatedTotal;
+
+  /// No description provided for @statsTreatedInterval.
+  ///
+  /// In en, this message translates to:
+  /// **'Average gap'**
+  String get statsTreatedInterval;
+
+  /// No description provided for @statsTreatedLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last one'**
+  String get statsTreatedLast;
+
+  /// No description provided for @statsTreatedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get statsTreatedToday;
+
+  /// No description provided for @statsTreatedYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get statsTreatedYesterday;
+
+  /// Relative label for the last treated wash on the stats page.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days ago'**
+  String statsTreatedDaysAgo(int days);
+
   /// No description provided for @statsCurrentStreak.
   ///
   /// In en, this message translates to:

@@ -76,7 +76,12 @@ void main() {
       // widget provider. Each template must carry exactly that marker;
       // every other value would reach the user verbatim if it contained
       // a brace.
-      const parameterized = {'statsDueInDays', 'widgetDaysAgo', 'widgetInDays'};
+      const parameterized = {
+        'statsDueInDays',
+        'statsTreatedDaysAgo',
+        'widgetDaysAgo',
+        'widgetInDays',
+      };
       final base = loadArb('en');
       for (final code in AppLanguage.supportedCodes) {
         final arb = loadArb(code);

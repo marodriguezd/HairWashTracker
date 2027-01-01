@@ -434,6 +434,42 @@ void main() {
       },
     );
 
+    testWidgets('StatsPage shows the treated-wash card figures', (
+      tester,
+    ) async {
+      // Two treated washes 14 days apart and one plain wash between
+      // them: the card counts the family, averages its own gaps and
+      // dates the last one relative to today (2026-07-06 in test time
+      // is not pinned, so only the stable figures are asserted).
+      repository.events = [
+        WashEvent.create(date: DateTime(2026, 6, 8), kind: WashKind.mask),
+        WashEvent(date: DateTime(2026, 6, 15)),
+        WashEvent.create(date: DateTime(2026, 6, 22), kind: WashKind.treatment),
+      ];
+      final seeded = HomeViewModel(repository: repository);
+
+      await tester.pumpWidget(
+        createTestApp(home: seeded, child: const StatsPage()),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      // The interval chart brings its own horizontal Scrollable, so the
+      // scroll has to name the page's vertical one explicitly.
+      await tester.scrollUntilVisible(
+        find.text('Masks & treatments'),
+        50.0,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Masks & treatments'), findsOneWidget);
+      expect(find.text('Treated'), findsOneWidget);
+      expect(find.text('14.0 d'), findsOneWidget);
+      expect(find.text('Average gap'), findsOneWidget);
+      expect(find.text('Last one'), findsOneWidget);
+      seeded.dispose();
+    });
+
     testWidgets('StatsPage shows streak tiles and the interval chart', (
       tester,
     ) async {

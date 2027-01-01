@@ -326,6 +326,29 @@ class AppLocalizationsZh extends AppLocalizations {
   String get statsThisMonth => '本月';
 
   @override
+  String get statsTreatedSection => '发膜与护理';
+
+  @override
+  String get statsTreatedTotal => '护理次数';
+
+  @override
+  String get statsTreatedInterval => '平均间隔';
+
+  @override
+  String get statsTreatedLast => '上一次';
+
+  @override
+  String get statsTreatedToday => '今天';
+
+  @override
+  String get statsTreatedYesterday => '昨天';
+
+  @override
+  String statsTreatedDaysAgo(int days) {
+    return '$days 天前';
+  }
+
+  @override
   String get statsCurrentStreak => '当前连续记录';
 
   @override

@@ -79,6 +79,37 @@ class StatisticsCalculator {
     ];
   }
 
+  /// The treated washes (mask or treatment) in [events], oldest first:
+  /// the sub-history the treated-wash statistics below derive from. The
+  /// kind is a label on a wash, never a second history — every statistic
+  /// above keeps counting treated washes like any other.
+  static List<WashEvent> _treatedWashes(List<WashEvent> events) {
+    return [
+      for (final event in events)
+        if (event.isTreated) event,
+    ]..sort((a, b) => a.date.compareTo(b.date));
+  }
+
+  /// How many washes were treated ones (mask or treatment).
+  static int getTreatedWashCount(List<WashEvent> events) =>
+      _treatedWashes(events).length;
+
+  /// Whole calendar days between consecutive treated washes, oldest
+  /// first: the treated-only view of the single interval series.
+  static List<int> getTreatedIntervalsDays(List<WashEvent> events) =>
+      getIntervalsDays(_treatedWashes(events));
+
+  /// Average gap between treated washes; 0.0 with fewer than two,
+  /// matching [getAverageIntervalDays]' contract.
+  static double getAverageTreatedIntervalDays(List<WashEvent> events) =>
+      getAverageIntervalDays(_treatedWashes(events));
+
+  /// The most recent treated wash, or null when there is none.
+  static DateTime? getLastTreatedWashDate(List<WashEvent> events) {
+    final treated = _treatedWashes(events);
+    return treated.isEmpty ? null : treated.last.date;
+  }
+
   /// Grace days added to the rhythm target before a gap counts as breaking
   /// a streak: washing one day late is a slip, not a broken routine.
   static const int streakGraceDays = 1;
