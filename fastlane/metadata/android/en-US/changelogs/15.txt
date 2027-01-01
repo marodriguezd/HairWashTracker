@@ -1,0 +1,1 @@
+Wash kinds are here: mark a wash as simple, with a hair mask or with a treatment from the day editor, see treated washes marked in the calendar, and track them in Statistics — count, average gap and last one. Quick logging still records a simple wash in one tap.
