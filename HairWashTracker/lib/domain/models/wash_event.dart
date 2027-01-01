@@ -26,6 +26,17 @@ List<WashEvent> washEventsFromJsonRows(List<dynamic> rows, String source) {
   return events;
 }
 
+/// The kind of a wash, as a closed vocabulary (design round of 1 Jan
+/// 2027, decision 2): a plain wash, a wash with a hair mask, or a wash
+/// with a deeper treatment.
+///
+/// The value names are part of the persisted format — they are written
+/// into the store and into backups — so they must never be renamed, the
+/// same rule the legacy theme-preset names already follow. Anything that
+/// is not [simple] counts as a "treated" wash for the calendar marker
+/// and the mask statistics (decisions 5 and 6).
+enum WashKind { simple, mask, treatment }
+
 /// Whole calendar days from [from]'s civil date to [to]'s civil date.
 ///
 /// Comparing the civil dates in UTC, where no clock shift exists, keeps
@@ -68,6 +79,12 @@ abstract class WashEvent with _$WashEvent {
 
     /// Products used for the wash, in the order the user entered them.
     @Default(<String>[]) List<String> products,
+
+    /// The kind of wash. [WashKind.simple] is the default everywhere:
+    /// quick logging paths (calendar tap, widget, shortcut) record a
+    /// simple wash without asking, and a stored event without the field
+    /// reads back as simple (design decisions 3 and 4).
+    @Default(WashKind.simple) WashKind kind,
   }) = _WashEvent;
 
   /// The construction path production code uses: it applies the
@@ -81,11 +98,13 @@ abstract class WashEvent with _$WashEvent {
     required DateTime date,
     String? note,
     List<String> products = const [],
+    WashKind kind = WashKind.simple,
   }) {
     return WashEvent(
       date: DateTime(date.year, date.month, date.day, 12, 0, 0),
       note: _normalizeNote(note),
       products: List.unmodifiable(products),
+      kind: kind,
     );
   }
 
@@ -104,7 +123,21 @@ abstract class WashEvent with _$WashEvent {
                 if (entry is String && entry.trim().isNotEmpty) entry.trim(),
             ]
           : const [],
+      kind: _kindFromJson(json['kind']),
     );
+  }
+
+  /// Reads the persisted kind tolerantly, like every detail field: a
+  /// missing or unknown value is a simple wash, never a lost date. The
+  /// unknown case is what an older build's data or a hand-edited backup
+  /// can contain; the vocabulary is closed, so anything outside it
+  /// cannot be honoured.
+  static WashKind _kindFromJson(Object? raw) {
+    if (raw is! String) return WashKind.simple;
+    for (final value in WashKind.values) {
+      if (value.name == raw) return value;
+    }
+    return WashKind.simple;
   }
 
   /// Day identity of this event; matches [dayKeyOf] for any instant that day.
@@ -112,6 +145,11 @@ abstract class WashEvent with _$WashEvent {
 
   /// Whether this wash carries a note or at least one product.
   bool get hasDetails => note != null || products.isNotEmpty;
+
+  /// Whether this wash was more than a plain wash (mask or treatment).
+  /// The calendar marker and the mask statistics both key on this single
+  /// predicate so they can never disagree about what "treated" means.
+  bool get isTreated => kind != WashKind.simple;
 
   static String? _normalizeNote(String? note) {
     final trimmed = note?.trim();
@@ -125,6 +163,10 @@ abstract class WashEvent with _$WashEvent {
     final json = <String, dynamic>{'date': date.toIso8601String()};
     if (note != null) json['note'] = note;
     if (products.isNotEmpty) json['products'] = products;
+    // A simple wash writes no kind field: it is the state every history
+    // written before the field existed is already in, so those stores
+    // and backups stay byte-identical after this feature lands.
+    if (kind != WashKind.simple) json['kind'] = kind.name;
     return json;
   }
 

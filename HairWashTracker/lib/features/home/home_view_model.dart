@@ -136,15 +136,18 @@ class HomeViewModel extends ChangeNotifier {
     _publishShortcutTitle();
   }
 
-  /// Replaces the note and products of an existing wash day.
+  /// Replaces the note, products and kind of an existing wash day.
   ///
   /// Details never create a wash: creation stays with [toggleWashDay], so a
   /// stray editor save cannot log a day the user never marked. Future days
-  /// are ignored for the same reason toggling them is.
+  /// are ignored for the same reason toggling them is. A null [kind] keeps
+  /// the wash's current kind, so a caller editing only the text details
+  /// can never silently reset a treated wash to simple.
   void setWashDetails(
     DateTime day, {
     String? note,
     List<String> products = const [],
+    WashKind? kind,
   }) {
     if (dayKeyOf(day) > dayKeyOf(DateTime.now())) return;
     final existing = _history.getEventsForDay(day);
@@ -154,6 +157,7 @@ class HomeViewModel extends ChangeNotifier {
         date: existing.first.date,
         note: note,
         products: products,
+        kind: kind ?? existing.first.kind,
       ),
     );
     // The store has published the change; only persistence remains.

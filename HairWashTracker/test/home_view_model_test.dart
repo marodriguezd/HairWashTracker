@@ -173,6 +173,26 @@ void main() {
       },
     );
 
+    test('setWashDetails sets the kind and keeps it when omitted', () async {
+      await Future<void>.delayed(Duration.zero);
+      final day = DateTime(2026, 7, 2);
+      home.toggleWashDay(day);
+      expect(home.history.getEventsForDay(day).single.kind, WashKind.simple);
+
+      home.setWashDetails(day, kind: WashKind.mask);
+      expect(home.history.getEventsForDay(day).single.kind, WashKind.mask);
+      expect(mockRepository.events.single.kind, WashKind.mask);
+
+      // Editing only the text afterwards must not reset the kind.
+      home.setWashDetails(day, note: 'Felt light');
+      final event = home.history.getEventsForDay(day).single;
+      expect(event.kind, WashKind.mask);
+      expect(event.note, 'Felt light');
+
+      home.setWashDetails(day, kind: WashKind.simple);
+      expect(home.history.getEventsForDay(day).single.kind, WashKind.simple);
+    });
+
     test('setWashDetails never creates a wash day', () async {
       await Future<void>.delayed(Duration.zero);
       final day = DateTime(2026, 7, 2);

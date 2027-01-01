@@ -18,7 +18,11 @@ mixin _$WashEvent implements DiagnosticableTreeMixin {
  DateTime get date;/// Optional free-text note for the wash; `null` when the user wrote
 /// nothing, so "no note" and "blank note" stay the same state everywhere.
  String? get note;/// Products used for the wash, in the order the user entered them.
- List<String> get products;
+ List<String> get products;/// The kind of wash. [WashKind.simple] is the default everywhere:
+/// quick logging paths (calendar tap, widget, shortcut) record a
+/// simple wash without asking, and a stored event without the field
+/// reads back as simple (design decisions 3 and 4).
+ WashKind get kind;
 /// Create a copy of WashEvent
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -31,7 +35,7 @@ void debugFillProperties(DiagnosticPropertiesBuilder properties) {
   final _this = this as WashEvent;
   properties
     ..add(DiagnosticsProperty('type', 'WashEvent'))
-    ..add(DiagnosticsProperty('date', _this.date))..add(DiagnosticsProperty('note', _this.note))..add(DiagnosticsProperty('products', _this.products));
+    ..add(DiagnosticsProperty('date', _this.date))..add(DiagnosticsProperty('note', _this.note))..add(DiagnosticsProperty('products', _this.products))..add(DiagnosticsProperty('kind', _this.kind));
 }
 
 
@@ -39,7 +43,7 @@ void debugFillProperties(DiagnosticPropertiesBuilder properties) {
 @override
 String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
   final _this = this as WashEvent;
-  return 'WashEvent(date: ${_this.date}, note: ${_this.note}, products: ${_this.products})';
+  return 'WashEvent(date: ${_this.date}, note: ${_this.note}, products: ${_this.products}, kind: ${_this.kind})';
 }
 
 
@@ -50,7 +54,7 @@ abstract mixin class $WashEventCopyWith<$Res>  {
   factory $WashEventCopyWith(WashEvent value, $Res Function(WashEvent) _then) = _$WashEventCopyWithImpl;
 @useResult
 $Res call({
- DateTime date, String? note, List<String> products
+ DateTime date, String? note, List<String> products, WashKind kind
 });
 
 
@@ -67,12 +71,13 @@ class _$WashEventCopyWithImpl<$Res>
 
 /// Create a copy of WashEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? date = null,Object? note = freezed,Object? products = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? date = null,Object? note = freezed,Object? products = null,Object? kind = null,}) {
   return _then(WashEvent(
 date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
 as DateTime,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
 as String?,products: null == products ? _self.products : products // ignore: cast_nullable_to_non_nullable
-as List<String>,
+as List<String>,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
+as WashKind,
   ));
 }
 
@@ -157,10 +162,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime date,  String? note,  List<String> products)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime date,  String? note,  List<String> products,  WashKind kind)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _WashEvent() when $default != null:
-return $default(_that.date,_that.note,_that.products);case _:
+return $default(_that.date,_that.note,_that.products,_that.kind);case _:
   return orElse();
 
 }
@@ -178,10 +183,10 @@ return $default(_that.date,_that.note,_that.products);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime date,  String? note,  List<String> products)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime date,  String? note,  List<String> products,  WashKind kind)  $default,) {final _that = this;
 switch (_that) {
 case _WashEvent():
-return $default(_that.date,_that.note,_that.products);case _:
+return $default(_that.date,_that.note,_that.products,_that.kind);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -198,10 +203,10 @@ return $default(_that.date,_that.note,_that.products);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime date,  String? note,  List<String> products)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime date,  String? note,  List<String> products,  WashKind kind)?  $default,) {final _that = this;
 switch (_that) {
 case _WashEvent() when $default != null:
-return $default(_that.date,_that.note,_that.products);case _:
+return $default(_that.date,_that.note,_that.products,_that.kind);case _:
   return null;
 
 }
@@ -213,7 +218,7 @@ return $default(_that.date,_that.note,_that.products);case _:
 
 
 class _WashEvent extends WashEvent with DiagnosticableTreeMixin {
-  const _WashEvent({required this.date, this.note,  List<String> products = const <String>[]}): _products = products,super._();
+  const _WashEvent({required this.date, this.note,  List<String> products = const <String>[], this.kind = WashKind.simple}): _products = products,super._();
   
 
 @override final  DateTime date;
@@ -229,6 +234,11 @@ class _WashEvent extends WashEvent with DiagnosticableTreeMixin {
   return EqualUnmodifiableListView(_products);
 }
 
+/// The kind of wash. [WashKind.simple] is the default everywhere:
+/// quick logging paths (calendar tap, widget, shortcut) record a
+/// simple wash without asking, and a stored event without the field
+/// reads back as simple (design decisions 3 and 4).
+@override@JsonKey() final  WashKind kind;
 
 /// Create a copy of WashEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -241,14 +251,14 @@ _$WashEventCopyWith<_WashEvent> get copyWith => __$WashEventCopyWithImpl<_WashEv
 void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     properties
     ..add(DiagnosticsProperty('type', 'WashEvent'))
-    ..add(DiagnosticsProperty('date', date))..add(DiagnosticsProperty('note', note))..add(DiagnosticsProperty('products', products));
+    ..add(DiagnosticsProperty('date', date))..add(DiagnosticsProperty('note', note))..add(DiagnosticsProperty('products', products))..add(DiagnosticsProperty('kind', kind));
 }
 
 
 
 @override
 String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
-    return 'WashEvent(date: $date, note: $note, products: $products)';
+    return 'WashEvent(date: $date, note: $note, products: $products, kind: $kind)';
 }
 
 
@@ -259,7 +269,7 @@ abstract mixin class _$WashEventCopyWith<$Res> implements $WashEventCopyWith<$Re
   factory _$WashEventCopyWith(_WashEvent value, $Res Function(_WashEvent) _then) = __$WashEventCopyWithImpl;
 @override @useResult
 $Res call({
- DateTime date, String? note, List<String> products
+ DateTime date, String? note, List<String> products, WashKind kind
 });
 
 
@@ -276,12 +286,13 @@ class __$WashEventCopyWithImpl<$Res>
 
 /// Create a copy of WashEvent
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? date = null,Object? note = freezed,Object? products = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? date = null,Object? note = freezed,Object? products = null,Object? kind = null,}) {
   return _then(_WashEvent(
 date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
 as DateTime,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
 as String?,products: null == products ? _self._products : products // ignore: cast_nullable_to_non_nullable
-as List<String>,
+as List<String>,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
+as WashKind,
   ));
 }
 
