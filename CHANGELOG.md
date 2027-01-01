@@ -3,6 +3,28 @@
 All notable changes to Hair Wash Tracker are documented here. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.6.0] - 2027-01-02
+
+Pre-release for testing. The current stable release remains 1.5.0.
+
+### Added
+
+- Wash kind: every wash can now be marked as simple, with a hair mask,
+  or with a treatment. Quick logging (calendar tap, home-screen widget,
+  launcher shortcut) still records a simple wash in one tap; the kind
+  is picked in the day editor, next to the note and products, and can
+  be changed on any past day.
+- Treated washes (mask or treatment) carry a marker in the calendar,
+  and Statistics gains a "Masks & treatments" card: how many treated
+  washes there are, the average gap between them, and when the last
+  one was. Prediction, streaks and every existing figure are unchanged:
+  a treated wash counts as a wash everywhere it did before.
+- Washes recorded before this version count as simple. The kind rides
+  the existing backup format, so backups from older versions import
+  unchanged, and a backup written by this version opened in an older
+  build keeps every wash date (the older build simply has no kind to
+  show).
+
 ## [1.5.0] - 2026-12-20
 
 Pre-release for testing. The current stable release remains 1.4.1.
