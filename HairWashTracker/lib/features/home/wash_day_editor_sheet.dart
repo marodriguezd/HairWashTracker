@@ -5,12 +5,13 @@ import 'package:provider/provider.dart';
 import 'home_view_model.dart';
 import '../../l10n/app_localizations.dart';
 import '../../data/wash_history.dart';
+import '../../domain/models/wash_event.dart';
 import '../../utils/haptics.dart';
 import '../../core/widgets/confirmation_dialog.dart';
 import '../../core/widgets/sheet_title.dart';
 
-/// Editor for a single calendar day: mark it as a wash and attach the note
-/// and products for that wash.
+/// Editor for a single calendar day: mark it as a wash and attach its
+/// kind, note and products.
 ///
 /// Opened by long-pressing a day, separate from the tap-to-toggle path so
 /// that recording details never risks flipping a wash by accident.
@@ -37,6 +38,7 @@ class _WashDayEditorSheetState extends State<WashDayEditorSheet> {
   late final TextEditingController _noteController;
   late final TextEditingController _productsController;
   late bool _isWash;
+  late WashKind _kind;
 
   @override
   void initState() {
@@ -49,6 +51,9 @@ class _WashDayEditorSheetState extends State<WashDayEditorSheet> {
     _productsController = TextEditingController(
       text: event?.products.join(', ') ?? '',
     );
+    // A wash recorded by a quick path carries no choice yet: it reads
+    // back as simple, which is what the selector then shows.
+    _kind = event?.kind ?? WashKind.simple;
   }
 
   @override
@@ -79,6 +84,7 @@ class _WashDayEditorSheetState extends State<WashDayEditorSheet> {
       widget.day,
       note: _noteController.text,
       products: _parseProducts(_productsController.text),
+      kind: _kind,
     );
     Haptics.successHaptic();
     Navigator.of(context).pop();
@@ -139,6 +145,34 @@ class _WashDayEditorSheetState extends State<WashDayEditorSheet> {
                   ),
                 )
               else ...[
+                Text(
+                  strings.dayKind,
+                  style: Theme.of(context).textTheme.labelLarge,
+                ),
+                const SizedBox(height: 8),
+                SegmentedButton<WashKind>(
+                  segments: [
+                    ButtonSegment(
+                      value: WashKind.simple,
+                      label: Text(strings.washKindSimple),
+                    ),
+                    ButtonSegment(
+                      value: WashKind.mask,
+                      label: Text(strings.washKindMask),
+                    ),
+                    ButtonSegment(
+                      value: WashKind.treatment,
+                      label: Text(strings.washKindTreatment),
+                    ),
+                  ],
+                  selected: {_kind},
+                  showSelectedIcon: false,
+                  onSelectionChanged: (selection) {
+                    Haptics.selectionHaptic();
+                    setState(() => _kind = selection.first);
+                  },
+                ),
+                const SizedBox(height: 16),
                 TextField(
                   controller: _noteController,
                   minLines: 2,

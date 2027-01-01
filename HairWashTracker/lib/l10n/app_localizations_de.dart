@@ -210,6 +210,18 @@ class AppLocalizationsDe extends AppLocalizations {
       'Durch Kommas getrennt, z. B. Shampoo, Haarmaske';
 
   @override
+  String get dayKind => 'Waschart';
+
+  @override
+  String get washKindSimple => 'Einfach';
+
+  @override
+  String get washKindMask => 'Haarmaske';
+
+  @override
+  String get washKindTreatment => 'Haarkur';
+
+  @override
   String get daySave => 'Speichern';
 
   @override
@@ -220,7 +232,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get dayRemoveWashMsg =>
-      'Dadurch werden die Wäsche dieses Tages samt Notiz und Produkten entfernt.';
+      'Dadurch werden die Wäsche dieses Tages samt Art, Notiz und Produkten entfernt.';
 
   @override
   String get widgetLastWash => 'Letzte Wäsche';

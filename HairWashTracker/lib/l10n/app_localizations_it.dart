@@ -211,6 +211,18 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dayProductsHint => 'Separati da virgole, es. Shampoo, Maschera';
 
   @override
+  String get dayKind => 'Tipo di lavaggio';
+
+  @override
+  String get washKindSimple => 'Semplice';
+
+  @override
+  String get washKindMask => 'Maschera';
+
+  @override
+  String get washKindTreatment => 'Trattamento';
+
+  @override
   String get daySave => 'Salva';
 
   @override
@@ -221,7 +233,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get dayRemoveWashMsg =>
-      'Verrà rimosso il lavaggio di questo giorno insieme a nota e prodotti.';
+      'Verrà rimosso il lavaggio di questo giorno insieme a tipo, nota e prodotti.';
 
   @override
   String get widgetLastWash => 'Ultimo lavaggio';

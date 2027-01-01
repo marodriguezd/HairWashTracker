@@ -48,6 +48,7 @@ class CalendarWidget extends StatelessWidget {
     double overlayStroke = 1.5,
     bool bold = false,
     bool showDetailsDot = false,
+    bool showKindDot = false,
   }) {
     return Center(
       child: Container(
@@ -74,17 +75,39 @@ class CalendarWidget extends StatelessWidget {
             if (overlaySize > 0)
               _buildPredictedOverlay(context, overlaySize, overlayStroke),
             // Only wash cells ever carry details, and their fill is the
-            // primary color, so the dot reads in onPrimary against it.
-            if (showDetailsDot)
+            // primary color, so the details dot reads in onPrimary
+            // against it. A treated wash (mask or treatment) adds a
+            // second dot in tertiary beside it: one shared marker for
+            // "not simple" (design decision 5). PROVISIONAL FORM: the
+            // definitive shape of this marker is Neon's call in the
+            // redesign round of 4 Jan 2027; until then the piece is not
+            // visually closed.
+            if (showDetailsDot || showKindDot)
               Positioned(
                 bottom: 4,
-                child: Container(
-                  width: 5,
-                  height: 5,
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.onPrimary,
-                    shape: BoxShape.circle,
-                  ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (showDetailsDot)
+                      Container(
+                        width: 5,
+                        height: 5,
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.onPrimary,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    if (showDetailsDot && showKindDot) const SizedBox(width: 3),
+                    if (showKindDot)
+                      Container(
+                        width: 5,
+                        height: 5,
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.tertiary,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                  ],
                 ),
               ),
           ],
@@ -194,6 +217,7 @@ class CalendarWidget extends StatelessWidget {
                 overlayStroke: 1.2,
                 bold: true,
                 showDetailsDot: isWash && history.hasWashDetails(day),
+                showKindDot: isWash && history.isTreatedWashDay(day),
               );
             },
             defaultBuilder: (context, day, focusedDay) {
@@ -206,6 +230,7 @@ class CalendarWidget extends StatelessWidget {
                   textColor: colorScheme.onPrimary,
                   bold: true,
                   showDetailsDot: history.hasWashDetails(day),
+                  showKindDot: history.isTreatedWashDay(day),
                 );
               }
 
@@ -243,6 +268,7 @@ class CalendarWidget extends StatelessWidget {
                 overlayStroke: 1.2,
                 bold: true,
                 showDetailsDot: isWash && history.hasWashDetails(day),
+                showKindDot: isWash && history.isTreatedWashDay(day),
               );
             },
           ),

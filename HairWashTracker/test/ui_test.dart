@@ -274,6 +274,49 @@ void main() {
       expect(repository.events.single.products, ['Shampoo', 'Hair mask']);
     });
 
+    testWidgets('Wash day editor saves the kind chosen in the selector', (
+      tester,
+    ) async {
+      final day = DateTime(2026, 7, 2);
+      home.toggleWashDay(day);
+      // A stored treatment wash opens with its segment selected.
+      home.setWashDetails(day, kind: WashKind.treatment);
+      await tester.pumpWidget(
+        createTestApp(
+          home: home,
+          child: Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: ElevatedButton(
+                  onPressed: () => WashDayEditorSheet.show(context, day),
+                  child: const Text('Open editor'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Open editor'));
+      await tester.pumpAndSettle();
+
+      final selector = tester.widget<SegmentedButton<WashKind>>(
+        find.byType(SegmentedButton<WashKind>),
+      );
+      expect(selector.selected, {WashKind.treatment});
+
+      await tester.tap(find.text('Hair mask'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(WashDayEditorSheet), findsNothing);
+      expect(home.history.getEventsForDay(day).single.kind, WashKind.mask);
+      expect(repository.events.single.kind, WashKind.mask);
+      expect(home.history.isTreatedWashDay(day), isTrue);
+    });
+
     testWidgets('Wash day editor marks a plain day as wash before editing', (
       tester,
     ) async {
