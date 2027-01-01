@@ -240,6 +240,56 @@ void main() {
       expect(mixed.products, ['Shampoo', 'Hair mask']);
     });
 
+    test('toJson omits kind for a simple wash and writes it otherwise', () {
+      final simple = WashEvent.create(date: DateTime(2026, 7, 2));
+      expect(simple.kind, WashKind.simple);
+      expect(simple.toJson(), {'date': '2026-07-02T12:00:00.000'});
+
+      final mask = WashEvent.create(
+        date: DateTime(2026, 7, 2),
+        kind: WashKind.mask,
+      );
+      expect(mask.toJson(), {
+        'date': '2026-07-02T12:00:00.000',
+        'kind': 'mask',
+      });
+
+      final treatment = WashEvent.create(
+        date: DateTime(2026, 7, 2),
+        kind: WashKind.treatment,
+      );
+      expect(treatment.toJson()['kind'], 'treatment');
+    });
+
+    test('fromJson reads kind and defaults anything else to simple', () {
+      expect(
+        WashEvent.fromJson({'date': '2026-07-02T12:00:00.000', 'kind': 'mask'})
+            .kind,
+        WashKind.mask,
+      );
+      expect(
+        WashEvent.fromJson({
+          'date': '2026-07-02T12:00:00.000',
+          'kind': 'treatment',
+        }).isTreated,
+        isTrue,
+      );
+      // Absent, unknown and corrupt values all land on simple and keep
+      // the date: the kind is a detail, never the record itself.
+      for (final raw in <Object?>[null, 'deep-conditioning', 3]) {
+        final event = WashEvent.fromJson({
+          'date': '2026-07-02T12:00:00.000',
+          'kind': raw,
+        });
+        expect(event.kind, WashKind.simple);
+        expect(event.date, DateTime(2026, 7, 2, 12));
+      }
+      expect(
+        WashEvent.fromJson({'date': '2026-07-02T12:00:00.000'}).kind,
+        WashKind.simple,
+      );
+    });
+
     test('products cannot be mutated from outside', () {
       final event = WashEvent.create(
         date: DateTime(2026, 7, 2),
