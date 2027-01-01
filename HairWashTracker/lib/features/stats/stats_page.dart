@@ -181,6 +181,20 @@ class StatsPage extends StatelessWidget {
                       strings.statsThisMonth,
                     ),
                   ),
+                  const SizedBox(height: 24),
+                  SectionHeader(strings.statsTreatedSection),
+                  const SizedBox(height: 8),
+                  _TreatedCard(
+                    treatedCount: stats.treatedWashCount,
+                    averageInterval: stats.averageTreatedInterval,
+                    totalLabel: strings.statsTreatedTotal,
+                    intervalLabel: strings.statsTreatedInterval,
+                    lastLabel: strings.statsTreatedLast,
+                    lastValue: _treatedLastLabel(
+                      strings,
+                      stats.lastTreatedWashDate,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -209,6 +223,16 @@ class StatsPage extends StatelessWidget {
     if (days <= 0) return strings.statsDueToday;
     if (days == 1) return strings.statsDueTomorrow;
     return strings.statsDueInDays(days);
+  }
+
+  /// Relative phrasing for the last treated wash, counted in civil days
+  /// like [_dueLabel]. A history without one reads as a dash, not a date.
+  static String _treatedLastLabel(AppLocalizations strings, DateTime? last) {
+    if (last == null) return '—';
+    final days = civilDayDiff(last, DateTime.now());
+    if (days <= 0) return strings.statsTreatedToday;
+    if (days == 1) return strings.statsTreatedYesterday;
+    return strings.statsTreatedDaysAgo(days);
   }
 }
 
@@ -513,6 +537,89 @@ class _VolumeColumn extends StatelessWidget {
       children: [
         Text(
           '$count',
+          style: textTheme.headlineSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: colorScheme.primary,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          label,
+          style: textTheme.labelSmall?.copyWith(
+            color: colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The treated-wash card (design decision 6): count, average gap and
+/// last one, in the volume card's three-column shape. The average reads
+/// as a dash until a second treated wash exists — a single one has no
+/// gap, and printing the calculator's 0.0 would claim a daily rhythm.
+class _TreatedCard extends StatelessWidget {
+  final int treatedCount;
+  final double averageInterval;
+  final String totalLabel;
+  final String intervalLabel;
+  final String lastLabel;
+  final String lastValue;
+
+  const _TreatedCard({
+    required this.treatedCount,
+    required this.averageInterval,
+    required this.totalLabel,
+    required this.intervalLabel,
+    required this.lastLabel,
+    required this.lastValue,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+        child: Row(
+          children: [
+            Expanded(
+              child: _TreatedColumn(value: '$treatedCount', label: totalLabel),
+            ),
+            const _VolumeDivider(),
+            Expanded(
+              child: _TreatedColumn(
+                value: StatsPage._formatInterval(averageInterval, treatedCount),
+                label: intervalLabel,
+              ),
+            ),
+            const _VolumeDivider(),
+            Expanded(
+              child: _TreatedColumn(value: lastValue, label: lastLabel),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One figure in the treated card: the value over its label, styled
+/// exactly like a volume column so the two cards read as one family.
+class _TreatedColumn extends StatelessWidget {
+  final String value;
+  final String label;
+
+  const _TreatedColumn({required this.value, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Column(
+      children: [
+        Text(
+          value,
           style: textTheme.headlineSmall?.copyWith(
             fontWeight: FontWeight.w700,
             color: colorScheme.primary,

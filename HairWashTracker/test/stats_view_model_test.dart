@@ -52,6 +52,26 @@ void main() {
       );
     });
 
+    test('treated getters expose count, average gap and last date', () async {
+      await Future<void>.delayed(Duration.zero);
+      expect(stats.treatedWashCount, 0);
+      expect(stats.averageTreatedInterval, 0.0);
+      expect(stats.lastTreatedWashDate, isNull);
+
+      final first = DateTime(2026, 6, 8);
+      final second = DateTime(2026, 6, 22);
+      home.toggleWashDay(first);
+      home.setWashDetails(first, kind: WashKind.mask);
+      home.toggleWashDay(second);
+      home.setWashDetails(second, kind: WashKind.treatment);
+      // A plain wash in between changes none of the treated figures.
+      home.toggleWashDay(DateTime(2026, 6, 15));
+
+      expect(stats.treatedWashCount, 2);
+      expect(stats.averageTreatedInterval, 14.0);
+      expect(stats.lastTreatedWashDate, DateTime(2026, 6, 22, 12));
+    });
+
     test('averageInterval, medianInterval and nextRecommendedWashDate expose correct values', () async {
       await Future<void>.delayed(Duration.zero);
       expect(stats.averageInterval, 0.0);

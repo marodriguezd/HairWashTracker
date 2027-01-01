@@ -337,6 +337,29 @@ class AppLocalizationsFr extends AppLocalizations {
   String get statsThisMonth => 'Ce mois-ci';
 
   @override
+  String get statsTreatedSection => 'Masques et soins';
+
+  @override
+  String get statsTreatedTotal => 'Traités';
+
+  @override
+  String get statsTreatedInterval => 'Intervalle moyen';
+
+  @override
+  String get statsTreatedLast => 'Dernier';
+
+  @override
+  String get statsTreatedToday => 'Aujourd\'hui';
+
+  @override
+  String get statsTreatedYesterday => 'Hier';
+
+  @override
+  String statsTreatedDaysAgo(int days) {
+    return 'Il y a $days jours';
+  }
+
+  @override
   String get statsCurrentStreak => 'Série actuelle';
 
   @override

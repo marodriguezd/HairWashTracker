@@ -55,6 +55,18 @@ class StatsViewModel extends ChangeNotifier {
   ({int current, int best}) get washStreaks =>
       StatisticsCalculator.getStreaks(_history.events);
 
+  /// The treated-wash card (design decision 6): how many washes carried
+  /// a mask or a treatment, the average gap between them and when the
+  /// last one was. Informational only — none of it feeds the prediction.
+  int get treatedWashCount =>
+      StatisticsCalculator.getTreatedWashCount(_history.events);
+
+  double get averageTreatedInterval =>
+      StatisticsCalculator.getAverageTreatedIntervalDays(_history.events);
+
+  DateTime? get lastTreatedWashDate =>
+      StatisticsCalculator.getLastTreatedWashDate(_history.events);
+
   List<int> get intervalHistory =>
       StatisticsCalculator.getIntervalsDays(_history.events);
 
