@@ -193,6 +193,21 @@ void main() {
       expect(home.history.getEventsForDay(day).single.kind, WashKind.simple);
     });
 
+    test('isTreatedWashDay follows the kind and only on wash days', () async {
+      await Future<void>.delayed(Duration.zero);
+      final day = DateTime(2026, 7, 2);
+      final plainDay = DateTime(2026, 7, 5);
+
+      expect(home.history.isTreatedWashDay(day), isFalse);
+
+      home.toggleWashDay(day);
+      expect(home.history.isTreatedWashDay(day), isFalse);
+
+      home.setWashDetails(day, kind: WashKind.treatment);
+      expect(home.history.isTreatedWashDay(day), isTrue);
+      expect(home.history.isTreatedWashDay(plainDay), isFalse);
+    });
+
     test('setWashDetails never creates a wash day', () async {
       await Future<void>.delayed(Duration.zero);
       final day = DateTime(2026, 7, 2);

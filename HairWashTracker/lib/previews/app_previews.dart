@@ -47,8 +47,10 @@ import 'package:hair_wash_tracker/l10n/app_localizations.dart';
 /// justify.
 
 /// A wash pattern for the previews: a wash every three days over the
-/// last three months, the most recent one yesterday, with notes and
-/// products on a few entries so every surface has something to show.
+/// last three months, the most recent one yesterday, with notes,
+/// products and kinds on a few entries so every surface has something
+/// to show — the most recent wash is a mask wash, so the day editor
+/// opens on a treated kind and the calendar shows its marker.
 List<WashEvent> _sampleEvents() {
   final today = DateTime.now();
   return [
@@ -64,6 +66,11 @@ List<WashEvent> _sampleEvents() {
           0 => const ['Champú sólido', 'Mascarilla'],
           3 => const ['Champú sólido'],
           _ => const <String>[],
+        },
+        kind: switch (i) {
+          0 => WashKind.mask,
+          3 => WashKind.treatment,
+          _ => WashKind.simple,
         },
       ),
   ];

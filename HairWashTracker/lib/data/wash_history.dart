@@ -82,6 +82,14 @@ class WashHistory extends ChangeNotifier {
     return getEventsForDay(day).first.hasDetails;
   }
 
+  /// Whether the wash on [day] is a treated one (mask or treatment).
+  /// Same per-cell read pattern as [hasWashDetails], for the calendar's
+  /// treated-wash marker.
+  bool isTreatedWashDay(DateTime day) {
+    if (!_washDays.contains(dayKeyOf(day))) return false;
+    return getEventsForDay(day).first.isTreated;
+  }
+
   bool isPredictedWashDay(DateTime day) =>
       _predictedDays.contains(dayKeyOf(day));
 

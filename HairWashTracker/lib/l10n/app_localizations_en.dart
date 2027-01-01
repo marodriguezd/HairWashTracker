@@ -209,6 +209,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dayProductsHint => 'Comma-separated, e.g. Shampoo, Hair mask';
 
   @override
+  String get dayKind => 'Wash type';
+
+  @override
+  String get washKindSimple => 'Simple';
+
+  @override
+  String get washKindMask => 'Hair mask';
+
+  @override
+  String get washKindTreatment => 'Treatment';
+
+  @override
   String get daySave => 'Save';
 
   @override
@@ -219,7 +231,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dayRemoveWashMsg =>
-      'This will remove the wash for this day together with its note and products.';
+      'This will remove the wash for this day together with its kind, note and products.';
 
   @override
   String get widgetLastWash => 'Last wash';

@@ -487,6 +487,30 @@ abstract class AppLocalizations {
   /// **'Comma-separated, e.g. Shampoo, Hair mask'**
   String get dayProductsHint;
 
+  /// No description provided for @dayKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Wash type'**
+  String get dayKind;
+
+  /// No description provided for @washKindSimple.
+  ///
+  /// In en, this message translates to:
+  /// **'Simple'**
+  String get washKindSimple;
+
+  /// No description provided for @washKindMask.
+  ///
+  /// In en, this message translates to:
+  /// **'Hair mask'**
+  String get washKindMask;
+
+  /// No description provided for @washKindTreatment.
+  ///
+  /// In en, this message translates to:
+  /// **'Treatment'**
+  String get washKindTreatment;
+
   /// No description provided for @daySave.
   ///
   /// In en, this message translates to:
@@ -508,7 +532,7 @@ abstract class AppLocalizations {
   /// No description provided for @dayRemoveWashMsg.
   ///
   /// In en, this message translates to:
-  /// **'This will remove the wash for this day together with its note and products.'**
+  /// **'This will remove the wash for this day together with its kind, note and products.'**
   String get dayRemoveWashMsg;
 
   /// No description provided for @widgetLastWash.

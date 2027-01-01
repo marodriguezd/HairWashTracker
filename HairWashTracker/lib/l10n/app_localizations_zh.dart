@@ -203,6 +203,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dayProductsHint => '用逗号分隔，如洗发水、发膜';
 
   @override
+  String get dayKind => '洗发类型';
+
+  @override
+  String get washKindSimple => '简单';
+
+  @override
+  String get washKindMask => '发膜';
+
+  @override
+  String get washKindTreatment => '深层护理';
+
+  @override
   String get daySave => '保存';
 
   @override
@@ -212,7 +224,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dayRemoveWash => '移除洗头记录';
 
   @override
-  String get dayRemoveWashMsg => '这将删除这一天的洗头记录及其备注和产品。';
+  String get dayRemoveWashMsg => '这将删除这一天的洗头记录及其类型、备注和产品。';
 
   @override
   String get widgetLastWash => '上次洗发';
